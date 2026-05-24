@@ -131,7 +131,7 @@ export default function IssuanceCards() {
 
         return (
           <div className="col-md-4" key={index}>
-            <div className="card p-3 border-0 rounded bg-light">
+            <div className="card p-3 border shadow-sm rounded bg-white">
               <div className="card-body p-2">
                 <div>
                   <p className="card-title m-0 text-muted small fw-bold text-uppercase">

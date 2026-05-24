@@ -127,7 +127,7 @@ export default function Cards() {
     <div className="row g-3">
       {statCards.map((stat, index) => (
         <div className="col-md-4" key={index}>
-          <div className="card p-3 border-0 rounded bg-light">
+          <div className="card p-3 border shadow-sm rounded bg-white">
             <div className="card-body p-2">
               <p className="card-title m-0 text-muted small fw-bold text-uppercase">
                 <i className={`${stat.icon} me-2 text-dark`}></i>{stat.label}

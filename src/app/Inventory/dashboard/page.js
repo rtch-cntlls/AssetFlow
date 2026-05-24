@@ -32,16 +32,16 @@ export default function Dashboard() {
             <div className="col-lg-8">
 
               <div className="mb-4">
-                <section className="">
+                <section className="mb-3">
                   <Cards />
                 </section>
-                <div className="">
+                <div className="mb-2">
                   <IssuanceCards />
                 </div>
-                <div className="mb-2">
+                <div className="mb-3">
                   <CombinedCards />
                 </div>
-                <div className="w-100">
+                <div className="w-100 ">
                   <RecentIssuance />
                 </div>
               </div>
