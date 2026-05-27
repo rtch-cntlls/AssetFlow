@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabaseClient";
@@ -33,7 +33,7 @@ export default function ViewModal({ itemId, onClose }) {
   if (!itemId) return null;
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString('en-PH', {
       year: 'numeric',
       month: 'short',
@@ -41,129 +41,164 @@ export default function ViewModal({ itemId, onClose }) {
     });
   };
 
-  const DetailItem = ({ label, value, icon, className = "" }) => (
-    <div className={`mb-3 ${className}`}>
-      <label className="text-uppercase text-muted fw-bold" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+  const getStatusBadgeClass = (status) => {
+    const s = status?.toLowerCase();
+    if (s === 'active' || s === 'available' || s === 'in stock') {
+      return "bg-success text-white border-0";
+    }
+    return "bg-warning text-dark border-0";
+  };
+
+  const getConditionBadgeClass = (condition) => {
+    const c = condition?.toLowerCase();
+    if (c === 'new') return "bg-primary text-white border-0";
+    if (c === 'good' || c === 'used') return "bg-purple text-white border";
+    return "bg-danger text-white border-0"; 
+  };
+
+  const SidebarMetaItem = ({ label, value, iconClass }) => (
+    <div className="d-flex align-items-start justify-content-between py-2 border-bottom border-light" style={{ fontSize: '13px' }}>
+      <span className="text-muted d-flex align-items-center gap-2" style={{ color: '#64748b', fontSize: '12.5px' }}>
+        {iconClass && <i className={`${iconClass} text-secondary`} style={{ opacity: 0.7 }}></i>}
         {label}
-      </label>
-      <div className="d-flex align-items-center gap-2 mt-1">
-        {icon && <span className="text-dark">{icon}</span>}
-        <span className="text-dark fw-medium">{value || "—"}</span>
-      </div>
+      </span>
+      <span className="fw-semibold text-end ps-3" style={{ color: '#0f172a' }}>{value || "—"}</span>
     </div>
   );
 
   return (
     <div 
-      className="modal d-block" 
+      className="modal d-block border-0" 
       style={{ 
-        backgroundColor: 'rgba(15, 23, 42, 0.6)', 
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(9, 9, 11, 0.3)', 
+        backdropFilter: 'blur(8px)',
         zIndex: 1050 
       }} 
       onClick={onClose} >
-      <div 
-        className="modal-dialog modal-lg modal-dialog-centered" 
-        onClick={(e) => e.stopPropagation()} >
-        <div className="modal-content border-0 shadow-2xl rounded overflow-hidden">
 
-          <div className="modal-header border-bottom bg-white px-4 py-3 d-flex align-items-center justify-content-between">
+      <div 
+        className="modal-dialog modal-xl modal-dialog-centered" 
+        style={{ maxWidth: '820px' }}
+        onClick={(e) => e.stopPropagation()} >
+        <div className="modal-content border border-neutral-200 shadow-xl rounded overflow-hidden bg-white">
+
+          <div className="px-4 py-3 border-bottom d-flex align-items-center justify-content-between bg-white" style={{ borderColor: '#f1f5f9' }}>
             <div className="d-flex align-items-center gap-2">
-              <i className="bi bi-box-seam text-dark"></i>
-              <p className="modal-title fw-bold text-dark mb-0">Item Details</p>
+              <span className="font-monospace text-muted rounded bg-light px-2 py-0.5 border" style={{ fontSize: '11px', color: '#64748b' }}>
+                {item?.asset_tag || "UNTAGGED-ASSET"}
+              </span>
+              <span className="text-muted" style={{ fontSize: '13px' }}>/</span>
+              <span className="text-secondary fw-medium" style={{ fontSize: '13px' }}>Asset Record Profile</span>
             </div>
-            <button 
-              type="button" 
-              className="btn-close shadow-none" 
-              onClick={onClose} 
-              aria-label="Close"></button>
+            
+            <div className="d-flex align-items-center gap-2">
+              <button 
+                type="button" 
+                className="btn bg-purple border px-2.5 py-1 fw-medium text-secondary bg-white shadow-sm d-flex align-items-center gap-2" 
+                style={{ fontSize: '12px', borderRadius: '6px', borderColor: '#e2e8f0' }}
+                onClick={() => window.print()} >
+                <i className="bi bi-printer" style={{ fontSize: '12px' }}></i>
+                <span>Export Tag</span>
+              </button>
+              <button 
+                type="button" 
+                className="btn-close shadow-none ms-2 opacity-50" 
+                style={{ width: '0.6rem', height: '0.6rem' }}
+                onClick={onClose} 
+                aria-label="Close"></button>
+            </div>
           </div>
 
-          <div className="modal-body p-0">
+          <div className="modal-body p-0 bg-white">
             {loading ? (
-              <div className="p-5 text-center">
-                <div className="spinner-grow text-primary spinner-grow-sm me-2" role="status"></div>
-                <span className="text-muted fw-medium">Syncing data...</span>
+              <div className="py-5 text-center">
+                <div className="spinner-border spinner-border-sm text-muted opacity-40 me-2" role="status"></div>
+                <span className="text-muted small fw-medium tracking-wider text-uppercase" style={{ fontSize: '11px' }}>Loading workspace details...</span>
               </div>
             ) : item ? (
-              <div className="container-fluid p-0">
-                <div className="row g-0">
+              <div className="row g-0">
+      
+                <div className="col-md-7 p-4 border-end" style={{ borderColor: '#f1f5f9' }}>
 
-                  <div className="col-md-5 bg-light p-4 border-end">
-                    <div className="position-relative mb-4">
-                      <img 
-                        src={item.image || "/placeholder.png"} 
-                        alt={item.name} 
-                        className="img-fluid rounded-4 shadow-sm bg-white p-2 border"
-                        style={{ width: '100%', aspectRatio: '1/1', objectFit: 'contain' }} />
-                      <span className={`badge position-absolute top-0 end-0 m-3 py-2 px-3 rounded-pill shadow-sm ${
-                        item.status === 'Available' ? 'bg-success' : 'bg-warning text-dark'
-                      }`}>
+                  <div className="mb-4">
+                    <h3 className="fw-bold text-custom tracking-tight mb-2" style={{ fontSize: '22px', color: '#0f172a' }}>{item.name}</h3>
+                    <div className="d-flex flex-wrap gap-2 align-items-center">
+                      <span className={`badge px-2.5 py-0.5 rounded border fw-bold text-uppercase ${getStatusBadgeClass(item.status)}`} style={{ fontSize: '9px' }}>
                         {item.status || "Unknown"}
                       </span>
-                    </div>
-                    
-                    <div className="bg-white rounded-3 p-3 border shadow-sm">
-                        <DetailItem label="Base Price" value={`₱${Number(item.price || 0).toLocaleString()}`} icon={<i className="bi bi-tags"></i>} />
-                        <DetailItem label="Total Value" value={`₱${(Number(item.price || 0) * (item.quantity || 0)).toLocaleString()}`} icon={<i className="bi bi-calculator"></i>} />
+                      <span className={`badge px-2.5 py-0.5 rounded border fw-bold text-uppercase ${getConditionBadgeClass(item.condition_status)}`} style={{ fontSize: '9px' }}>
+                        {item.condition_status || "New"}
+                      </span>
+                      <span className="text-muted font-monospace" style={{ fontSize: '10.5px' }}>ID: {item.id.substring(0, 8)}...</span>
                     </div>
                   </div>
 
-                  <div className="col-md-7 p-4">
-                    <div className="mb-4">
-                      <h4 className="fw-bold text-custom mb-1">{item.name}</h4>
-                      <span className="badge bg-light text-muted font-monospace">ID: {item.id}</span>
-                    </div>
-
-                    <div className="row">
-                      <DetailItem className="col-6" label="Category" value={item.category} icon={<i className="bi bi-collection"></i>} />
-                      <DetailItem className="col-6" label="In Stock" value={`${item.quantity} ${item.unit || 'units'}`} icon={<i className="bi bi-stack"></i>} />
-                      <DetailItem className="col-6" label="Location" value={item.room_location} icon={<i className="bi bi-geo-alt"></i>} />
-                      
-                      <div className="col-12 mt-2">
-                        <label className="text-uppercase text-muted fw-bold mb-2" style={{ fontSize: '10px' }}>Description</label>
-                        <p className="text-secondary small lh-base p-3 bg-light rounded-3">
-                          {item.description || "No specific notes recorded for this asset."}
-                        </p>
-                      </div>
-
-                      <div className="col-6 mt-2">
-                        <DetailItem label="Supplier" value={item.suppliers?.name || "Unknown Vendor"} icon={<i className="bi bi-truck"></i>} />
-                      </div>
-                      <div className="col-6 mt-2">
-                        <DetailItem label="Purchase Date" value={formatDate(item.purchase_date)} icon={<i className="bi bi-calendar3"></i>} />
+                  <div className="row g-3 mb-4 pt-1">
+                    <div className="col-6">
+                      <div className="p-3 border rounded-3 bg-light-subtle shadow-sm" style={{ backgroundColor: '#fafafa', borderColor: '#f1f5f9' }}>
+                        <span className="text-uppercase font-monospace fw-bold text-muted d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.02em' }}>Available Quantities</span>
+                        <span className="h5 fw-bold text-dark tracking-tight">{item.quantity}</span>
+                        <span className="text-muted small ms-1.5 fw-medium">{item.unit || 'units'}</span>
                       </div>
                     </div>
+                    <div className="col-6">
+                      <div className="p-3 border rounded-3 bg-light-subtle shadow-sm" style={{ backgroundColor: '#fafafa', borderColor: '#f1f5f9' }}>
+                        <span className="text-uppercase font-monospace fw-bold text-muted d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.02em' }}>Total Net Valuation</span>
+                        <span className="h5 fw-bold text-dark tracking-tight">₱{(Number(item.price || 0) * (item.quantity || 0)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-2">
+                    <span className="text-uppercase font-monospace fw-bold text-muted d-block mb-2 tracking-wider" style={{ fontSize: '10.5px', color: '#94a3b8' }}>Functional Notes</span>
+                    <p className="lh-base p-3 border rounded-3 text-secondary mb-0" style={{ fontSize: '13px', backgroundColor: '#fff', color: '#334155', borderColor: '#e2e8f0' }}>
+                      {item.description || "No customized contextual descriptions or structural log specifications initialized for this unique resource framework profile."}
+                    </p>
                   </div>
                 </div>
+
+                <div className="col-md-5 p-4" style={{ backgroundColor: '#f8fafc' }}>
+     
+                  <div className="mb-4 bg-white border rounded-3 p-3 d-flex align-items-center justify-content-center shadow-sm mx-auto" style={{ width: '100%', height: '140px', borderColor: '#e2e8f0' }}>
+                    <img 
+                      src={item.image || "/placeholder.png"} 
+                      alt={item.name} 
+                      className="img-fluid object-fit-contain" 
+                      style={{ maxHeight: '100%', maxWidth: '100%', filter: item.image ? 'none' : 'grayscale(1)' }} />
+                  </div>
+
+                  <span className="text-uppercase font-monospace fw-bold text-muted d-block mb-2 tracking-wider" style={{ fontSize: '10.5px' }}>System Metadata</span>
+                  <div className="d-flex flex-column">
+                    <SidebarMetaItem label="Classification" value={item.category} iconClass="bi bi-tags" />
+                    <SidebarMetaItem label="Unit Cost Valuation" value={`₱${Number(item.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`} iconClass="bi bi-cash-coin" />
+                    <SidebarMetaItem label="Physical Allocation" value={item.room_location || "Not assigned"} iconClass="bi bi-geo-alt" />
+                    <SidebarMetaItem label="Funding Stream" value={item.fund_source || "MOOE"} iconClass="bi bi-bank" />
+                    <SidebarMetaItem label="P.O. / Invoice Ref" value={item.po_reference} iconClass="bi bi-receipt" />
+                    <SidebarMetaItem label="Sourced Supplier" value={item.suppliers?.name || item.supplier || "Direct"} iconClass="bi bi-truck" />
+                    <SidebarMetaItem label="Acquisition Intake" value={formatDate(item.purchase_date)} iconClass="bi bi-calendar3" />
+                  </div>
+                </div>
+
               </div>
             ) : (
               <div className="text-center py-5">
-                <i className="bi bi-exclamation-circle text-danger display-4"></i>
-                <h5 className="mt-3">Record Not Found</h5>
-                <p className="text-muted">The item may have been moved or deleted.</p>
+                <p className="text-muted small mb-0">Operational record missing.</p>
               </div>
             )}
           </div>
 
-          <div className="modal-footer bg-light border-top px-4 py-3">
-            <div className="me-auto d-none d-sm-block">
-              <small className="text-muted d-block" style={{ fontSize: '11px' }}>Created: {formatDate(item?.created_at)}</small>
-              <small className="text-muted d-block" style={{ fontSize: '11px' }}>Modified: {formatDate(item?.updated_at)}</small>
+          <div className="px-4 py-3 border-top d-flex align-items-center justify-content-between bg-white" style={{ borderColor: '#f1f5f9' }}>
+            <div className="d-flex align-items-center gap-4 text-muted font-monospace" style={{ fontSize: '9px' }}>
+              <span>RECORD_CREATED: {formatDate(item?.created_at)}</span>
+              <span className="d-none d-sm-inline">•</span>
+              <span>LAST_MODIFIED_LOG: {formatDate(item?.updated_at)}</span>
             </div>
             <button 
-                style={{ fontSize: '12px'}}
-                type="button" 
-                className="btn btn-outline-secondary btn-sm px-4 rounded-pill fw-semibold" 
-                onClick={onClose} >
-              Cancel
-            </button>
-            <button 
-                style={{ fontSize: '12px'}}
-                type="button" 
-                className="btn bg-purple btn-sm px-4 rounded-pill fw-semibold shadow-sm"
-                onClick={() => window.print()}  >
-              <i className="bi bi-printer me-2"></i>Print Label
+              type="button" 
+              className="btn btn-danger border px-3 py-1.5 fw-semibold text-secondaryshadow-none transition-all" 
+              style={{ fontSize: '12px', borderRadius: '6px', borderColor: '#e2e8f0' }}
+              onClick={onClose} >
+              Close
             </button>
           </div>
 

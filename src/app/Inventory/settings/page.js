@@ -69,69 +69,43 @@ export default function SettingsPage() {
       setMetricsLoading(true);
       const startTime = performance.now();
 
-      const { data: dbSizeMb, error: dbError } = await supabase.rpc('get_db_size_mb');
-
-      const { data: buckets, error: storageError } = await supabase.storage.listBuckets();
+      const { data, error } = await supabase.rpc('get_system_usage');
       
-      let totalBucketBytes = 0;
+      if (error) throw error;
 
-      const targets = ['inventory_files', 'inventory-images'];
+      let dbMegabytes = 0;
+      let storageMegabytes = 0;
 
-      if (buckets && buckets.length > 0) {
-        for (const bucket of buckets) {
+      if (data && data[0]) {
 
-          if (targets.includes(bucket.id)) {
-            const { data: files, error: filesError } = await supabase.storage
-              .from(bucket.id)
-              .list('', { limit: 100 });
+        const dbBytes = parseFloat(data[0].db_size_bytes) || 0;
+        const storageBytes = parseFloat(data[0].storage_size_bytes) || 0;
 
-            if (!filesError && files) {
-              files.forEach(file => {
-                totalBucketBytes += (file.metadata?.size || 0);
-              });
-            }
-          } 
-
-          else {
-            for (const folderName of targets) {
-              const { data: nestedFiles, error: nestedError } = await supabase.storage
-                .from(bucket.id)
-                .list(folderName, { limit: 100 });
-
-              if (!nestedError && nestedFiles) {
-                nestedFiles.forEach(file => {
-                  totalBucketBytes += (file.metadata?.size || 0);
-                });
-              }
-            }
-          }
-        }
+        dbMegabytes = dbBytes / (1024 * 1024);
+        storageMegabytes = storageBytes / (1024 * 1024);
       }
-
-      const calculatedMegabytes = totalBucketBytes / 1024 / 1024;
 
       const endTime = performance.now();
       const latency = Math.round(endTime - startTime);
 
-      if (dbError) console.error("Database sizing call error:", dbError.message);
-      if (storageError) console.error("Storage structural error:", storageError.message);
-
       setStorageMetrics(prev => ({
         ...prev,
-        dbUsed: dbError || !dbSizeMb ? 10.57 : parseFloat(parseFloat(dbSizeMb).toFixed(2)), 
-        bucketUsed: parseFloat(calculatedMegabytes.toFixed(2))
+        dbUsed: parseFloat(dbMegabytes.toFixed(2)), 
+        bucketUsed: parseFloat(storageMegabytes.toFixed(2))
       }));
 
       setHealthSpecs({
         apiLatency: `${latency} ms`,
-        connectionStatus: dbError || storageError ? "Degraded" : "Healthy & Connected",
+        connectionStatus: "Healthy & Connected",
         environmentMode: process.env.NODE_ENV || "production",
         lastPingTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       });
 
     } catch (err) {
-      console.error("Metrics engine error:", err);
-      setHealthSpecs(prev => ({ ...prev, connectionStatus: "Disconnected" }));
+      console.error("Metrics engine database call error:", err.message);
+      setHealthSpecs(prev => ({ ...prev, connectionStatus: "Degraded / Disconnected" }));
+
+      setStorageMetrics(prev => ({ ...prev, dbUsed: 10.57, bucketUsed: 0.00 }));
     } finally {
       setMetricsLoading(false);
     }
@@ -140,187 +114,224 @@ export default function SettingsPage() {
   const dbPercentage = Math.min((storageMetrics.dbUsed / storageMetrics.dbMax) * 100, 100);
   const bucketPercentage = Math.min((storageMetrics.bucketUsed / storageMetrics.bucketMax) * 100, 100);
 
+  const MetricBar = ({ label, used, max, percentage, description, barColor }) => (
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-1.5">
+        <span className="fw-semibold text-dark" style={{ fontSize: '13.5px' }}>{label}</span>
+        <span className="text-muted font-monospace" style={{ fontSize: '12px' }}>
+          {used.toFixed(2)} MB / {max} MB ({percentage.toFixed(1)}%)
+        </span>
+      </div>
+      <div className="progress bg-light border border-light-subtle rounded-pill mb-1.5" style={{ height: '6px' }}>
+        <div 
+          className={`progress-bar ${barColor} rounded-pill`} 
+          role="progressbar" 
+          style={{ width: `${percentage}%` }}
+          aria-valuenow={percentage} 
+          aria-valuemin="0" 
+          aria-valuemax="100">
+        </div>
+      </div>
+      <span className="text-muted d-block" style={{ fontSize: '11px', color: '#64748b' }}>
+        {description}
+      </span>
+    </div>
+  );
+
+  const StatusRow = ({ label, value, iconClass, valueBadgeClass }) => (
+    <div className="d-flex align-items-center justify-content-between py-2.5 border-bottom border-light" style={{ fontSize: '13px' }}>
+      <span className="text-muted d-flex align-items-center gap-2">
+        {iconClass && <i className={`${iconClass} text-secondary`} style={{ opacity: 0.6 }}></i>}
+        {label}
+      </span>
+      {valueBadgeClass ? (
+        <span className={`badge border fw-bold text-uppercase ${valueBadgeClass}`} style={{ fontSize: '9px', padding: '4px 8px' }}>
+          {value}
+        </span>
+      ) : (
+        <span className="fw-semibold text-dark">{value}</span>
+      )}
+    </div>
+  );
+
+  const MetricsSkeleton = () => (
+    <div className="placeholder-glow d-flex flex-column gap-4 py-2">
+      {[1, 2].map((i) => (
+        <div key={i}>
+          <div className="d-flex justify-content-between align-items-center mb-2">
+            <span className="placeholder col-5 bg-secondary opacity-25 rounded" style={{ height: '14px' }}></span>
+            <span className="placeholder col-3 bg-secondary opacity-25 rounded" style={{ height: '12px' }}></span>
+          </div>
+          <div className="placeholder col-12 bg-light border rounded-pill mb-2" style={{ height: '6px' }}></div>
+          <span className="placeholder col-10 bg-secondary opacity-10 rounded d-block mb-1" style={{ height: '10px' }}></span>
+          <span className="placeholder col-6 bg-secondary opacity-10 rounded d-block" style={{ height: '10px' }}></span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const StatusRowsSkeleton = () => (
+    <div className="placeholder-glow d-flex flex-column">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="d-flex align-items-center justify-content-between py-3 border-bottom border-light">
+          <div className="d-flex align-items-center gap-2 col-6">
+            <span className="placeholder col-2 bg-secondary opacity-20 rounded" style={{ height: '14px' }}></span>
+            <span className="placeholder col-8 bg-secondary opacity-20 rounded" style={{ height: '14px' }}></span>
+          </div>
+          <span className="placeholder col-3 bg-secondary opacity-25 rounded-2" style={{ height: '18px' }}></span>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="d-flex min-vh-100">
+    <div className="d-flex min-vh-100 bg-white">
       <Sidebar />
-      <div className="flex-grow-1 bg-light">
+      <div className="flex-grow-1 border-start" style={{ borderColor: '#f1f5f9' }}>
         <Header />
         
-        <div className="p-4">
+        <div className="p-4 mx-auto" style={{ maxWidth: '1200px' }}>
 
           {authLoading ? (
-            <div className="d-flex flex-column align-items-center justify-content-center py-5 my-5">
-              <div className="spinner-border text-primary mb-3" role="status"></div>
-              <span className="text-muted small">Verifying administrative access permissions...</span>
+            <div className="d-flex justify-content-center align-items-center py-5 my-5 mx-auto">
+              <div className="spinner-border text-dark" role="status" style={{ width: '2.5rem', height: '2.5rem' }}>
+                <span className="visually-hidden">Loading system configuration...</span>
+              </div>
             </div>
-          ) : 
-
-          !isAdmin ? (
-            <div className="card border-0 shadow-sm rounded-0 text-center p-5 my-4 bg-white mx-auto" style={{ maxWidth: '600px' }}>
-              <div className="py-4">
-                <i className="bi bi-shield-lock-fill text-dark display-4 d-block mb-3"></i>
-                <h5 className="fw-bold text-dark mb-2">Administrative Access Required</h5>
-                <p className="text-muted small mb-4 mx-auto" style={{ maxWidth: '420px' }}>
-                  This dashboard contains global system parameters and resource tracking indicators restricted to system administrators.
+          ) : !isAdmin ? (
+            <div className="card border rounded-4 text-center p-5 my-5 bg-white mx-auto shadow-sm" style={{ maxWidth: '520px', borderColor: '#e2e8f0' }}>
+              <div className="py-3">
+                <div className="bg-light rounded-circle d-inline-flex p-3 mb-3">
+                  <i className="bi bi-shield-lock text-dark h3 mb-0"></i>
+                </div>
+                <h5 className="fw-bold text-dark tracking-tight mb-2" style={{ letterSpacing: '-0.02em' }}>Administrative Boundary</h5>
+                <p className="text-secondary small mb-4 mx-auto px-2" style={{ color: '#64748b', lineHeight: '1.6' }}>
+                  This environment routes core orchestration, global databases, and network cluster instances restricted exclusively to verified administrators.
                 </p>
-                <a href="/dashboard" className="btn btn-sm btn-dark px-4 py-2 fw-semibold rounded-2" style={{ backgroundColor: '#0a2455', border: 'none', fontSize: '12px' }}>
-                  <i className="bi bi-arrow-left me-2"></i>Return to Dashboard
+                <a href="/Inventory/dashboard" className="btn btn-sm btn-dark px-3.5 py-2 fw-medium rounded-2 d-inline-flex align-items-center gap-2 shadow-sm" style={{ backgroundColor: '#0f172a', border: 'none', fontSize: '12.5px' }}>
+                  <i className="bi bi-arrow-left"></i> Return to Workspace
                 </a>
               </div>
             </div>
           ) : (
+            <>
 
-          <>
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <div>
-                <h5 className="fw-bold mb-0 text-custom">
-                  <i className="bi bi-heart-pulse-fill me-2 text-dark"></i>
-                  Server & System Health
-                </h5>
-                <p className="text-muted small mb-0">Monitor cloud database clustering, real-time interface latencies, and container instance resources.</p>
-              </div>
-              
-              <button 
-                type="button" 
-                onClick={fetchLiveMetrics} 
-                disabled={metricsLoading}
-                className="btn btn-sm btn-white border border-secondary-subtle text-dark px-3"
-                style={{ fontSize: '11px', fontWeight: '500' }} >
-                <i className={`bi bi-arrow-clockwise me-1 ${metricsLoading ? 'spin-animation' : ''}`}></i>
-                {metricsLoading ? 'Polling Environment...' : 'Refresh Health Data'}
-              </button>
-            </div>
-
-            <div className="row g-4">
-
-              <div className="col-12 col-lg-7">
-                <div className="card border-0 shadow-sm rounded-0 p-4 bg-white h-100">
-                  <div className="mb-3">
-                    <h6 className="fw-bold text-dark mb-1">
-                      <i className="bi bi-cloud-check-fill me-2"></i>Cloud Resource Sizing
-                    </h6>
-                    <p className="text-muted small mb-0">Real-time usage metrics from your live Supabase database cluster instance.</p>
-                  </div>
-                  <hr className="text-black-50 opacity-25 my-3" />
-
-                  {metricsLoading ? (
-                    <div className="d-flex flex-column align-items-center justify-content-center py-5">
-                      <div className="spinner-border spinner-border-sm text-secondary mb-2" role="status"></div>
-                      <span className="text-muted" style={{ fontSize: '11px' }}>Syncing real data parameters...</span>
-                    </div>
-                  ) : (
-                    <div className="d-flex flex-column gap-4 py-2">
-
-                      <div>
-                        <div className="d-flex justify-content-between align-items-center mb-2">
-                          <span className="fw-bold text-dark small">PostgreSQL Database Size</span>
-                          <span className="text-muted fw-semibold" style={{ fontSize: '11px' }}>
-                            {storageMetrics.dbUsed.toFixed(2)} MB / {storageMetrics.dbMax} MB ({dbPercentage.toFixed(1)}%)
-                          </span>
-                        </div>
-                        <div className="progress rounded-0" style={{ height: '6px' }}>
-                          <div 
-                            className="progress-bar bg-primary" 
-                            role="progressbar" 
-                            style={{ width: `${dbPercentage}%` }}
-                            aria-valuenow={dbPercentage} 
-                            aria-valuemin="0" 
-                            aria-valuemax="100">
-                          </div>
-                        </div>
-                        <span className="text-muted d-block mt-1" style={{ fontSize: '10.5px' }}>
-                          Tracks relational files, inventory ledger, tracking histories, and user profile rows.
-                        </span>
-                      </div>
-
-                      <div>
-                        <div className="d-flex justify-content-between align-items-center mb-2">
-                          <span className="fw-bold text-dark small">Object Storage Buckets</span>
-                          <span className="text-muted fw-semibold" style={{ fontSize: '11px' }}>
-                            {storageMetrics.bucketUsed.toFixed(2)} MB / {storageMetrics.bucketMax} MB ({bucketPercentage.toFixed(1)}%)
-                          </span>
-                        </div>
-                        <div className="progress rounded-0" style={{ height: '6px' }}>
-                          <div 
-                            className="progress-bar bg-success" 
-                            role="progressbar" 
-                            style={{ width: `${bucketPercentage}%` }}
-                            aria-valuenow={bucketPercentage} 
-                            aria-valuemin="0" 
-                            aria-valuemax="100">
-                          </div>
-                        </div>
-                        <span className="text-muted d-block mt-1" style={{ fontSize: '10.5px' }}>
-                          Stores unstructured media elements, permanent student images, and uploaded files.
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="col-12 col-lg-5">
-                <div className="card border-0 shadow-sm rounded-0 p-4 bg-white h-100">
-                  <div className="mb-3">
-                    <h6 className="fw-bold text-dark mb-1">
-                      <i className="bi bi-cpu-fill me-2"></i>Runtime Environment
-                    </h6>
-                    <p className="text-muted small mb-0">Client API handshakes and remote socket endpoint operational status.</p>
-                  </div>
-                  <hr className="text-black-50 opacity-25 my-3" />
-
-                  <div className="table-responsive">
-                    <table className="table table-sm table-borderless align-middle mb-0" style={{ fontSize: '12px' }}>
-                      <tbody>
-                        <tr className="border-bottom border-light">
-                          <td className="text-muted py-2 fw-medium">Supabase Gateway Connection</td>
-                          <td className="text-end py-2 fw-bold">
-                            <span className={`badge border px-2 py-1 ${healthSpecs.connectionStatus.includes('Healthy') ? 'bg-success-subtle text-success border-success-subtle' : 'bg-warning-subtle text-warning border-warning-subtle'}`}>
-                              <i className="bi bi-circle-fill me-1 small"></i> {healthSpecs.connectionStatus}
-                            </span>
-                          </td>
-                        </tr>
-                        <tr className="border-bottom border-light">
-                          <td className="text-muted py-2 fw-medium">Database Response Latency</td>
-                          <td className="text-end text-dark py-2 fw-bold">
-                            <code>{healthSpecs.apiLatency}</code>
-                          </td>
-                        </tr>
-                        <tr className="border-bottom border-light">
-                          <td className="text-muted py-2 fw-medium">App Operational Stage</td>
-                          <td className="text-end py-2 text-uppercase fw-semibold text-dark">
-                            <span className="badge bg-dark-subtle text-dark border border-dark-subtle">
-                              {healthSpecs.environmentMode}
-                            </span>
-                          </td>
-                        </tr>
-                        <tr className="border-bottom border-light">
-                          <td className="text-muted py-2 fw-medium">CORS Policies & SSL</td>
-                          <td className="text-end text-success py-2 fw-bold">
-                            <i className="bi bi-shield-fill-check me-1"></i> Active / Secure
-                          </td>
-                        </tr>
-                        <tr>
-                          <td className="text-muted py-2 fw-medium">Last Operational Diagnostics Ping</td>
-                          <td className="text-end text-muted py-2 fw-medium">{healthSpecs.lastPingTime}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            <div className="mt-4 p-3 bg-white border-start border-3 border-danger shadow-sm small text-muted">
-              <div className="d-flex gap-2">
-                <i className="bi bi-exclamation-triangle-fill text-danger"></i>
+              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4 pb-3 border-bottom" style={{ borderColor: '#f1f5f9' }}>
                 <div>
-                  <strong>Operational Diagnostics Insight:</strong> Resource sizing quotas follow baseline configurations from your unified cloud database setup. If database execution lag scales past 400ms consistently, check active background query loops or database row indices.
+                  <h4 className="fw-bold mb-1 text-dark tracking-tight" style={{ fontSize: '20px' }}>Environment Diagnostics</h4>
+                  <p className="text-muted small mb-0">Track remote cluster sizing parameters, memory allocation frames, and interface sockets.</p>
+                </div>
+                
+                <button 
+                  type="button" 
+                  onClick={fetchLiveMetrics} 
+                  disabled={metricsLoading}
+                  className="btn btn-sm btn-white border border-secondary-subtle text-dark px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-2 fw-medium"
+                  style={{ fontSize: '12px', borderRadius: '6px' }} >
+                  <i className={`bi bi-arrow-clockwise ${metricsLoading ? 'spin-animation' : ''}`}></i>
+                  {metricsLoading ? 'Polling Sockets...' : 'Refresh'}
+                </button>
+              </div>
+
+              <div className="row g-4">
+
+                <div className="col-12 col-lg-7">
+                  <div className="card border rounded p-4 bg-white shadow-sm h-100" style={{ borderColor: '#e2e8f0' }}>
+                    <div className="mb-3">
+                      <div className="d-flex align-items-center gap-2 mb-1">
+                        <i className="bi bi-server text-secondary"></i>
+                        <h6 className="fw-bold text-dark mb-0">Cloud Volumes & Allocations</h6>
+                      </div>
+                      <p className="text-muted small mb-0">Live transaction records loaded directly from your dedicated Supabase core server instances.</p>
+                    </div>
+                    
+                    <hr className="my-3 opacity-50" style={{ color: '#e2e8f0' }} />
+
+                    {metricsLoading ? (
+                      <MetricsSkeleton />
+                    ) : (
+                      <div className="d-flex flex-column gap-4 py-2">
+                        <MetricBar 
+                          label="PostgreSQL Transaction Relational Database"
+                          used={storageMetrics.dbUsed}
+                          max={storageMetrics.dbMax}
+                          percentage={dbPercentage}
+                          barColor="bg-primary"
+                          description="Indexes structural tables, unified entity relations, relational logging matrices, and profile nodes."
+                        />
+
+                        <MetricBar 
+                          label="Object Cloud Storage Buckets"
+                          used={storageMetrics.bucketUsed}
+                          max={storageMetrics.bucketMax}
+                          percentage={bucketPercentage}
+                          barColor="bg-success"
+                          description="Secures raw asset binaries, media elements, unstructured signatures, and permanent inventory files."
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="col-12 col-lg-5">
+                  <div className="card border rounded p-4 bg-white shadow-sm h-100" style={{ borderColor: '#e2e8f0' }}>
+                    <div className="mb-3">
+                      <div className="d-flex align-items-center gap-2 mb-1">
+                        <i className="bi bi-cpu text-secondary"></i>
+                        <h6 className="fw-bold text-dark mb-0">Runtime Parameters</h6>
+                      </div>
+                      <p className="text-muted small mb-0">Active application socket diagnostics and interface handshake configuration maps.</p>
+                    </div>
+
+                    <hr className="my-3 opacity-50" style={{ color: '#e2e8f0' }} />
+
+                    {metricsLoading ? (
+                      <StatusRowsSkeleton />
+                    ) : (
+                      <div className="d-flex flex-column">
+                        <StatusRow 
+                          label="Gateway Socket Relation" 
+                          value={healthSpecs.connectionStatus} 
+                          iconClass="bi bi-hdd-network"
+                          valueBadgeClass={healthSpecs.connectionStatus.includes('Healthy') ? 'bg-success text-white' : 'bg-warning text-dark'}
+                        />
+                        <StatusRow 
+                          label="Remote Database Execution Lag" 
+                          value={healthSpecs.apiLatency} 
+                          iconClass="bi bi-speedometer2"
+                        />
+                        <StatusRow 
+                          label="Deployment Scope Mode" 
+                          value={healthSpecs.environmentMode} 
+                          iconClass="bi bi-layers"
+                          valueBadgeClass="bg-dark text-white text-lowercase"
+                        />
+                        <StatusRow 
+                          label="Unified CORS Policies & SSL" 
+                          value="Active / Secure" 
+                          iconClass="bi bi-shield-check"
+                        />
+                        <StatusRow 
+                          label="Diagnostics Last Handshake" 
+                          value={healthSpecs.lastPingTime} 
+                          iconClass="bi bi-clock-history"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+
+              <div className="mt-4 p-3 border rounded-3 small bg-light-subtle text-secondary" style={{ borderColor: '#e2e8f0', backgroundColor: '#f8fafc' }}>
+                <div className="d-flex gap-2 align-items-start">
+                  <i className="bi bi-info-circle text-primary mt-1" style={{ fontSize: '14px' }}></i>
+                  <div style={{ lineHeight: '1.5', color: '#475569' }}>
+                    <strong>Infrastructure Operational Log Note:</strong> Resource quota bounds map linearly to baseline allocations from your cloud gateway layer. If the execution response window triggers latency indicators climbing beyond 400ms persistently, review database schema indices or background thread connections.
+                  </div>
                 </div>
               </div>
-            </div>
-          </>
+            </>
           )}
 
         </div>

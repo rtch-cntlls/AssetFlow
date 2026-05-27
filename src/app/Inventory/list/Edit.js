@@ -35,7 +35,12 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
         if (data) setFormData(data);
       } catch (err) {
         console.error("Fetch Error:", err.message);
-        Swal.fire("Error", "Could not load item details", "error");
+        Swal.fire({
+          icon: "error",
+          title: "System Error",
+          text: "Could not load structural item details metrics.",
+          confirmButtonColor: '#0f172a'
+        });
         onClose();
       } finally {
         setLoading(false);
@@ -69,16 +74,16 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
 
       Swal.fire({
         icon: 'success',
-        title: 'Item Updated',
-        text: `Changes saved successfully`,
+        title: 'Record Updated',
+        text: `Changes saved to data frame registry successfully.`,
         background: '#ffffff',
-        iconColor: '#6366f1',
+        iconColor: '#0f172a',
         timer: 2000,
         timerProgressBar: true,
         showConfirmButton: false,
         customClass: {
-          popup: 'rounded-4 border-0 shadow-lg',
-          title: 'fw-bold fs-5',
+          popup: 'rounded-3 border shadow-sm',
+          title: 'fw-bold fs-6 text-slate-900',
           htmlContainer: 'text-muted small'
         }
       });
@@ -87,8 +92,8 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
     } catch (err) {
       Swal.fire({
         icon: 'error',
-        title: 'Update Failed',
-        text: `Could not save changes: ${err.message}`,
+        title: 'Update Override Failed',
+        text: `Could not save parameter updates: ${err.message}`,
         background: '#ffffff',
         iconColor: '#dc3545',
         timer: 4000,
@@ -96,8 +101,8 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
         showConfirmButton: true,
         confirmButtonColor: '#dc3545',
         customClass: {
-          popup: 'rounded-4 border-0 shadow-lg',
-          title: 'fw-bold fs-5',
+          popup: 'rounded-3 border shadow-sm',
+          title: 'fw-bold fs-6',
           htmlContainer: 'text-muted small'
         }
       });
@@ -107,60 +112,152 @@ export default function EditModal({ itemId, onClose, onRefresh }) {
   };
 
   return (
-    <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1050 }} tabIndex="-1">
-      <div className="modal-dialog modal-lg modal-dialog-centered">
-        <div className="modal-content border-0 shadow-lg rounded">
-          <div className="modal-header border-0 bg-light rounded-top-4">
-            <h6 className="modal-title fw-bold text-dark">
-              <i className="bi bi-pencil-square me-2"></i>Edit Item Details
-            </h6>
-            <button type="button" className="btn-close" onClick={onClose}></button>
+    <div 
+      className="modal d-block" 
+      style={{ 
+        backgroundColor: 'rgba(15, 23, 42, 0.3)', 
+        backdropFilter: 'blur(8px)',
+        zIndex: 1050 
+      }} 
+      tabIndex="-1"
+    >
+      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '580px' }}>
+        <div className="modal-content border shadow-sm rounded-3 overflow-hidden bg-white">
+          
+          <div className="modal-header border-bottom px-4 py-3 bg-white d-flex align-items-center justify-content-between">
+            <div className="d-flex align-items-center gap-2">
+              <i className="bi bi-pencil-square text-secondary" style={{ fontSize: '14px' }}></i>
+              <h6 className="modal-title fw-bold mb-0" style={{ fontSize: '14px', letterSpacing: '-0.01em', color: '#0f172a' }}>
+                Modify Asset Properties
+              </h6>
+            </div>
+            <button 
+              type="button" 
+              className="btn-close shadow-none p-1.5" 
+              style={{ fontSize: '10px' }} 
+              onClick={onClose}
+            ></button>
           </div>
 
           {loading ? (
-            <div className="modal-body text-center py-5">
-              <div className="spinner-border text-primary" role="status"></div>
+            <div className="modal-body text-center py-5 bg-white">
+              <div className="spinner-border spinner-border-sm text-muted me-2" role="status"></div>
+              <span className="text-muted small fw-medium">Syncing database metrics...</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
-              <div className="modal-body p-4">
+              <div className="modal-body p-4 bg-white">
                 <div className="row g-3">
+                  
                   <div className="col-12">
-                    <label className="text-uppercase text-muted fw-bold small">Item Name</label>
-                    <input name="name" className="form-control form-control-sm" value={formData.name || ''} onChange={handleChange} required />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Item Designation Name
+                    </label>
+                    <input 
+                      name="name" 
+                      className="form-control text-dark border bg-white" 
+                      style={{ padding: '6px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      value={formData.name || ''} 
+                      onChange={handleChange} 
+                      required 
+                    />
                   </div>
                   
                   <div className="col-md-6">
-                    <label className="text-uppercase text-muted fw-bold small">Category</label>
-                    <input name="category" className="form-control form-control-sm" value={formData.category || ''} onChange={handleChange} />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Category Parameter
+                    </label>
+                    <input 
+                      name="category" 
+                      className="form-control text-dark border bg-white" 
+                      style={{ padding: '6px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      value={formData.category || ''} 
+                      onChange={handleChange} 
+                    />
                   </div>
 
                   <div className="col-md-6">
-                    <label className="text-uppercase text-muted fw-bold small">Location</label>
-                    <input name="room_location" className="form-control form-control-sm" value={formData.room_location || ''} onChange={handleChange} />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Storage placement Location
+                    </label>
+                    <input 
+                      name="room_location" 
+                      className="form-control text-dark border bg-white" 
+                      style={{ padding: '6px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      value={formData.room_location || ''} 
+                      onChange={handleChange} 
+                    />
                   </div>
 
                   <div className="col-md-6">
-                    <label className="text-uppercase text-muted fw-bold small">Quantity</label>
-                    <input type="number" name="quantity" className="form-control form-control-sm" value={formData.quantity || 0} onChange={handleChange} />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Quantity Stock Units
+                    </label>
+                    <input 
+                      type="number" 
+                      name="quantity" 
+                      className="form-control text-dark border bg-white" 
+                      style={{ padding: '6px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      value={formData.quantity || 0} 
+                      onChange={handleChange} 
+                    />
                   </div>
 
                   <div className="col-md-6">
-                    <label className="text-uppercase text-muted fw-bold small">Price</label>
-                    <input type="number" step="0.01" name="price" className="form-control form-control-sm" value={formData.price || 0} onChange={handleChange} />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Base Valuation Price (PHP)
+                    </label>
+                    <input 
+                      type="number" 
+                      step="0.01" 
+                      name="price" 
+                      className="form-control text-dark border bg-white" 
+                      style={{ padding: '6px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      value={formData.price || 0} 
+                      onChange={handleChange} 
+                    />
                   </div>
 
                   <div className="col-12">
-                    <label className="text-uppercase text-muted fw-bold small">Description</label>
-                    <textarea name="description" className="form-control form-control-sm" rows="3" value={formData.description || ''} onChange={handleChange} />
+                    <label className="text-uppercase text-muted font-monospace fw-semibold d-block mb-1" style={{ fontSize: '10px', letterSpacing: '0.5px' }}>
+                      Asset Summary Description
+                    </label>
+                    <textarea 
+                      name="description" 
+                      className="form-control text-dark border bg-white lh-base" 
+                      style={{ padding: '8px 10px', fontSize: '12.5px', borderRadius: '6px' }}
+                      rows="3" 
+                      value={formData.description || ''} 
+                      onChange={handleChange} 
+                    />
                   </div>
+
                 </div>
               </div>
 
-              <div className="modal-footer border-0 bg-light rounded-bottom-4">
-                <button type="button" className="btn btn-secondary btn-sm px-4" onClick={onClose}>Cancel</button>
-                <button type="submit" className="btn bg-purple btn-sm px-4" disabled={saving}>
-                  {saving ? 'Saving...' : 'Save Changes'}
+              <div className="modal-footer border-top px-4 py-2.5 d-flex gap-1.5 justify-content-end" style={{ backgroundColor: '#f8fafc' }}>
+                <button 
+                  type="button" 
+                  className="btn btn-white border px-3 py-1 text-secondary fw-medium bg-white shadow-sm" 
+                  style={{ fontSize: '11px', borderRadius: '6px' }}
+                  onClick={onClose}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn btn-dark d-flex align-items-center gap-1 fw-medium shadow-sm px-3 py-1" 
+                  style={{ fontSize: '11px', borderRadius: '6px' }}
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                      <span>Saving Rows...</span>
+                    </>
+                  ) : (
+                    'Commit Changes'
+                  )}
                 </button>
               </div>
             </form>
