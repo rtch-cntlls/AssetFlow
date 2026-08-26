@@ -94,11 +94,7 @@ export default function InventorySidebar() {
       >
 
         <div className="p-4 d-flex align-items-center gap-3">
-          <div 
-            className="p-1.5 rounded-2 d-flex align-items-center justify-content-center"
-            style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}  >
-            <img src="/images/logo.png" alt="Logo" width={35} height={35} className="object-fit-contain" />
-          </div>
+          <img src="/images/logo.png" alt="Logo" width={40} height={30} />
           <div>
             <p className="mb-0 fw-bold text-dark" style={{ fontSize: '13.5px', letterSpacing: '-0.01em', lineHeight: '1.2' }}>
               ASSET<span style={{ color: '#0284c7' }}>FLOW</span>

@@ -27,7 +27,7 @@ export async function middleware(request) {
 
   const { pathname } = request.nextUrl
 
-  if (!user && (pathname.startsWith('/Form137') || pathname.startsWith('/Inventory'))) {
+  if (!user && (pathname.startsWith('/Inventory'))) {
     return NextResponse.redirect(new URL('/Auth', request.url))
   }
 
@@ -41,7 +41,6 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    '/Form137/:path*',
     '/Inventory/:path*',
     '/Auth',
   ],
