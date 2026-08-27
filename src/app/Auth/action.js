@@ -4,37 +4,39 @@ import { createServerSupabaseClient } from '@/utils/supabaseServer'
 import { redirect } from 'next/navigation'
 
 export async function login(formData) {
-  const supabase = await createServerSupabaseClient()
+  const email = formData.get('email')?.toString().trim();
+  const password = formData.get('password')?.toString();
 
-  const email = formData.get('email')
-  const password = formData.get('password')
+  if (!email || !password) {
+    return { error: "Please enter both your email address and password." };
+  }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const supabase = await createServerSupabaseClient();
+
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
     password,
-  })
+  });
 
-  if (error || !data?.user) {
-    return { error: "Invalid login credentials" }
+  if (authError || !authData?.user) {
+    return { error: "Invalid email or password. Please check your credentials and try again." };
   }
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('role')
-    .eq('id', data.user.id)
-    .single()
+    .eq('id', authData.user.id)
+    .single();
 
   if (profileError || !profile) {
-    return { error: "Could not fetch user profile" }
+    console.error(`Profile fetch failed for user ${authData.user.id}:`, profileError?.message);
+    return { error: "We couldn't verify your account permissions. Please contact system support." };
   }
 
-  if (profile.role === 'INV Administrator') {
-    redirect('/Inventory/dashboard')
+  if (profile.role !== 'INV Administrator') {
+    await supabase.auth.signOut();
+    return { error: "Access Denied: This portal is restricted exclusively to Inventory Administrators." };
   }
 
-  if (profile.role === 'Administrator') {
-    redirect('/Form137/dashboard')
-  }
-
-  return { error: "Access denied: User role not authorized." }
+  redirect('/Inventory/dashboard');
 }

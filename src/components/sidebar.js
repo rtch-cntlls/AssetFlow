@@ -45,37 +45,9 @@ export default function InventorySidebar() {
       <li className="nav-item" key={item.href}>
         <Link 
           href={item.href} 
-          className="nav-link d-flex align-items-center rounded-2 transition-all"
-          style={{ 
-            padding: '9px 12px',
-            backgroundColor: active ? '#f1f5f9' : 'transparent',
-            color: active ? '#0f172a' : '#475569',
-            fontWeight: active ? '600' : '500',
-            fontSize: '12.5px',
-            border: '1px solid',
-            borderColor: active ? '#e2e8f0' : 'transparent'
-          }}
-          onMouseEnter={(e) => {
-            if(!active) {
-              e.currentTarget.style.backgroundColor = '#f8fafc';
-              e.currentTarget.style.color = '#1e293b';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if(!active) {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#475569';
-            }
-          }}
+          className={`nav-link d-flex align-items-center rounded-2 transition-all sidebar-link ${active ? 'sidebar-link-active' : ''}`}
         >
-          <i 
-            className={`bi ${item.icon} me-3 d-flex align-items-center`} 
-            style={{ 
-              color: active ? '#0f172a' : '#64748b', 
-              fontSize: '14px',
-              strokeWidth: active ? '0.5px' : '0px'
-            }}
-          ></i>
+          <i className={`bi ${item.icon} me-3 d-flex align-items-center sidebar-icon ${active ? 'sidebar-icon-active' : ''}`}></i>
           <span>{item.label}</span>
         </Link>
       </li>
@@ -84,36 +56,29 @@ export default function InventorySidebar() {
 
   return (
     <>
-      <div 
-        className="vh-100 sticky-top d-flex flex-column bg-white border-end flex-shrink-0" 
-        style={{ 
-          width: "220px", 
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          borderColor: "#e2e8f0"
-        }} 
-      >
+      <div className="vh-100 sticky-top d-flex flex-column bg-white border-end">
 
-        <div className="p-4 d-flex align-items-center gap-3">
-          <img src="/images/logo.png" alt="Logo" width={40} height={30} />
+        <div className="p-4 d-flex align-items-center gap-2">
+          <img src="/images/logo.png" alt="Logo" width={35} height={23} />
           <div>
-            <p className="mb-0 fw-bold text-dark" style={{ fontSize: '13.5px', letterSpacing: '-0.01em', lineHeight: '1.2' }}>
-              ASSET<span style={{ color: '#0284c7' }}>FLOW</span>
+            <p className="fw-bold text-dark sidebar-brand-title mb-1">
+              ASSET<span className="sidebar-brand-highlight">FLOW</span>
             </p>
-            <small className="text-muted fw-medium font-monospace text-uppercase" style={{ fontSize: '9px', letterSpacing: '0.5px', opacity: 0.8 }}>
+            <small className="text-muted fw-medium text-uppercase sidebar-brand-subtitle d-block">
               Management System
             </small>
           </div>
         </div>
        
         <nav className="flex-grow-1 px-3 overflow-y-auto mt-2">
-          <small className="text-uppercase text-muted fw-bold mb-2 d-block ps-2 font-monospace" style={{ fontSize: '9.5px', letterSpacing: '0.8px', opacity: 0.7 }}>
+          <small className="text-uppercase text-muted fw-bold mb-2 d-block ps-2 font-monospace sidebar-section-label">
             Workspace
           </small>
           <ul className="nav flex-column gap-1 mb-4">
             {NAV_ITEMS.map(renderNavLink)}
           </ul>
 
-          <small className="text-uppercase text-muted fw-bold mb-2 d-block ps-2 font-monospace" style={{ fontSize: '9.5px', letterSpacing: '0.8px', opacity: 0.7 }}>
+          <small className="text-uppercase text-muted fw-bold mb-2 d-block ps-2 font-monospace sidebar-section-label">
             System Utilities
           </small>
           <ul className="nav flex-column gap-1">
@@ -124,36 +89,20 @@ export default function InventorySidebar() {
         <div className="p-3 border-top mt-auto">
 
           <div className="d-flex align-items-center gap-2 px-2 mb-3">
-            <div className="bg-secondary-subtle rounded-circle d-flex align-items-center justify-content-center border" style={{ width: '28px', height: '28px', fontSize: '11px', fontWeight: 600, color: '#475569' }}>
+            <div className="bg-secondary-subtle rounded-circle d-flex align-items-center justify-content-center border sidebar-avatar">
               A
             </div>
             <div className="min-w-0">
-              <p className="m-0 fw-semibold text-slate-800 text-truncate" style={{ fontSize: '11.5px', color: '#1e293b' }}>Administrator Account</p>
-              <p className="m-0 text-muted text-truncate" style={{ fontSize: '10px' }}>System Operator</p>
+              <p className="m-0 fw-semibold text-truncate sidebar-user-name">Administrator Account</p>
+              <p className="m-0 text-muted text-truncate sidebar-user-role">System Operator</p>
             </div>
           </div>
 
           <button 
             onClick={handleLogout}
-            className="btn d-flex align-items-center justify-content-center rounded-2 w-100 border text-slate-700 bg-white shadow-sm fw-medium"
-            style={{ 
-              fontSize: '12px', 
-              padding: '8px 12px',
-              borderColor: '#e2e8f0',
-              color: '#334155'
-            }} 
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#fff1f2';
-              e.currentTarget.style.color = '#9f1239';
-              e.currentTarget.style.borderColor = '#fecdd3';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.color = '#334155';
-              e.currentTarget.style.borderColor = '#e2e8f0';
-            }}
+            className="btn d-flex align-items-center justify-content-center rounded-2 w-100 border shadow-sm fw-medium sidebar-logout-btn"
           >
-            <i className="bi bi-box-arrow-left me-2" style={{ fontSize: '13px' }}></i>
+            <i className="bi bi-box-arrow-left me-2 sidebar-logout-icon"></i>
             <span>Log Out Session</span>
           </button>
         </div>
