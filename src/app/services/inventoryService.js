@@ -27,8 +27,14 @@ export const bulkDeleteInventoryItems = async (ids) => {
 };
 
 export const exportToCSVService = (filteredItems) => {
-  const headers = ["ID", "Name", "Category", "Quantity", "Price"];
-  const rows = filteredItems.map(item => [item.id, item.name, item.category, item.quantity, item.price]);
+  const headers = ["Name", "Category", "Status", "Quantity", "Price"];
+  const rows = filteredItems.map(item => [
+    `"${item.name || ''}"`, 
+    `"${item.category || ''}"`, 
+    `"${item.status || 'Unknown'}"`, 
+    item.quantity, 
+    item.price
+  ]);
 
   let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
   const encodedUri = encodeURI(csvContent);
@@ -42,15 +48,26 @@ export const exportToCSVService = (filteredItems) => {
 
 export const exportToPDFService = (filteredItems) => {
   const doc = new jsPDF();
-  doc.text("Inventory Management Report", 14, 15);
+  doc.text("Inventory Report", 14, 15);
   doc.setFontSize(10);
   doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 22);
 
-  const tableColumn = ["ID", "Item Name", "Category", "Stock", "Price"];
+  const tableColumn = ["Item Name", "Category", "Status", "Stock", "Price"];
   const tableRows = filteredItems.map(item => [
-    item.id, item.name, item.category, item.quantity, `P${Number(item.price).toLocaleString()}`
+    item.name, 
+    item.category, 
+    item.status || "Unknown", 
+    item.quantity, 
+    `P${Number(item.price || 0).toLocaleString()}`
   ]);
 
-  autoTable(doc, { head: [tableColumn], body: tableRows, startY: 25, theme: 'grid', headStyles: { fillColor: [13, 110, 253] } });
+  autoTable(doc, { 
+    head: [tableColumn], 
+    body: tableRows, 
+    startY: 25, 
+    theme: 'grid', 
+    headStyles: { fillColor: [13, 110, 253] } 
+  });
+  
   doc.save(`inventory_report_${new Date().getTime()}.pdf`);
 };

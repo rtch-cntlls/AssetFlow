@@ -20,3 +20,41 @@
 .inventory-mobile-sidebar.show {
   transform: translateX(0);
 }
+
+.custom-header {
+  height: 56px;
+  z-index: 1020;
+}
+
+.header-title {
+  font-size: 13.5px;
+  max-width: 200px;
+}
+
+@media (min-width: 768px) {
+  .header-title {
+    max-width: none;
+  }
+}
+
+.header-time-font {
+  font-size: 12px;
+}
+
+.header-user-name {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.header-user-role {
+  font-size: 9.5px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.header-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+  background-color: #1e293b;
+}

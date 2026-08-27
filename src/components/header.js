@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/utils/supabaseClient"; 
-import { Calendar, Clock, PackageCheck, Menu } from "lucide-react"; // Added Menu icon
+import { Calendar, Clock, PackageCheck, Menu } from "lucide-react";
 
 export default function Header({ onToggleMobileMenu }) {
   const pathname = usePathname();
@@ -65,10 +65,9 @@ export default function Header({ onToggleMobileMenu }) {
   };
 
   return (
-    <header className="navbar navbar-light bg-white border-bottom sticky-top px-3 px-md-4" style={{ height: "56px", zIndex: 1020 }}>
+    <header className="navbar navbar-light bg-white border-bottom sticky-top px-3 px-md-4 custom-header">
       <div className="container-fluid p-0 h-100 d-flex align-items-center">
 
-        {/* Mobile Hamburger Trigger & Title */}
         <div className="d-flex align-items-center gap-2">
           <button 
             type="button" 
@@ -84,7 +83,7 @@ export default function Header({ onToggleMobileMenu }) {
               <PackageCheck size={18} className="text-dark" />
             </div>
             <span className="text-muted small px-1 d-none d-sm-block">/</span>
-            <h6 className="mb-0 fw-bold text-dark tracking-tight text-truncate" style={{ fontSize: '13.5px', maxWidth: '200px', '@media (min-width: 768px)': { maxWidth: 'none' } }}>
+            <h6 className="mb-0 fw-bold text-dark tracking-tight text-truncate header-title">
               {getDisplayTitle()}
             </h6>
           </div>
@@ -94,13 +93,13 @@ export default function Header({ onToggleMobileMenu }) {
           <div className="d-none d-xl-flex align-items-center text-end gap-3 border-end pe-3 text-secondary h-100">
             <div className="d-flex align-items-center gap-1.5 text-muted">
               <Calendar size={13} className="opacity-70 me-1" />
-              <span className="fw-medium" style={{ fontSize: '12px' }}>
+              <span className="fw-medium header-time-font">
                 {currentTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </span>
             </div>
             <div className="d-flex align-items-center gap-1.5 text-dark">
               <Clock size={13} className="opacity-70 me-1" />
-              <span className="fw-semibold" style={{ fontSize: '12px' }}>
+              <span className="fw-semibold header-time-font">
                 {currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
@@ -108,18 +107,15 @@ export default function Header({ onToggleMobileMenu }) {
 
           <div className="d-flex align-items-center gap-2 ps-1">
             <div className="text-end d-none d-sm-block">
-              <p className="mb-0 fw-bold text-dark tracking-tight" style={{ fontSize: '12.5px', lineHeight: '1.2' }}>
+              <p className="mb-0 fw-bold text-dark tracking-tight header-user-name">
                 {userData.name}
               </p>
-              <p className="mb-0 font-monospace fw-medium text-success" style={{ fontSize: '9.5px', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+              <p className="mb-0 font-monospace fw-medium text-success header-user-role">
                 {userData.role}
               </p>
             </div>
 
-            <div 
-              className="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm text-white" 
-              style={{ width: "32px", height: "32px", fontSize: '11px', backgroundColor: '#1e293b' }}
-            >
+            <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm text-white header-avatar">
               {getInitials(userData.name)}
             </div>
           </div>

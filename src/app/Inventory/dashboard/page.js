@@ -1,6 +1,4 @@
-import Cards from "./inventoryAnalytics/Card";
 import CombinedCards from "./inventoryAnalytics/CombinedCards";
-import IssuanceCards from "./issuanceAnalytics/Card"; 
 import CategoryChart from "./inventoryAnalytics/CategoryChart";
 import CombinedInventoryTrends from "./inventoryAnalytics/CombinedInventoryTrends";
 import RecentIssuance from "./issuanceAnalytics/RecentIssuance"; 
@@ -38,8 +36,6 @@ export default function Dashboard() {
       <div className="row g-4">
         <div className="col-12 col-lg-8">
           <div className="mb-4">
-            <section className="mb-3"><Cards /></section>
-            <div className="mb-2"><IssuanceCards /></div>
             <div className="mb-3"><CombinedCards /></div>
             <div className="w-100"><RecentIssuance /></div>
           </div>
