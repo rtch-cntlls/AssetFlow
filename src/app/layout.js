@@ -2,8 +2,11 @@ import { Geist, Geist_Mono } from "next/font/google";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import "./globals.css";
+import "./style/all.css";
 import "./style/auth.css";
 import "./style/sidebar.css";
+import "./style/list.css";
+import "./style/issuance.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

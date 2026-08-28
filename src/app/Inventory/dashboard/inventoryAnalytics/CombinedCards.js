@@ -208,7 +208,7 @@ export default function CombinedDashboardCards() {
       growth: stats.loanGrowth
     },
     {
-      label: "Overdue Items",
+      label: "Active Overdue Items",
       value: loading ? "..." : stats.overdueCount.toLocaleString(),
       icon: "bi bi-exclamation-octagon",
       growth: stats.overdueGrowth
@@ -220,7 +220,7 @@ export default function CombinedDashboardCards() {
       growth: stats.maintenanceGrowth
     },
     {
-      label: "Disposed Items",
+      label: "Total Disposed Items",
       value: loading ? "..." : stats.totalDisposed.toLocaleString(),
       icon: 'bi bi-trash3',
       growth: stats.disposedGrowth
@@ -262,7 +262,7 @@ export default function CombinedDashboardCards() {
                   </div>
                 </div>
                 
-                <div className="text-muted mt-1" style={{ fontSize: '0.7rem' }}>
+                <div className="text-muted mt-1 growth">
                   <span className={`small fw-bold ${
                     growthValue > 0 ? 'text-success' : growthValue < 0 ? 'text-danger' : 'text-muted'
                   }`}>

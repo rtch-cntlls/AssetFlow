@@ -29,7 +29,7 @@ export default function InventoryStatsCards({ items }) {
 
   const cardConfig = [
     {
-      label: "Available Items",
+      label: "Total Items",
       value: totalAvailable.toLocaleString(),
       icon: "bi bi-box-seam",
       growth: calculateGrowth(totalAvailable, prevAvailable)
@@ -41,7 +41,7 @@ export default function InventoryStatsCards({ items }) {
       growth: calculateGrowth(outOfStock, prevOutOfStock)
     },
     {
-      label: "Total Categories",
+      label: "Categories",
       value: totalCategories.toLocaleString(),
       icon: "bi bi-tags",
       growth: calculateGrowth(totalCategories, prevCategories)
@@ -56,38 +56,38 @@ export default function InventoryStatsCards({ items }) {
 
   return (
     <div className="row g-3 mb-3">
-      {cardConfig.map((card, index) => {
-        const growthValue = Number(card.growth || 0);
+  {cardConfig.map((card, index) => {
+    const growthValue = Number(card.growth || 0);
 
-        return (
-          <div className="col-md-3 col-sm-6 col-12" key={index}>
-            <div className="card p-3 border shadow-sm rounded bg-white">
-              <div className="card-body p-2">
-                <div>
-                  <p className="card-title m-0 text-muted small fw-bold text-uppercase">
-                    <i className={`${card.icon} me-2 text-dark`}></i>{card.label}
-                  </p>
-                  <div className="d-flex align-items-baseline mt-2">
-                    <h4 className="card-text m-0 fw-bold">{card.value}</h4>
-                  </div>
+    return (
+        <div className="col-md-3 col-6" key={index}>
+          <div className="card p-3 border shadow-sm rounded bg-white">
+            <div className="card-body p-2">
+              <div>
+                <p className="card-title m-0 text-muted small fw-bold text-uppercase">
+                  <i className={`${card.icon} me-2 text-dark`}></i>{card.label}
+                </p>
+                <div className="d-flex align-items-baseline mt-2">
+                  <h4 className="card-text m-0 fw-bold">{card.value}</h4>
                 </div>
-                
-                <div className="text-muted mt-1" style={{ fontSize: '0.7rem' }}>
-                  <span className={`small fw-bold ${
-                    growthValue > 0 ? 'text-success' : growthValue < 0 ? 'text-danger' : 'text-muted'
-                  }`}>
-                    {growthValue !== 0 && (
-                      <i className={`me-1 bi bi-caret-${growthValue > 0 ? 'up-fill' : 'down-fill'}`}></i>
-                    )}
-                    {growthValue === 0 ? '0% (No change)' : `${Math.abs(growthValue)}%`}
-                  </span>
-                  <span className="ms-1"> vs. last month</span>
-                </div>
+              </div>
+              
+              <div className="text-muted mt-1">
+                <span className={`fw-bold growth ${
+                  growthValue > 0 ? 'text-success' : growthValue < 0 ? 'text-danger' : 'text-muted'
+                }`}>
+                  {growthValue !== 0 && (
+                    <i className={`me-1 bi bi-caret-${growthValue > 0 ? 'up-fill' : 'down-fill'}`}></i>
+                  )}
+                  {growthValue === 0 ? '0% (No change)' : `${Math.abs(growthValue)}%`}
+                </span>
+                <span className="ms-1 growth"> vs. last month</span>
               </div>
             </div>
           </div>
-        );
-      })}
-    </div>
+        </div>
+      );
+    })}
+  </div>
   );
 }

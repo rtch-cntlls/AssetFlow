@@ -1,0 +1,87 @@
+
+.inventory-container, .maintenance-container, .issuance-container  {
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+.issuance-container, .inventory-container, .maintenance-container  {
+  max-width: 1400px;
+}
+
+.search-input-wrapper {
+  min-width: 240px;
+}
+
+.search-input {
+  padding-left: 2.25rem !important;
+  font-size: 13px;
+}
+
+.issuance-dept-select,
+.filter select {
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.issuance-table,
+.inventory-table, 
+.maintenance-table {
+  min-width: 1000px;
+  font-size: 0.8rem;
+}
+
+.issuance-table th,
+.inventory-table th,
+.maintenance-table th {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.skeleton-row {
+  pointer-events: none;
+}
+
+.skeleton-media {
+  width: 34px;
+  height: 34px;
+}
+
+.skeleton-title {
+  height: 12px;
+  width: 140px;
+}
+
+.skeleton-subtitle {
+  height: 9px;
+  width: 80px;
+}
+
+.skeleton-pill {
+  height: 18px;
+  width: 65px;
+}
+
+.skeleton-badge {
+  height: 18px;
+  width: 90px;
+}
+
+.skeleton-badge-sm {
+  height: 16px;
+  width: 50px;
+}
+
+.skeleton-date {
+  height: 12px;
+  width: 85px;
+}
+
+.skeleton-checkbox {
+  width: 16px;
+  height: 16px;
+}
+
+.skeleton-action-icon {
+  width: 20px;
+  height: 20px;
+}
