@@ -91,24 +91,26 @@ export function useInventory() {
     exportToPDFService(filteredItems);
   };
 
-  const handleDelete = async (id, name) => {
+ const handleDelete = async (id, name) => {
     const result = await Swal.fire({
-      title: "Are you sure?",
-      text: `You are about to delete "${name}". This action cannot be undone!`,
+      title: "Delete record?",
+      html: `<p class="text-secondary small m-0">You are about to delete <strong>"${name}"</strong>. This action cannot be undone.</p>`,
       icon: "warning",
-      iconColor: "#dc3545",
+      iconColor: "#ef4444",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete it!",
+      confirmButtonText: "Yes, delete",
       cancelButtonText: "Cancel",
-      confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#6c757d",
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#f8fafc",
       background: "#ffffff",
+      reverseButtons: true,
       customClass: {
-        popup: 'rounded-4 border-0 shadow-lg',
-        title: 'fw-bold fs-5',
-        htmlContainer: 'text-muted small',
-        confirmButton: 'btn btn-danger px-4',
-        cancelButton: 'btn bg-purple px-4'
+        popup: "rounded-4 border shadow-sm p-4",
+        title: "fw-bold fs-5 text-dark mb-1",
+        htmlContainer: "m-0 text-start",
+        actions: "w-100 mt-4 gap-2",
+        confirmButton: "btn btn-danger btn-sm px-4 py-2 fw-medium rounded-2 flex-grow-1 shadow-none",
+        cancelButton: "btn btn-light btn-sm px-4 py-2 text-dark border fw-medium rounded-2 flex-grow-1 shadow-none"
       }
     });
 
@@ -119,38 +121,59 @@ export function useInventory() {
         setSelectedItems(prev => prev.filter(itemId => itemId !== id));
         
         Swal.fire({
-          icon: 'success',
-          title: 'Item Deleted',
-          text: `The record for "${name}" has been successfully removed.`,
-          background: '#ffffff',
-          iconColor: '#6366f1',
+          icon: "success",
+          iconColor: "#10b981",
+          title: "Deleted successfully",
+          html: `<p class="text-secondary small m-0">The record for <strong>"${name}"</strong> has been removed.</p>`,
+          background: "#ffffff",
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
-          customClass: { popup: 'rounded-4 border-0 shadow-lg', title: 'fw-bold fs-5' }
+          customClass: {
+            popup: "rounded-4 border shadow-sm p-4",
+            title: "fw-bold fs-5 text-dark mb-1",
+            htmlContainer: "m-0",
+          },
         });
       } catch (err) {
-        Swal.fire("Delete Failed", err.message, "error");
+        console.error("Error deleting item:", err.message);
+        Swal.fire({
+          icon: "error",
+          iconColor: "#ef4444",
+          title: "Delete failed",
+          html: `<p class="text-secondary small m-0">Could not delete record: ${err.message}</p>`,
+          confirmButtonText: "Dismiss",
+          confirmButtonColor: "#0f172a",
+          customClass: {
+            popup: "rounded-4 border shadow-sm p-4",
+            title: "fw-bold fs-5 text-dark mb-1",
+            confirmButton: "btn btn-dark btn-sm px-4 py-2 fw-medium rounded-2 shadow-none"
+          }
+        });
       }
     }
   };
 
   const handleBulkDelete = async () => {
     const result = await Swal.fire({
-      title: "Confirm Bulk Deletion",
-      html: `You are about to delete <strong>${selectedItems.length}</strong> items. <br/><span class="text-danger small">This action is permanent and cannot be reversed!</span>`,
+      title: "Delete selected items?",
+      html: `<p class="text-secondary small m-0">You are about to delete <strong>${selectedItems.length}</strong> items. This action cannot be reversed.</p>`,
       icon: "warning",
-      iconColor: "#dc3545",
+      iconColor: "#ef4444",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete items",
+      confirmButtonText: "Yes, delete all",
       cancelButtonText: "Cancel",
-      confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#6c757d",
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#f8fafc",
       background: "#ffffff",
+      reverseButtons: true,
       customClass: {
-        popup: 'rounded-4 border-0 shadow-lg',
-        title: 'fw-bold fs-5',
-        htmlContainer: 'text-muted small'
+        popup: "rounded-4 border shadow-sm p-4",
+        title: "fw-bold fs-5 text-dark mb-1",
+        htmlContainer: "m-0 text-start",
+        actions: "w-100 mt-4 gap-2",
+        confirmButton: "btn btn-danger btn-sm px-4 py-2 fw-medium rounded-2 flex-grow-1 shadow-none",
+        cancelButton: "btn btn-light btn-sm px-4 py-2 text-dark border fw-medium rounded-2 flex-grow-1 shadow-none"
       }
     });
   
@@ -161,22 +184,39 @@ export function useInventory() {
         setSelectedItems([]);
         
         Swal.fire({
-          icon: 'success',
-          title: 'Items Deleted',
-          text: `Successfully removed items from inventory.`,
-          background: '#ffffff',
-          iconColor: '#6366f1',
+          icon: "success",
+          iconColor: "#10b981",
+          title: "Items deleted successfully",
+          html: `<p class="text-secondary small m-0">Successfully removed <strong>${selectedItems.length}</strong> items from inventory.</p>`,
+          background: "#ffffff",
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
-          customClass: { popup: 'rounded-4 border-0 shadow-lg' }
+          customClass: {
+            popup: "rounded-4 border shadow-sm p-4",
+            title: "fw-bold fs-5 text-dark mb-1",
+            htmlContainer: "m-0",
+          },
         });
       } catch (err) {
-        Swal.fire("Action Failed", err.message, "error");
+        console.error("Error bulk deleting items:", err.message);
+        Swal.fire({
+          icon: "error",
+          iconColor: "#ef4444",
+          title: "Action failed",
+          html: `<p class="text-secondary small m-0">Could not delete items: ${err.message}</p>`,
+          confirmButtonText: "Dismiss",
+          confirmButtonColor: "#0f172a",
+          customClass: {
+            popup: "rounded-4 border shadow-sm p-4",
+            title: "fw-bold fs-5 text-dark mb-1",
+            confirmButton: "btn btn-dark btn-sm px-4 py-2 fw-medium rounded-2 shadow-none"
+          }
+        });
       }
     }
   };
-
+  
   return {
     filteredItems,
     loading,

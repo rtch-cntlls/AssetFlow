@@ -9,6 +9,7 @@ const supabase = createBrowserSupabaseClient();
 const NAV_ITEMS = [
   { href: "/Inventory/dashboard", label: "Dashboard", icon: "bi-grid-1x2" },
   { href: "/Inventory/list", label: "Inventory", icon: "bi-box-seam" },
+  { href: "/Inventory/recent", label: "Recent Activity", icon: "bi-clock-history" },
   { href: "/Inventory/issuance", label: "Issuance", icon: "bi-person-check" },
   { href: "/Inventory/maintenance", label: "Maintenance", icon: "bi-tools" },
   { href: "/Inventory/suppliers", label: "Suppliers", icon: "bi-truck" },
@@ -16,7 +17,7 @@ const NAV_ITEMS = [
 ];
 
 const UTILITY_ITEMS = [
-  { href: "/Inventory/settings", label: "Settings", icon: "bi-sliders" },
+  { href: "/Inventory/settings", label: "System Health", icon: "bi-sliders" },
 ];
 
 export default function InventorySidebar() {

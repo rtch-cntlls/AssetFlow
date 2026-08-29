@@ -194,16 +194,30 @@ export default function Inventory() {
                         <td className="text-secondary">
                           {formatDate(item.created_at)}
                         </td>
-                        <td className="pe-4 text-end">
-                          <div className="d-inline-flex gap-1">
-                             <button onClick={() => setViewId(item.id)} className="btn btn-link text-muted p-1 lh-1 text-decoration-none" title="View details">
-                              <i className="bi bi-eye fs-6"></i>
+                         <td className="pe-4 py-3 text-end">
+                          <div className="d-inline-flex align-items-center gap-1 bg-light border rounded px-2 py-1 shadow-xs">
+                            <button 
+                              onClick={() => setViewId(item.id)} 
+                              className="btn btn-link text-dark p-1 lh-1 text-decoration-none transition-transform hover-scale" 
+                              title="View details"
+                            >
+                              <i className="bi bi-eye" style={{ fontSize: '13px' }}></i>
                             </button>
-                            <button onClick={() => setSelectedId(item.id)} className="btn btn-link text-muted p-1 lh-1 text-decoration-none" title="Edit record">
-                              <i className="bi bi-pencil fs-6"></i>
+                            <span className="text-muted opacity-25">|</span>
+                            <button 
+                              onClick={() => setSelectedId(item.id)} 
+                              className="btn btn-link text-primary p-1 lh-1 text-decoration-none transition-transform hover-scale" 
+                              title="Edit record"
+                            >
+                              <i className="bi bi-pencil-square" style={{ fontSize: '13px' }}></i>
                             </button>
-                            <button onClick={() => handleDelete(item.id, item.name)} className="btn btn-link text-muted p-1 lh-1 text-decoration-none" title="Delete record">
-                              <i className="bi bi-trash3 fs-6"></i>
+                            <span className="text-muted opacity-25">|</span>
+                            <button 
+                              onClick={() => handleDelete(item.id, item.name)} 
+                              className="btn btn-link text-danger p-1 lh-1 text-decoration-none transition-transform hover-scale" 
+                              title="Delete record"
+                            >
+                              <i className="bi bi-trash3" style={{ fontSize: '13px' }}></i>
                             </button>
                           </div>
                         </td>

@@ -1,11 +1,10 @@
-
-.inventory-container, .maintenance-container, .issuance-container  {
-  background-color: #f8fafc;
-  min-height: 100vh;
-}
-
-.issuance-container, .inventory-container, .maintenance-container  {
+.issuance-container, 
+.inventory-container, 
+.maintenance-container,
+.disposal-container,
+.suppliers-container  {
   max-width: 1400px;
+  background-color: #f8fafc;
 }
 
 .search-input-wrapper {
@@ -25,14 +24,16 @@
 
 .issuance-table,
 .inventory-table, 
-.maintenance-table {
+.maintenance-table,
+.disposal-table {
   min-width: 1000px;
   font-size: 0.8rem;
 }
 
 .issuance-table th,
 .inventory-table th,
-.maintenance-table th {
+.maintenance-table th,
+.disposal-table th {
   font-size: 11px;
   letter-spacing: 0.03em;
 }

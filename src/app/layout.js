@@ -7,6 +7,7 @@ import "./style/auth.css";
 import "./style/sidebar.css";
 import "./style/list.css";
 import "./style/issuance.css";
+import "./style/suppliers.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

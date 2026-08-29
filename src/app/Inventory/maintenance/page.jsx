@@ -33,9 +33,9 @@ export default function MaintenancePage() {
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case 'Pending Inspection':
-        return "bg-warning-subtle text-warning border border-warning-subtle";
+        return "bg-secondary-subtle text-dark border border-secondary-subtle";
       case 'In Repair':
-        return "bg-info-subtle text-info border border-info-subtle";
+        return "bg-primary-subtle text-primary border border-primary-subtle";
       case 'Resolved':
         return "bg-success-subtle text-success border border-success-subtle";
       case 'Disposed':
@@ -51,7 +51,7 @@ export default function MaintenancePage() {
 
         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
           <div>
-            <h1 className="h5 fw-bold text-slate-900 mb-1 maintenance-page-title">
+            <h1 className="h5 fw-bold  mb-1 maintenance-page-title">
               Maintenance & Repairs
             </h1>
             <p className="text-muted small mb-0 maintenance-subtitle">Manage technical inspections, servicing, and structural equipment repairs</p>
@@ -125,25 +125,25 @@ export default function MaintenancePage() {
                           </div>
                         </td>
                         <td>
-                          <div className="bg-light rounded skeleton-title" style={{ width: "90px" }}></div>
+                          <div className="bg-light rounded skeleton-title"></div>
                         </td>
                         {activeTab === 'pending' ? (
                           <>
-                            <td><div className="bg-light rounded skeleton-title" style={{ width: "160px" }}></div></td>
+                            <td><div className="bg-light rounded skeleton-title"></div></td>
                             <td><div className="bg-light rounded skeleton-date"></div></td>
                           </>
                         ) : (
                           <td><div className="bg-light rounded skeleton-date"></div></td>
                         )}
                         <td className="pe-4 text-end">
-                          <div className="bg-light rounded ms-auto skeleton-pill" style={{ width: "60px" }}></div>
+                          <div className="bg-light rounded ms-auto skeleton-pill"></div>
                         </td>
                       </tr>
                     ))
                   ) : currentItems.length === 0 ? (
                     <tr>
                       <td colSpan="5" className="text-center py-5">
-                        <i className="bi bi-patch-question text-muted opacity-25" style={{ fontSize: "1.8rem" }}></i>
+                        <i className="bi bi-patch-question text-muted opacity-25"></i>
                         <p className="text-secondary small mt-2 mb-0">
                           {searchQuery 
                             ? "No matched assets map to this query parameter." 
@@ -163,9 +163,9 @@ export default function MaintenancePage() {
                               className="rounded-2 object-fit-cover me-3 border bg-light skeleton-media" 
                               alt="" 
                             />
-                            <div className="d-flex flex-column" style={{ maxWidth: '220px' }}>
-                              <span className="fw-semibold text-slate-800 text-truncate" style={{ color: "#1e293b" }}>{log.inventory?.name}</span>
-                              <span className="text-muted text-truncate" style={{ fontSize: "10px" }}>ID: #{log.inventory_id.substring(0,8)}...</span>
+                            <div className="d-flex flex-column">
+                              <span className="fw-semibold text-truncate">{log.inventory?.name}</span>
+                              <span className="text-muted text-truncate small">ID: #{log.inventory_id.substring(0,8)}...</span>
                             </div>
                           </div>
                         </td>
@@ -179,7 +179,7 @@ export default function MaintenancePage() {
                         {activeTab === 'pending' ? (
                           <>
                             <td>
-                              <span className="text-slate-700 small d-block text-truncate" style={{ maxWidth: '240px' }} title={log.issue_description}>
+                              <span className=" small d-block text-truncate" title={log.issue_description}>
                                 {log.issue_description}
                               </span>
                             </td>
@@ -222,7 +222,7 @@ export default function MaintenancePage() {
                                 onClick={() => setSelectedLog(log)}
                                 className="btn btn-link text-muted p-1 lh-1 text-decoration-none" 
                                 title="View details">
-                                <i className="bi bi-eye" style={{ fontSize: "14px" }}></i>
+                                <i className="bi bi-eye"></i>
                               </button>
                             </td>
                           </>

@@ -52,31 +52,25 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
 
   return (
     <div 
-      className="modal fade show d-block" 
-      style={{ 
-        backgroundColor: 'rgba(15, 23, 42, 0.45)', 
-        backdropFilter: 'blur(6px)',
-        zIndex: 1055 
-      }} 
+      className="modal fade show d-block supplier-modal-backdrop" 
       tabIndex="-1"
       role="dialog"
       aria-modal="true" >
-      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '520px' }}>
-        <div className="modal-content border-0 rounded-3 shadow-xl overflow-hidden" style={{ borderRadius: '12px' }}>
+      <div className="modal-dialog modal-dialog-centered supplier-modal-dialog">
+        <div className="modal-content border-0 shadow-lg overflow-hidden supplier-modal-content">
 
           <div className="modal-header bg-white border-bottom px-4 py-3 align-items-center">
             <div>
-              <h5 className="modal-title fw-bold text-slate-900 mb-0" style={{ fontSize: '1rem', color: '#0f172a', letterSpacing: '-0.01em' }}>
+              <h5 className="modal-title fw-bold supplier-modal-title mb-1">
                 Register New Supplier Partner
               </h5>
-              <p className="text-muted small mb-0" style={{ fontSize: '0.75rem', color: '#64748b' }}>
+              <p className="text-muted small mb-0 supplier-modal-subtitle">
                 Establish a verified structural profile record inside the institutional system index.
               </p>
             </div>
             <button 
               type="button" 
-              className="btn-close shadow-none ms-auto" 
-              style={{ fontSize: '0.75rem', padding: '0.5rem' }} 
+              className="btn-close shadow-none ms-auto supplier-modal-close" 
               onClick={onClose}
               aria-label="Close Profile Utility"
             ></button>
@@ -90,7 +84,7 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
             <div className="modal-body p-4 bg-white">
 
               <div className="mb-3">
-                <label htmlFor="supplier-name" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                <label htmlFor="supplier-name" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                   Company / Corporate Identity Name <span className="text-danger">*</span>
                 </label>
                 <input 
@@ -98,24 +92,24 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
                   type="text" 
                   name="name"
                   autoFocus
-                  className="form-control form-control-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                  className="form-control form-control-sm rounded-2 py-2 px-3 text-dark supplier-form-input" 
                   placeholder="e.g., Global Scientific Instruments Ltd."
                   required 
                   value={newSupplier.name} 
                   onChange={handleChange} 
                 />
-                <div className="invalid-feedback" style={{ fontSize: '11px' }}>A valid corporate entity designation label is required.</div>
+                <div className="invalid-feedback supplier-invalid-text">A valid corporate entity designation label is required.</div>
               </div>
 
               <div className="mb-3">
-                <label htmlFor="supplier-contact" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                <label htmlFor="supplier-contact" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                   Primary Contact Person / Agent Account
                 </label>
                 <input 
                   id="supplier-contact"
                   type="text" 
                   name="contact_person"
-                  className="form-control form-control-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                  className="form-control form-control-sm rounded-2 py-2 px-3 text-dark supplier-form-input" 
                   placeholder="e.g., Atty. Marcus Vance"
                   value={newSupplier.contact_person} 
                   onChange={handleChange} 
@@ -124,29 +118,29 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
 
               <div className="row g-3 mb-3">
                 <div className="col-sm-6">
-                  <label htmlFor="supplier-email" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                  <label htmlFor="supplier-email" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                     Corporate Email Gateway
                   </label>
                   <input 
                     id="supplier-email"
                     type="email" 
                     name="email"
-                    className="form-control form-control-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                    className="form-control form-control-sm rounded-2 py-2 px-3 text-dark supplier-form-input" 
                     placeholder="logistics@company.com"
                     value={newSupplier.email} 
                     onChange={handleChange} 
                   />
-                  <div className="invalid-feedback" style={{ fontSize: '11px' }}>Provide a cleanly structured email structure route.</div>
+                  <div className="invalid-feedback supplier-invalid-text">Provide a cleanly structured email structure route.</div>
                 </div>
                 <div className="col-sm-6">
-                  <label htmlFor="supplier-phone" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                  <label htmlFor="supplier-phone" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                     Telephone / Telecom Line
                   </label>
                   <input 
                     id="supplier-phone"
                     type="tel" 
                     name="phone"
-                    className="form-control form-control-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                    className="form-control form-control-sm rounded-2 py-2 px-3 text-dark supplier-form-input" 
                     placeholder="+63 (2) 8123-4567"
                     value={newSupplier.phone} 
                     onChange={handleChange} 
@@ -155,29 +149,28 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
               </div>
 
               <div className="mb-3">
-                <label htmlFor="supplier-address" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                <label htmlFor="supplier-address" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                   Registered Fiscal Office Address
                 </label>
                 <textarea 
                   id="supplier-address"
                   name="address"
                   rows="2"
-                  className="form-control form-control-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                  className="form-control form-control-sm rounded-2 py-2 px-3 text-dark supplier-form-input supplier-textarea" 
                   placeholder="e.g., 4th Floor, Zuellig Building, Makati Ave, Manila, PH"
                   value={newSupplier.address} 
                   onChange={handleChange}
-                  style={{ resize: 'none', lineHeight: '1.4' }}
                 />
               </div>
 
               <div className="mb-2">
-                <label htmlFor="supplier-category" className="form-label text-uppercase fw-bold text-muted mb-1.5" style={{ fontSize: '0.65rem', letterSpacing: '0.5px', color: '#475569' }}>
+                <label htmlFor="supplier-category" className="form-label text-uppercase fw-bold text-muted mb-1.5 supplier-field-label">
                   Operational Segment Classification
                 </label>
                 <select 
                   id="supplier-category"
                   name="category"
-                  className="form-select form-select-sm border-secondary-subtle rounded-2 py-2 px-3 text-dark" 
+                  className="form-select form-select-sm rounded-2 py-2 px-3 text-dark supplier-form-input" 
                   value={newSupplier.category} 
                   onChange={handleChange}
                   required >
@@ -216,18 +209,16 @@ export default function AddSupplierModal({ isOpen, onClose, onSave }) {
 
             </div>
 
-            <div className="modal-footer border-top p-3 px-4 d-flex justify-content-end gap-2" style={{ backgroundColor: '#f8fafc' }}>
+            <div className="modal-footer border-top p-3 px-4 d-flex justify-content-end gap-2 supplier-modal-footer">
               <button 
                 type="button" 
-                className="btn btn-sm bg-white border fw-semibold px-3 text-secondary" 
-                style={{ fontSize: '12px', borderRadius: '6px', height: '34px' }}
+                className="btn btn-sm bg-white border fw-semibold px-3 text-secondary supplier-btn-secondary" 
                 onClick={onClose} >
                 Discard Changes
               </button>
               <button 
                 type="submit" 
-                className="btn btn-sm btn-dark fw-semibold px-4 text-white" 
-                style={{ fontSize: '12px', borderRadius: '6px', height: '34px', backgroundColor: '#0f172a' }} >
+                className="btn btn-sm btn-dark fw-semibold px-4 text-white supplier-btn-primary" >
                 Commit Profile Record
               </button>
             </div>
