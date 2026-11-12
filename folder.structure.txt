@@ -1,0 +1,191 @@
+school-inventory/
+│
+├── public/
+│   ├── images/
+│   ├── icons/
+│   └── favicon.ico
+│
+├── src/
+│   │
+│   ├── app/
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   │   └── page.js
+│   │   │   └── forgot-password/
+│   │   │       └── page.js
+│   │   │
+│   │   ├── (dashboard)/
+│   │   │   ├── layout.js
+│   │   │   ├── dashboard/
+│   │   │   │   └── page.js
+│   │   │   │
+│   │   │   ├── inventory/
+│   │   │   │   ├── page.js
+│   │   │   │   ├── create/
+│   │   │   │   │   └── page.js
+│   │   │   │   └── [id]/
+│   │   │   │       └── page.js
+│   │   │   │
+│   │   │   ├── disposal/
+│   │   │   │   ├── page.js
+│   │   │   │   ├── create/
+│   │   │   │   │   └── page.js
+│   │   │   │   └── [id]/
+│   │   │   │       └── page.js
+│   │   │   │
+│   │   │   ├── issuance/
+│   │   │   │   ├── page.js
+│   │   │   │   ├── create/
+│   │   │   │   │   └── page.js
+│   │   │   │   └── [id]/
+│   │   │   │       └── page.js
+│   │   │   │
+│   │   │   ├── maintenance/
+│   │   │   │   ├── page.js
+│   │   │   │   ├── create/
+│   │   │   │   │   └── page.js
+│   │   │   │   └── [id]/
+│   │   │   │       └── page.js
+│   │   │   │
+│   │   │   ├── suppliers/
+│   │   │   │   ├── page.js
+│   │   │   │   ├── create/
+│   │   │   │   │   └── page.js
+│   │   │   │   └── [id]/
+│   │   │   │       └── page.js
+│   │   │   │
+│   │   │   └── settings/
+│   │   │       └── page.js
+│   │   │
+│   │   ├── auth/
+│   │   │   └── callback/
+│   │   │       └── route.js
+│   │   │
+│   │   ├── layout.js
+│   │   ├── page.js
+│   │   ├── globals.css
+│   │   └── not-found.js
+│   │
+│   ├── components/
+│   │   ├── ui/
+│   │   │   ├── Button.js
+│   │   │   ├── Modal.js
+│   │   │   ├── DataTable.js
+│   │   │   ├── SearchInput.js
+│   │   │   ├── Pagination.js
+│   │   │   ├── StatusBadge.js
+│   │   │   ├── ConfirmDialog.js
+│   │   │   ├── FormInput.js
+│   │   │   └── EmptyState.js
+│   │   │
+│   │   ├── layout/
+│   │   │   ├── Sidebar.js
+│   │   │   ├── Header.js
+│   │   │   ├── Footer.js
+│   │   │   ├── Breadcrumb.js
+│   │   │   └── DashboardLayout.js
+│   │   │
+│   │   └── providers/
+│   │       └── BootstrapProvider.js
+│   │
+│   ├── features/
+│   │   ├── dashboard/
+│   │   │   ├── components/
+│   │   │   │   ├── SummaryCards.js
+│   │   │   │   ├── InventoryOverview.js
+│   │   │   │   └── RecentActivities.js
+│   │   │   ├── services/
+│   │   │   │   └── dashboard.service.js
+│   │   │   └── hooks/
+│   │   │
+│   │   ├── inventory/
+│   │   │   ├── components/
+│   │   │   │   ├── InventoryTable.js
+│   │   │   │   ├── InventoryForm.js
+│   │   │   │   ├── InventoryFilters.js
+│   │   │   │   └── AssetDetails.js
+│   │   │   ├── services/
+│   │   │   │   └── inventory.service.js
+│   │   │   ├── hooks/
+│   │   │   │   └── useInventory.js
+│   │   │   ├── validations/
+│   │   │   │   └── inventory.schema.js
+│   │   │   └── constants/
+│   │   │       └── inventory.constants.js
+│   │   │
+│   │   ├── disposal/
+│   │   │   ├── components/
+│   │   │   ├── services/
+│   │   │   │   └── disposal.service.js
+│   │   │   ├── hooks/
+│   │   │   └── validations/
+│   │   │
+│   │   ├── issuance/
+│   │   │   ├── components/
+│   │   │   ├── services/
+│   │   │   │   └── issuance.service.js
+│   │   │   ├── hooks/
+│   │   │   └── validations/
+│   │   │
+│   │   ├── maintenance/
+│   │   │   ├── components/
+│   │   │   ├── services/
+│   │   │   │   └── maintenance.service.js
+│   │   │   ├── hooks/
+│   │   │   └── validations/
+│   │   │
+│   │   ├── suppliers/
+│   │   │   ├── components/
+│   │   │   ├── services/
+│   │   │   │   └── suppliers.service.js
+│   │   │   ├── hooks/
+│   │   │   └── validations/
+│   │   │
+│   │   └── settings/
+│   │       ├── components/
+│   │       ├── services/
+│   │       │   └── settings.service.js
+│   │       ├── hooks/
+│   │       └── validations/
+│   │
+│   ├── lib/
+│   │   ├── supabase/
+│   │   │   ├── client.js
+│   │   │   ├── server.js
+│   │   │   └── middleware.js
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── format-date.js
+│   │   │   ├── format-currency.js
+│   │   │   └── generate-reference.js
+│   │   │
+│   │   └── helpers/
+│   │       └── response.helper.js
+│   │
+│   ├── hooks/
+│   │   └── useDebounce.js
+│   │
+│   ├── constants/
+│   │   ├── routes.js
+│   │   └── app.constants.js
+│   │
+│   ├── config/
+│   │   └── navigation.config.js
+│   │
+│   └── styles/
+│       ├── custom.css
+│       ├── variables.css
+│       └── components.css
+│
+├── supabase/
+│   ├── migrations/
+│   ├── seed.sql
+│   └── config.toml
+│
+├── .env.local
+├── .env.example
+├── .gitignore
+├── jsconfig.json
+├── next.config.js
+├── package.json
+└── README.md

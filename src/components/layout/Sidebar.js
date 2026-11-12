@@ -1,0 +1,101 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import {
+  LayoutDashboard,
+  Package,
+  ArrowRightLeft,
+  Trash2,
+  Wrench,
+  Truck,
+  Settings,
+  LogOut,
+} from 'lucide-react'
+
+const navItems = [
+  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Inventory', href: '/inventory', icon: Package, badge: '12' },
+  { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
+  { name: 'Disposal', href: '/disposal', icon: Trash2 },
+  { name: 'Maintenance', href: '/maintenance', icon: Wrench },
+  { name: 'Suppliers', href: '/suppliers', icon: Truck },
+  { name: 'Settings', href: '/settings', icon: Settings },
+]
+
+export default function Sidebar({ isCollapsed }) {
+  const pathname = usePathname()
+
+  return (
+    <aside
+      className={`sidebar-root d-flex flex-column flex-shrink-0 position-sticky top-0 vh-100 px-2 py-3 bg-white border-end overflow-x-hidden overflow-y-auto ${
+        isCollapsed ? 'is-collapsed' : ''
+      }`}
+    >
+      <Link href="/dashboard" className="sidebar-brand d-flex align-items-center gap-3 text-decoration-none">
+        <img src="/images/logo.png" alt="AssetFlow Logo" width={32} height={25} className="sidebar-logo flex-shrink-0" />
+        <span className="sidebar-label d-flex flex-column lh-1">
+          <span className="sidebar-brand-name fw-bold fs-6 text-dark">
+            Asset<span className="sidebar-accent">Flow</span>
+          </span>
+          <span className="sidebar-xs text-muted fw-medium mt-1">Admin Panel</span>
+        </span>
+      </Link>
+
+      <hr className="flex-shrink-0 my-3" />
+
+      <div className="sidebar-label sidebar-section-title text-uppercase fw-bold text-muted px-3 mb-2">Platform</div>
+
+      <nav className="flex-grow-1">
+        <ul className="list-unstyled d-flex flex-column gap-1 m-0 p-0">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+
+            return (
+              <li key={item.name}>
+                <Link
+                  href={item.href}
+                  title={isCollapsed ? item.name : undefined}
+                  className={`sidebar-link d-flex align-items-center gap-3 position-relative px-3 py-2 rounded-2 small text-decoration-none ${
+                    isActive ? 'is-active fw-semibold' : 'fw-medium'
+                  }`}
+                >
+                  <span className="sidebar-icon d-flex align-items-center justify-content-center flex-shrink-0 position-relative">
+                    <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
+                    {item.badge && <span className="sidebar-dot position-absolute top-0 end-0 rounded-circle" />}
+                  </span>
+                  <span className="sidebar-label flex-grow-1 text-truncate">{item.name}</span>
+                  {item.badge && (
+                    <span
+                      className={`sidebar-label sidebar-badge badge rounded-pill font-monospace ${
+                        isActive ? 'bg-white sidebar-accent' : 'bg-light text-secondary'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+
+      <hr className="flex-shrink-0 my-3" />
+
+      <div className="sidebar-profile d-flex align-items-center gap-2 bg-light border rounded-3">
+        <div className="sidebar-avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle text-white fw-bold">
+          AD
+        </div>
+        <div className="sidebar-label flex-grow-1 text-truncate lh-sm">
+          <div className="fw-semibold text-dark small text-truncate">Administrator</div>
+          <div className="sidebar-xs text-muted text-truncate">admin@school.edu</div>
+        </div>
+        <Link href="/login" className="sidebar-label sidebar-logout d-flex p-2 rounded-2 text-muted" title="Sign out">
+          <LogOut size={15} />
+        </Link>
+      </div>
+    </aside>
+  )
+}
