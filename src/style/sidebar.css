@@ -3,8 +3,8 @@
   --sb-width-collapsed: 72px;
   --sb-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --sb-duration: 0.3s;
-  --sb-accent: #0284c7;
-  --sb-accent-soft: #e0f2fe;
+  --sb-accent: #000000;
+  --sb-accent-soft: #f3f3f3;
 }
 
 .sidebar-root {
@@ -73,7 +73,7 @@
 
 .sidebar-link.is-active {
   background-color: var(--sb-accent-soft);
-  color: #075985;
+  color: #000508;
 }
 
 .sidebar-link.is-active::before {

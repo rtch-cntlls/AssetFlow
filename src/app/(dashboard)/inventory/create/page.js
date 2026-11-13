@@ -1,14 +1,18 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getSuppliersList, getProcurementLogsList } from '@/features/inventory/services/inventory.service'
+import { getSuppliersList, getProcurementLogsList, getInventorySummaryStats } from '@/features/inventory/services/inventory.service'
 import InventoryForm from '@/features/inventory/components/InventoryForm'
 import InventoryNav from '@/features/inventory/components/InventoryNav'
+import InventoryCards from '@/features/inventory/components/InventoryCards'
 
 export const dynamic = 'force-dynamic'
 
 export default async function CreateInventoryPage() {
-  const suppliers = await getSuppliersList()
-  const procurementLogs = await getProcurementLogsList()
+  const [suppliers, procurementLogs, stats] = await Promise.all([
+    getSuppliersList(),
+    getProcurementLogsList(),
+    getInventorySummaryStats(),
+  ])
 
   async function createAssetAction(formData) {
     'use server'
@@ -48,13 +52,15 @@ export default async function CreateInventoryPage() {
 
   return (
     <div className="container-fluid px-0">
-      <InventoryNav />
-      
-      <div className="mb-5">
-        <h1 className="h4 fw-bold text-dark mb-1" style={{ fontSize: '1.4rem' }}>Register New Asset</h1>
-        <p className="text-muted small mb-0">Complete the steps below to log equipment or property into school records.</p>
+      <div className="mb-4">
+        <h1 className="h4 fw-bold text-dark mb-1">Add new assets record</h1>
+        <p className="text-muted small mb-0">Fill in the property details below to register and track new inventory items.</p>
       </div>
-      <div className="d-flex justify-content-center">
+
+      <InventoryCards stats={stats} />
+      <InventoryNav />
+
+      <div className="d-flex justify-content-center mt-5">
         <InventoryForm action={createAssetAction} suppliers={suppliers} procurementLogs={procurementLogs} />
       </div>
     </div>

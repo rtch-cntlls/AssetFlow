@@ -40,6 +40,26 @@ export async function getInventoryList(searchParams) {
   }
 }
 
+export async function getInventorySummaryStats() {
+  const supabase = await createClient()
+
+  const { data } = await supabase
+    .from('inventory')
+    .select('category, quantity, status')
+
+  const items = data || []
+
+  const uniqueCategories = new Set(items.map((item) => item.category).filter(Boolean)).size
+  const lowStockCount = items.filter((item) => Number(item.quantity) <= 5).length
+  const maintenanceCount = items.filter((item) => item.status === 'Maintenance').length
+
+  return {
+    totalCategories: uniqueCategories,
+    lowStockCount,
+    maintenanceCount,
+  }
+}
+
 export async function getSuppliersList() {
   const supabase = await createClient()
   const { data } = await supabase.from('suppliers').select('id, name').eq('is_active', true).order('name')

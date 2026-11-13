@@ -53,7 +53,7 @@ export default function SummaryCards({ stats, prevStats = {} }) {
 
         return (
           <div key={item.title} className="col-12 col-sm-6 col-xl-3">
-            <div className="bg-white border-0 rounded-3 shadow-sm p-3 h-100">
+            <div className="bg-light border-0 rounded-4 shadow-sm p-3 h-100">
               <div className="text-uppercase fw-semibold m-0" style={{ fontSize: '0.72rem', letterSpacing: '0.06em' }}>
                 {item.title}
               </div>

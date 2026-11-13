@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -30,6 +30,28 @@ export default function Sidebar({ isCollapsed }) {
   const router = useRouter()
   const supabase = createClient()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+
+  useEffect(() => {
+    async function fetchUserData() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        setUser(user)
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('full_name, role, email')
+          .eq('id', user.id)
+          .single()
+
+        if (profileData) {
+          setProfile(profileData)
+        }
+      }
+    }
+
+    fetchUserData()
+  }, [supabase])
 
   const handleSignOut = async () => {
     setIsLoggingOut(true)
@@ -37,6 +59,20 @@ export default function Sidebar({ isCollapsed }) {
     router.push('/login')
     router.refresh()
   }
+
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Administrator'
+  const displayEmail = profile?.email || user?.email || 'admin@school.edu'
+
+  const getInitials = (name) => {
+    if (!name) return 'AD'
+    const parts = name.trim().split(' ')
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    }
+    return name.substring(0, 2).toUpperCase()
+  }
+
+  const initials = getInitials(profile?.full_name || user?.email)
 
   return (
     <aside
@@ -96,13 +132,13 @@ export default function Sidebar({ isCollapsed }) {
 
       <hr className="flex-shrink-0 my-3" />
 
-      <div className="sidebar-profile d-flex align-items-center gap-2 bg-light border rounded-3">
-        <div className="sidebar-avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle text-white fw-bold">
-          AD
+      <div className="sidebar-profile d-flex align-items-center gap-2 bg-light border rounded-3 p-2">
+        <div className="sidebar-avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle text-white fw-bold bg-primary" style={{ width: '32px', height: '32px', fontSize: '12px' }}>
+          {initials}
         </div>
         <div className="sidebar-label flex-grow-1 text-truncate lh-sm">
-          <div className="fw-semibold text-dark small text-truncate">Administrator</div>
-          <div className="sidebar-xs text-muted text-truncate">admin@school.edu</div>
+          <div className="fw-semibold text-dark small text-truncate">{displayName}</div>
+          <div className="sidebar-xs text-muted text-truncate" style={{ fontSize: '11px' }}>{displayEmail}</div>
         </div>
         <button
           type="button"
