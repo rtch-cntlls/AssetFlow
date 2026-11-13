@@ -4,6 +4,7 @@ import { getDashboardStats } from '@/features/dashboard/services/dashboard.servi
 import SummaryCards from '@/features/dashboard/components/SummaryCards'
 import InventoryOverview from '@/features/dashboard/components/InventoryOverview'
 import RecentActivities from '@/features/dashboard/components/RecentActivities'
+import RecentAddedInventory from '@/features/dashboard/components/RecentAddedInventory'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,13 +32,19 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <SummaryCards stats={stats} />
+      <SummaryCards stats={stats} prevStats={stats.prevStats} />
 
-      <div className="row g-4">
+      <div className="row g-4 mb-4">
         <div className="col-12 col-lg-6">
           <InventoryOverview breakdown={stats.breakdown} />
         </div>
         <div className="col-12 col-lg-6">
+          <RecentAddedInventory items={stats.recentInventory} />
+        </div>
+      </div>
+
+      <div className="row g-4">
+        <div className="col-12">
           <RecentActivities activities={stats.recentActivities} />
         </div>
       </div>

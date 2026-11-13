@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="d-flex min-vh-100 bg-light">
+    <div className="d-flex min-vh-100 bg-white">
       <Sidebar isCollapsed={isCollapsed} />
       <div className={`flex-grow-1 d-flex flex-column min-vh-100 overflow-x-hidden main-content-wrapper ${isCollapsed ? 'collapsed' : ''}`}>
         <Header isCollapsed={isCollapsed} toggleSidebar={toggleSidebar} />

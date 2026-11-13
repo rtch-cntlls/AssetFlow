@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import {
   LayoutDashboard,
   Package,
@@ -25,6 +27,16 @@ const navItems = [
 
 export default function Sidebar({ isCollapsed }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const supabase = createClient()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const handleSignOut = async () => {
+    setIsLoggingOut(true)
+    await supabase.auth.signOut()
+    router.push('/login')
+    router.refresh()
+  }
 
   return (
     <aside
@@ -92,9 +104,15 @@ export default function Sidebar({ isCollapsed }) {
           <div className="fw-semibold text-dark small text-truncate">Administrator</div>
           <div className="sidebar-xs text-muted text-truncate">admin@school.edu</div>
         </div>
-        <Link href="/login" className="sidebar-label sidebar-logout d-flex p-2 rounded-2 text-muted" title="Sign out">
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={isLoggingOut}
+          className="sidebar-label sidebar-logout btn btn-link d-flex p-2 rounded-2 text-muted border-0"
+          title="Sign out"
+        >
           <LogOut size={15} />
-        </Link>
+        </button>
       </div>
     </aside>
   )

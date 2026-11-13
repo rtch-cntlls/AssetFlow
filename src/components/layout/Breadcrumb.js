@@ -20,8 +20,6 @@ export default function Breadcrumb() {
         
         <li className="breadcrumb-item d-flex align-items-center">
           <Link href="/dashboard" className="breadcrumb-link d-flex align-items-center gap-1 text-decoration-none text-muted">
-            <Home size={14} className="text-secondary" />
-            <span className="d-none d-sm-inline">Home</span>
           </Link>
         </li>
 

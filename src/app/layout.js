@@ -5,6 +5,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "../style/login.css";
 import "../style/sidebar.css";
 import "../style/dashboard.css";
+import "../style/inventory.css";
 
 const inter = Inter({
   variable: "--font-inter",

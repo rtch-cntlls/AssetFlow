@@ -3,9 +3,14 @@ import { createClient } from '@/lib/supabase/server'
 export async function getDashboardStats() {
   const supabase = await createClient()
 
+  const now = new Date()
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
+  const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000).toISOString()
+
   const { data: inventoryItems } = await supabase
     .from('inventory')
-    .select('id, status, quantity, price, fund_source')
+    .select('id, name, asset_tag, category, quantity, unit, price, status, fund_source, created_at')
+    .order('created_at', { ascending: false })
 
   const items = inventoryItems || []
 
@@ -27,7 +32,14 @@ export async function getDashboardStats() {
     .filter((i) => i.status === 'Maintenance')
     .reduce((sum, i) => sum + (Number(i.quantity) || 0), 0)
 
-  const [issuanceRes, maintenanceRes, disposalRes] = await Promise.all([
+  const [
+    issuanceRes,
+    maintenanceRes,
+    disposalRes,
+    prevIssuanceRes,
+    prevMaintenanceRes,
+    prevDisposalRes,
+  ] = await Promise.all([
     supabase
       .from('issuance')
       .select('*', { count: 'exact', head: true })
@@ -39,6 +51,24 @@ export async function getDashboardStats() {
     supabase
       .from('disposal_log')
       .select('*', { count: 'exact', head: true }),
+
+    supabase
+      .from('issuance')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['Issued', 'Overdue'])
+      .gte('created_at', sixtyDaysAgo)
+      .lt('created_at', thirtyDaysAgo),
+    supabase
+      .from('maintenance')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['Pending Inspection', 'In Progress'])
+      .gte('created_at', sixtyDaysAgo)
+      .lt('created_at', thirtyDaysAgo),
+    supabase
+      .from('disposal_log')
+      .select('*', { count: 'exact', head: true })
+      .gte('authorized_date', sixtyDaysAgo)
+      .lt('authorized_date', thirtyDaysAgo),
   ])
 
   const [recentIssuances, recentMaintenance, recentDisposals] = await Promise.all([
@@ -91,12 +121,18 @@ export async function getDashboardStats() {
     activeIssuances: issuanceRes.count || 0,
     pendingMaintenance: maintenanceRes.count || 0,
     totalDisposed: disposalRes.count || 0,
+    prevStats: {
+      activeIssuances: prevIssuanceRes.count || 0,
+      pendingMaintenance: prevMaintenanceRes.count || 0,
+      totalDisposed: prevDisposalRes.count || 0,
+    },
     breakdown: {
       available: availableCount,
       issued: issuedStatusCount,
       maintenance: maintenanceStatusCount,
       total: totalAssets || 1,
     },
+    recentInventory: items.slice(0, 5),
     recentActivities: formattedActivities,
   }
 }
