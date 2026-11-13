@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 export async function getSuppliersList(searchParams) {
   const supabase = await createClient()
   const search = searchParams?.search || ''
+  const sortBy = searchParams?.sort || 'name'
+  const order = searchParams?.order === 'desc' ? false : true
   const page = parseInt(searchParams?.page || '1', 10)
   const limit = 10
   const offset = (page - 1) * limit
@@ -16,7 +18,7 @@ export async function getSuppliersList(searchParams) {
   }
 
   const { data, count, error } = await query
-    .order('name', { ascending: true })
+    .order(sortBy, { ascending: order })
     .range(offset, offset + limit - 1)
 
   if (error) {

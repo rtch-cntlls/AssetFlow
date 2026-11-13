@@ -1,85 +1,246 @@
+'use client'
+
+import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Truck } from 'lucide-react'
+import { Truck, MoreVertical, Edit3, Power, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { toggleSupplierStatusAction } from '@/features/suppliers/actions/supplier.actions'
+import { CustomAlert } from '@/components/ui/CustomAlert'
+import { CustomConfirmModal } from '@/components/ui/CustomConfirmModal'
 
 export default function SupplierTable({ items, totalPages, currentPage, searchParams }) {
+  const [openDropdownId, setOpenDropdownId] = useState(null)
+  const [alertState, setAlertState] = useState(null)
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, currentStatus: null, name: '' })
+  const dropdownRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setOpenDropdownId(null)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const currentSort = searchParams?.sort || 'name'
+  const currentOrder = searchParams?.order || 'asc'
+
+  const buildSortUrl = (column) => {
+    const params = new URLSearchParams()
+    if (searchParams?.search) params.set('search', searchParams.search)
+    
+    const newOrder = currentSort === column && currentOrder === 'asc' ? 'desc' : 'asc'
+    params.set('sort', column)
+    params.set('order', newOrder)
+    params.set('page', '1')
+    return `/suppliers?${params.toString()}`
+  }
+
   const buildPageUrl = (page) => {
     const params = new URLSearchParams()
     if (searchParams?.search) params.set('search', searchParams.search)
+    if (searchParams?.sort) params.set('sort', searchParams.sort)
+    if (searchParams?.order) params.set('order', searchParams.order)
     params.set('page', page.toString())
     return `/suppliers?${params.toString()}`
   }
 
+  const handleToggleStatusConfirm = async () => {
+    const { id, currentStatus, name } = confirmModal
+    try {
+      await toggleSupplierStatusAction(id, currentStatus)
+      setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })
+      setOpenDropdownId(null)
+      setAlertState({
+        type: 'success',
+        message: `Successfully ${currentStatus ? 'deactivated' : 'activated'} vendor "${name}".`,
+      })
+    } catch (err) {
+      setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })
+      setAlertState({
+        type: 'error',
+        message: `Failed to update status for "${name}": ${err.message}`,
+      })
+    }
+  }
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
+  const renderSortIcon = (column) => {
+    if (currentSort !== column) return <ArrowUpDown size={13} className="text-muted opacity-50 ms-1" />
+    return currentOrder === 'asc' ? <ArrowUp size={13} className="text-dark ms-1" /> : <ArrowDown size={13} className="text-dark ms-1" />
+  }
+
   return (
-    <div className="card border-0 rounded-3 overflow-hidden bg-white shadow-sm">
-      <div className="table-responsive">
-        <table className="table align-middle mb-0">
-          <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
-            <tr className="border-0">
-              <th className="py-3 px-4 border-0 text-secondary">Vendor Name</th>
-              <th className="py-3 border-0 text-secondary">Contact Person</th>
-              <th className="py-3 border-0 text-secondary">Email / Phone</th>
-              <th className="py-3 border-0 text-secondary">Category</th>
-              <th className="py-3 border-0 text-secondary">Status</th>
-              <th className="py-3 text-end px-4 border-0 text-secondary">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items && items.length > 0 ? (
-              items.map((item, index) => (
-                <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                  <td className="py-3 px-4">
-                    <div className="fw-semibold text-dark">{item.name}</div>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>{item.address || 'No address provided'}</span>
-                  </td>
-                  <td className="py-3 text-secondary small">{item.contact_person || 'N/A'}</td>
-                  <td className="py-3 small">
-                    <div className="text-dark">{item.email || 'N/A'}</div>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>{item.phone || 'N/A'}</span>
-                  </td>
-                  <td className="py-3 text-secondary small">{item.category || 'General'}</td>
-                  <td className="py-3">
-                    <span className={`badge bg-${item.is_active ? 'success' : 'secondary'}-subtle text-${item.is_active ? 'success' : 'secondary'} border-0`}>
-                      {item.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-end">
-                    <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-outline-secondary px-3 rounded-3">
-                      View
-                    </Link>
+    <>
+      {alertState && (
+        <CustomAlert
+          type={alertState.type}
+          message={alertState.message}
+          onClose={() => setAlertState(null)}
+        />
+      )}
+
+      <CustomConfirmModal
+        isOpen={confirmModal.isOpen}
+        title={`${confirmModal.currentStatus ? 'Deactivate' : 'Activate'} Vendor`}
+        message={`Are you sure you want to ${confirmModal.currentStatus ? 'deactivate' : 'activate'} "${confirmModal.name}"?`}
+        confirmText={confirmModal.currentStatus ? 'Yes, Deactivate' : 'Yes, Activate'}
+        type={confirmModal.currentStatus ? 'danger' : 'dark'}
+        onConfirm={handleToggleStatusConfirm}
+        onCancel={() => setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })}
+      />
+
+      <div className="card border-0 rounded-3 overflow-hidden bg-white">
+        <div className="table-responsive" style={{ minHeight: '300px' }}>
+          <table className="table align-middle mb-0">
+            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+              <tr className="border-0">
+                <th className="py-3 px-4 border-0">
+                  <Link href={buildSortUrl('name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                    Vendor Name {renderSortIcon('name')}
+                  </Link>
+                </th>
+                <th className="py-3 border-0">
+                  <Link href={buildSortUrl('contact_person')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                    Contact Person {renderSortIcon('contact_person')}
+                  </Link>
+                </th>
+                <th className="py-3 border-0">
+                  <Link href={buildSortUrl('email')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                    Email / Phone {renderSortIcon('email')}
+                  </Link>
+                </th>
+                <th className="py-3 border-0">
+                  <Link href={buildSortUrl('category')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                    Category {renderSortIcon('category')}
+                  </Link>
+                </th>
+                <th className="py-3 border-0 text-secondary">Date Log</th>
+                <th className="py-3 border-0 text-secondary">Status</th>
+                <th className="py-3 text-end px-4 border-0 text-secondary"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items && items.length > 0 ? (
+                items.map((item, index) => {
+                  const isDropdownOpen = openDropdownId === item.id
+
+                  return (
+                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : 'border-bottom border-secondary-subtle'}>
+                      <td className="py-3 px-4">
+                        <div className="fw-semibold text-dark">{item.name}</div>
+                        <span className="text-muted" style={{ fontSize: '11px' }}>{item.address || 'No address provided'}</span>
+                      </td>
+                      <td className="py-3 text-dark fw-semibold small">{item.contact_person || 'N/A'}</td>
+                      <td className="py-3 small">
+                        <div className="text-dark fw-semibold">{item.email || 'N/A'}</div>
+                        <span className="text-muted">{item.phone || 'N/A'}</span>
+                      </td>
+                      <td className="py-3 text-dark fw-semibold small">{item.category || 'General'}</td>
+                      <td className="py-3 text-dark fw-semibold small">{formatDate(item.created_at)}</td>
+                      <td className="py-3">
+                        <span className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'primary' : 'danger'} border-0 px-3`} style={{ fontSize: '0.8rem' }}>
+                          {item.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-end position-relative">
+                        <div className="d-flex align-items-center justify-content-end gap-2">
+                          <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-light border border-light-subtle px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
+                            View Log
+                          </Link>
+
+                          <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
+                            <button
+                              type="button"
+                              onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
+                              className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
+                              style={{ width: '32px', height: '32px' }}
+                            >
+                              <MoreVertical size={18} />
+                            </button>
+
+                            {isDropdownOpen && (
+                              <div 
+                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-lg py-1 z-3 text-start"
+                                style={{ width: '160px', top: '100%' }}
+                              >
+                                <Link
+                                  href={`/suppliers/${item.id}/edit`}
+                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
+                                  onClick={() => setOpenDropdownId(null)}
+                                >
+                                  <Edit3 size={14} className="text-muted" /> Edit Supplier
+                                </Link>
+                                
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenDropdownId(null)
+                                    setConfirmModal({
+                                      isOpen: true,
+                                      id: item.id,
+                                      currentStatus: item.is_active,
+                                      name: item.name,
+                                    })
+                                  }}
+                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+                                >
+                                  <Power size={14} className={item.is_active ? 'text-danger' : 'text-success'} />
+                                  <span>{item.is_active ? 'Deactivate' : 'Activate'}</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })
+              ) : (
+                <tr>
+                  <td colSpan="7" className="text-center py-5 text-muted border-0">
+                    <Truck size={32} className="mb-2 text-secondary opacity-50" />
+                    <p className="mb-0 small">No suppliers found matching your criteria.</p>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="6" className="text-center py-5 text-muted border-0">
-                  <Truck size={32} className="mb-2 text-secondary opacity-50" />
-                  <p className="mb-0 small">No suppliers found matching your criteria.</p>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
-          <span className="text-muted small">
-            Page {currentPage} of {totalPages}
-          </span>
-          <div className="btn-group">
-            {currentPage > 1 && (
-              <Link href={buildPageUrl(currentPage - 1)} className="btn btn-outline-secondary btn-sm rounded-start-3">
-                Previous
-              </Link>
-            )}
-            {currentPage < totalPages && (
-              <Link href={buildPageUrl(currentPage + 1)} className="btn btn-outline-secondary btn-sm rounded-end-3">
-                Next
-              </Link>
-            )}
-          </div>
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
-    </div>
+
+        {totalPages > 1 && (
+          <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+            <span className="text-muted small">
+              Page {currentPage} of {totalPages}
+            </span>
+            <div className="btn-group">
+              {currentPage > 1 && (
+                <Link href={buildPageUrl(currentPage - 1)} className="btn btn-outline-secondary btn-sm rounded-start-3">
+                  Previous
+                </Link>
+              )}
+              {currentPage < totalPages && (
+                <Link href={buildPageUrl(currentPage + 1)} className="btn btn-outline-secondary btn-sm rounded-end-3">
+                  Next
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   )
 }

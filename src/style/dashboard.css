@@ -6,9 +6,9 @@
 }
 
 .btn-primary {
-  --bs-btn-bg: #0284c7;
+  --bs-btn-bg: #0050ab;
   --bs-btn-border-color: #0284c7;
-  --bs-btn-hover-bg: #0369a1;
+  --bs-btn-hover-bg: #0050ab;
   --bs-btn-hover-border-color: #0369a1;
   --bs-btn-active-bg: #075985;
   --bs-btn-active-border-color: #075985;
