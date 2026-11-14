@@ -5,6 +5,19 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
 
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
   const buildPageUrl = (page) => {
     const params = new URLSearchParams()
     if (searchParams?.search) params.set('search', searchParams.search)
@@ -25,8 +38,9 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
               <th className="py-3 border-0 text-secondary">Location</th>
               <th className="py-3 border-0 text-secondary">Quantity</th>
               <th className="py-3 border-0 text-secondary">Price / Total</th>
+              <th className="py-3 border-0 text-secondary">Date Log</th>
               <th className="py-3 border-0 text-secondary">Status</th>
-              <th className="py-3 text-end px-4 border-0 text-secondary">Actions</th>
+              <th className="py-3 text-end px-4 border-0 text-secondary"></th>
             </tr>
           </thead>
           <tbody>
@@ -35,40 +49,43 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                 <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
                   <td className="py-3 px-4">
                     <div className="fw-semibold text-dark">{item.name}</div>
-                    <span className="badge bg-light text-secondary border-0" style={{ fontSize: '11px' }}>
+                    <span className="text-secondary small">
                       {item.asset_tag}
                     </span>
                   </td>
-                  <td className="py-3 text-secondary small">{item.category}</td>
-                  <td className="py-3 text-secondary small">{item.room_location}</td>
-                  <td className="py-3 fw-semibold small">
+                  <td className="py-3 fw-semibold text-dark">{item.category}</td>
+                  <td className="py-3 fw-semibold text-dark">{item.room_location}</td>
+                  <td className="py-3 fw-semibold text-dark">
                     {item.quantity} {item.unit}
                   </td>
                   <td className="py-3 small">
                     <div className="fw-semibold text-dark">{formatCurrency(item.price * item.quantity)}</div>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>{formatCurrency(item.price)} each</span>
+                    <span className="text-muted small">{formatCurrency(item.price)} each</span>
+                  </td>
+                   <td className="py-3 text-dark fw-semibold small">
+                    {formatDate(item.created_at)}
                   </td>
                   <td className="py-3">
                     <span
                       className={`badge bg-${
-                        item.status === 'Available' ? 'success' : item.status === 'Issued' ? 'primary' : item.status === 'Maintenance' ? 'warning' : 'danger'
+                        item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
                       }-subtle text-${
-                        item.status === 'Available' ? 'success' : item.status === 'Issued' ? 'primary' : item.status === 'Maintenance' ? 'warning' : 'danger'
+                        item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
                       } border-0`}
                     >
                       {item.status}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-end">
-                    <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-outline-secondary px-3 rounded-3">
-                      View
+                    <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-primary px-3 rounded-3">
+                      View Details <i className="bi bi-arrow-right"></i> 
                     </Link>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="7" className="text-center py-5 text-muted border-0">
+                <td colSpan="8" className="text-center py-5 text-muted border-0">
                   <Package size={32} className="mb-2 text-secondary opacity-50" />
                   <p className="mb-0 small">No inventory items found matching your criteria.</p>
                 </td>

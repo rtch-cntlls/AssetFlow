@@ -15,6 +15,8 @@ export default async function InventoryPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
+      <InventoryNav />
+
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Here is a look at your assets</h1>
         <p className="text-muted small mb-0">
@@ -23,7 +25,6 @@ export default async function InventoryPage({ searchParams }) {
       </div>
 
       <InventoryCards stats={stats} />
-      <InventoryNav />
       <InventoryFilters searchParams={resolvedSearchParams} />
       <InventoryTable
         items={items}

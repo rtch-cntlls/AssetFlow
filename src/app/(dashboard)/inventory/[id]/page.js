@@ -1,8 +1,6 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
 import { getAssetDetails } from '@/features/inventory/services/inventory.service'
-import { ArrowLeft, Trash2 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,136 +12,174 @@ export default async function AssetDetailPage({ params }) {
     notFound()
   }
 
-  async function deleteAssetAction() {
-    'use server'
-    const supabase = await createClient()
-    await supabase.from('inventory').delete().eq('id', resolvedParams.id)
-    redirect('/inventory')
-  }
-
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
 
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
   return (
-    <div className="container-fluid px-0" style={{ maxWidth: '1000px' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="container-fluid px-0 pb-5">
+      <div className="mb-4">
+        <Link
+          href="/inventory"
+          className="text-decoration-none text-muted small d-inline-block"
+          style={{ letterSpacing: '0.02em' }}
+        >
+          ← Back to Inventory
+        </Link>
+      </div>
+
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-3 pb-4 mb-5" style={{ borderBottom: '1px solid #e2e8f0' }}>
         <div>
-          <Link href="/inventory" className="text-decoration-none small text-muted d-flex align-items-center gap-1 mb-2">
-            <ArrowLeft size={14} />
-            <span>Back to Inventory</span>
-          </Link>
-          <h1 className="h4 fw-bold text-dark mb-0">{asset.name}</h1>
-          <span className="badge bg-light text-secondary border-0 mt-1">{asset.asset_tag}</span>
-        </div>
-
-        <form action={deleteAssetAction}>
-          <button type="submit" className="btn btn-outline-danger btn-sm d-flex align-items-center gap-1">
-            <Trash2 size={14} />
-            <span>Delete Asset</span>
-          </button>
-        </form>
-      </div>
-
-      <div className="row g-4 mb-4">
-        <div className="col-12 col-md-4">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100">
-            <h6 className="fw-bold mb-3">Status Overview</h6>
-            <div className="d-flex flex-column gap-3">
-              <div>
-                <span className="text-muted small d-block">Current Status</span>
-                <span className={`badge bg-${asset.status === 'Available' ? 'success' : 'primary'}-subtle text-${asset.status === 'Available' ? 'success' : 'primary'} border-0 fs-6 mt-1`}>
-                  {asset.status}
-                </span>
-              </div>
-              <div>
-                <span className="text-muted small d-block">Condition</span>
-                <span className="fw-semibold text-dark">{asset.condition_status}</span>
-              </div>
-              <div>
-                <span className="text-muted small d-block">Location</span>
-                <span className="fw-semibold text-dark">{asset.room_location}</span>
-              </div>
-              <div>
-                <span className="text-muted small d-block">Total Valuation</span>
-                <span className="fw-bold text-dark fs-5">{formatCurrency(asset.price * asset.quantity)}</span>
-                <span className="text-muted small d-block">({asset.quantity} {asset.unit} @ {formatCurrency(asset.price)} each)</span>
-              </div>
-            </div>
+          <div className="d-flex align-items-center gap-2 mb-2">
+            <span className=" small fw-semibold text-muted tracking-wide">{asset.asset_tag}</span>
+            <span className="text-muted">•</span>
+            <span className="small text-muted">{asset.category}</span>
           </div>
+          <h1 className="h2 fw-bold text-dark mb-0" style={{ letterSpacing: '-0.03em' }}>
+            {asset.name}
+          </h1>
         </div>
-
-        <div className="col-12 col-md-8">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100">
-            <h6 className="fw-bold mb-3">Property Details</h6>
-            <div className="row g-3 small">
-              <div className="col-6">
-                <span className="text-muted d-block">Category</span>
-                <span className="fw-semibold text-dark">{asset.category}</span>
-              </div>
-              <div className="col-6">
-                <span className="text-muted d-block">Serial Number</span>
-                <span className="fw-semibold text-dark">{asset.serial_number || 'N/A'}</span>
-              </div>
-              <div className="col-6">
-                <span className="text-muted d-block">Fund Source</span>
-                <span className="fw-semibold text-dark">{asset.fund_source}</span>
-              </div>
-              <div className="col-6">
-                <span className="text-muted d-block">PO Reference</span>
-                <span className="fw-semibold text-dark">{asset.po_reference || 'N/A'}</span>
-              </div>
-              <div className="col-6">
-                <span className="text-muted d-block">Supplier</span>
-                <span className="fw-semibold text-dark">{asset.supplier?.name || 'None'}</span>
-              </div>
-              <div className="col-6">
-                <span className="text-muted d-block">Purchase Date</span>
-                <span className="fw-semibold text-dark">{asset.purchase_date ? new Date(asset.purchase_date).toLocaleDateString() : 'N/A'}</span>
-              </div>
-              <div className="col-12">
-                <span className="text-muted d-block">Description</span>
-                <p className="text-dark mb-0 mt-1">{asset.description || 'No description provided.'}</p>
-              </div>
-            </div>
+        <div className="d-flex align-items-center gap-3">
+          <div className="text-end">
+            <span className="d-block text-muted" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</span>
+            <span className="fw-semibold text-dark small">{asset.status}</span>
+          </div>
+          <div className="text-end border-start ps-3">
+            <span className="d-block text-muted" style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Condition</span>
+            <span className="fw-semibold text-dark small">{asset.condition_status}</span>
           </div>
         </div>
       </div>
 
-      <div className="row g-4">
-        <div className="col-12 col-md-6">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100">
-            <h6 className="fw-bold mb-3">Issuance History</h6>
-            {asset.issuances && asset.issuances.length > 0 ? (
-              <div className="list-group list-group-flush">
-                {asset.issuances.map((iss) => (
-                  <div key={iss.id} className="list-group-item px-0 py-2 small">
-                    <div className="fw-semibold text-dark">{iss.borrower_name} ({iss.department})</div>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>Issued on {new Date(iss.issue_date).toLocaleDateString()} — Status: {iss.status}</span>
-                  </div>
-                ))}
-              </div>
+      <div className="mb-5">
+        <h6 className="fw-bold text-dark mb-3 text-uppercase">
+          Asset Specification & Financials
+        </h6>
+
+        <div className="row g-0" style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+          <div className="col-6 col-md-3 py-3 pe-3 border-end border-bottom">
+            <span className="d-block text-muted small mb-1">Total Valuation</span>
+            <span className="fw-bold text-dark">{formatCurrency(asset.price * asset.quantity)}</span>
+          </div>
+          <div className="col-6 col-md-3 py-3 px-3 border-end border-bottom">
+            <span className="d-block text-muted small mb-1">Quantity Unit</span>
+            <span className="fw-semibold text-dark">{asset.quantity} {asset.unit} (@ {formatCurrency(asset.price)})</span>
+          </div>
+          <div className="col-6 col-md-3 py-3 px-3 border-end border-bottom">
+            <span className="d-block text-muted small mb-1">Location / Room</span>
+            <span className="fw-semibold text-dark">{asset.room_location}</span>
+          </div>
+          <div className="col-6 col-md-3 py-3 ps-3 border-bottom">
+            <span className="d-block text-muted small mb-1">Fund Source</span>
+            <span className="fw-semibold text-dark">{asset.fund_source}</span>
+          </div>
+
+          <div className="col-6 col-md-3 py-3 pe-3 border-end">
+            <span className="d-block text-muted small mb-1">Serial Number</span>
+            <span className="fw-semibold text-dark small">{asset.serial_number || 'N/A'}</span>
+          </div>
+          <div className="col-6 col-md-3 py-3 px-3 border-end">
+            <span className="d-block text-muted small mb-1">Vendor Partner</span>
+            {asset.supplier ? (
+              <Link href={`/suppliers/${asset.supplier.id}`} className="fw-semibold text-dark text-decoration-underline">
+                {asset.supplier.name}
+              </Link>
             ) : (
-              <p className="text-muted small mb-0">No issuance history recorded for this asset.</p>
+              <span className="fw-semibold text-dark">None assigned</span>
             )}
+          </div>
+          <div className="col-6 col-md-3 py-3 px-3 border-end">
+            <span className="d-block text-muted small mb-1">PO Reference</span>
+            <span className="fw-semibold text-dark  small">{asset.po_reference || 'N/A'}</span>
+          </div>
+          <div className="col-6 col-md-3 py-3 ps-3">
+            <span className="d-block text-muted small mb-1">Purchase Date</span>
+            <span className="fw-semibold text-dark">{formatDate(asset.purchase_date)}</span>
           </div>
         </div>
 
-        <div className="col-12 col-md-6">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100">
-            <h6 className="fw-bold mb-3">Maintenance Logs</h6>
-            {asset.maintenance_logs && asset.maintenance_logs.length > 0 ? (
-              <div className="list-group list-group-flush">
-                {asset.maintenance_logs.map((m) => (
-                  <div key={m.id} className="list-group-item px-0 py-2 small">
-                    <div className="fw-semibold text-dark">{m.issue_description}</div>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>Status: {m.status} — Cost: {formatCurrency(m.repair_cost)}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted small mb-0">No maintenance logs recorded for this asset.</p>
-            )}
+        {asset.description && (
+          <div className="mt-3 px-1">
+            <span className="text-muted small d-block mb-1">Description / Remarks</span>
+            <p className="text-dark mb-0" style={{ lineHeight: '1.6' }}>{asset.description}</p>
           </div>
+        )}
+      </div>
+        
+      <div className="row g-5">
+        <div className="col-12 col-lg-6">
+          <h6 className=" fw-bold text-dark mb-3 text-uppercase">
+            Issuance History
+          </h6>
+          {asset.issuances && asset.issuances.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table align-middle mb-0 small">
+                <thead className="text-muted border-bottom" style={{ fontSize: '0.7rem' }}>
+                  <tr>
+                    <th className="py-2 px-0 border-0">Borrower</th>
+                    <th className="py-2 border-0">Date</th>
+                    <th className="py-2 text-end px-0 border-0">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {asset.issuances.map((iss) => (
+                    <tr key={iss.id} className="border-bottom border-light">
+                      <td className="py-2 px-0">
+                        <div className="fw-semibold text-dark">{iss.borrower_name}</div>
+                        <span className="text-muted" style={{ fontSize: '10px' }}>{iss.department}</span>
+                      </td>
+                      <td className="py-2 text-muted">{formatDate(iss.issue_date)}</td>
+                      <td className="py-2 px-0 text-end fw-medium text-dark">{iss.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-muted small mb-0">No issuance history recorded.</p>
+          )}
+        </div>
+
+        <div className="col-12 col-lg-6">
+          <h6 className=" fw-bold text-dark mb-3 text-uppercase">
+            Maintenance Logs
+          </h6>
+          {asset.maintenance_logs && asset.maintenance_logs.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table align-middle mb-0 small">
+                <thead className="text-muted border-bottom" style={{ fontSize: '0.7rem' }}>
+                  <tr>
+                    <th className="py-2 px-0 border-0">Issue Description</th>
+                    <th className="py-2 border-0">Status</th>
+                    <th className="py-2 text-end px-0 border-0">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {asset.maintenance_logs.map((m) => (
+                    <tr key={m.id} className="border-bottom border-light">
+                      <td className="py-2 px-0 fw-semibold text-dark">{m.issue_description}</td>
+                      <td className="py-2 text-muted">{m.status}</td>
+                      <td className="py-2 px-0 text-end fw-semibold text-dark">{formatCurrency(m.repair_cost)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-muted small mb-0">No maintenance records found.</p>
+          )}
         </div>
       </div>
     </div>

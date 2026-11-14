@@ -105,7 +105,7 @@ export default function InventoryFilters({ searchParams }) {
           </div>
 
           {isOpen && (
-            <div className="position-absolute end-0 mt-2 bg-white border rounded-4 shadow-lg p-3 z-3" style={{ width: '560px', maxWidth: '90vw' }}>
+            <div className="position-absolute end-0 mt-2 bg-white border rounded-4 shadow-sm p-3 z-3" style={{ width: '560px', maxWidth: '90vw' }}>
               
               <div className="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
                 <span className="fw-semibold small text-dark">Filter Asset Inventory</span>

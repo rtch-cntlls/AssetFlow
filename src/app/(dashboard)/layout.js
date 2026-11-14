@@ -17,7 +17,7 @@ export default function DashboardLayout({ children }) {
       <Sidebar isCollapsed={isCollapsed} />
       <div className={`flex-grow-1 d-flex flex-column min-vh-100 overflow-x-hidden main-content-wrapper ${isCollapsed ? 'collapsed' : ''}`}>
         <Header isCollapsed={isCollapsed} toggleSidebar={toggleSidebar} />
-        <main className="flex-grow-1 p-4">
+        <main className="flex-grow-1 p-4 px-5">
           {children}
         </main>
         <Footer />
