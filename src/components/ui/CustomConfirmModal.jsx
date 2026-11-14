@@ -16,7 +16,7 @@ export function CustomConfirmModal({ isOpen, title, message, confirmText = 'Conf
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
       style={{ 
-        backgroundColor: 'rgba(15, 23, 42, 0.5)', 
+        backgroundColor: 'rgba(58, 58, 58, 0.47)', 
         backdropFilter: 'blur(2px)',
         zIndex: 9999,
       }}
@@ -32,7 +32,7 @@ export function CustomConfirmModal({ isOpen, title, message, confirmText = 'Conf
           <button
             type="button"
             onClick={onCancel}
-            className="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3"
+            className="btn border-0 outline-none btn-sm px-3 py-2 rounded-3"
             style={{ fontSize: '0.825rem' }}
           >
             {cancelText}

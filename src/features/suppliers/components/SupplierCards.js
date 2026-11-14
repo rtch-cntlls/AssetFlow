@@ -21,7 +21,7 @@ export default function SupplierCards({ stats }) {
     <section className="row g-3 mb-4" aria-label="Supplier summary">
       {items.map((item) => (
         <div key={item.title} className="col-12 col-md-3">
-          <div className="bg-light border-0 rounded-4 shadow-sm p-3 h-100">
+          <div className="bg-light border-0 rounded-4 shadow-sm p-3 px-4 h-100">
             <div className="text-uppercase fw-semibold m-0 text-muted" style={{ fontSize: '0.72rem', letterSpacing: '0.06em' }}>
               {item.title}
             </div>

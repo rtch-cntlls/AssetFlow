@@ -12,6 +12,8 @@ export default async function SuppliersPage({ searchParams }) {
     getSupplierSummaryStats(),
   ])
 
+  const successMessage = resolvedSearchParams?.success === 'created' ? 'Successfully added new supplier.' : null
+
   return (
     <div className="container-fluid px-0">
       <div className="mb-4">
@@ -21,13 +23,14 @@ export default async function SuppliersPage({ searchParams }) {
 
       <SupplierCards stats={stats} />
 
-      <SupplierSearch initialSearch={resolvedSearchParams?.search || ''} />
+      <SupplierSearch initialSearch={resolvedSearchParams?.search || ''} searchParams={resolvedSearchParams} />
 
       <SupplierTable
         items={items}
         totalPages={totalPages}
         currentPage={currentPage}
         searchParams={resolvedSearchParams}
+        initialSuccessMessage={successMessage}
       />
     </div>
   )

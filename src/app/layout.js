@@ -6,6 +6,7 @@ import "../style/login.css";
 import "../style/sidebar.css";
 import "../style/dashboard.css";
 import "../style/inventory.css";
+import "../style/supplier.css";
 
 const inter = Inter({
   variable: "--font-inter",

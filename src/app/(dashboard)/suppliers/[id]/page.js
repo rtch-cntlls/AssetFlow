@@ -2,7 +2,6 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getSupplierDetails } from '@/features/suppliers/services/suppliers.service'
-import { ArrowLeft, Trash2, Truck } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,129 +13,179 @@ export default async function SupplierDetailPage({ params }) {
     notFound()
   }
 
-  async function deleteSupplierAction() {
-    'use server'
-    const supabase = await createClient()
-    await supabase.from('suppliers').delete().eq('id', resolvedParams.id)
-    redirect('/suppliers')
-  }
-
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
 
-  return (
-    <div className="container-fluid px-0" style={{ maxWidth: '1000px' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <Link href="/suppliers" className="text-decoration-none small text-muted d-flex align-items-center gap-1 mb-2">
-            <ArrowLeft size={14} />
-            <span>Back to Suppliers</span>
-          </Link>
-          <h1 className="h4 fw-bold text-dark mb-0">{supplier.name}</h1>
-          <span className={`badge bg-${supplier.is_active ? 'success' : 'secondary'}-subtle text-${supplier.is_active ? 'success' : 'secondary'} border-0 mt-1`}>
-            {supplier.is_active ? 'Active Vendor' : 'Inactive'}
-          </span>
-        </div>
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
 
-        <form action={deleteSupplierAction}>
-          <button type="submit" className="btn btn-outline-danger btn-sm d-flex align-items-center gap-1">
-            <Trash2 size={14} />
-            <span>Delete Supplier</span>
-          </button>
-        </form>
+  return (
+    <div className="container-fluid">
+      <div className="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <Link
+            href="/suppliers"
+            className="text-decoration-none text-muted small d-inline-block mb-3"
+            style={{ letterSpacing: '0.02em' }}
+          >
+            ← Back to Suppliers
+          </Link>
+          <div className="d-flex align-items-center gap-3">
+            <h1 className="h3 fw-bold text-dark mb-0" style={{ letterSpacing: '-0.02em' }}>
+              {supplier.name}
+            </h1>
+            <span
+              className={`badge bg-${supplier.is_active ? 'primary-subtle' : 'danger-subtle'} text-${supplier.is_active ? 'primary' : 'danger'} border-0 px-2 py-1 fw-medium`}
+            >
+              {supplier.is_active ? 'Active Partner' : 'Inactive'}
+            </span>
+          </div>
+          <p className="text-muted small mt-1 mb-0">
+            Category: <span className="fw-semibold text-dark">{supplier.category || 'General'}</span>
+          </p>
+        </div>
       </div>
 
-      <div className="row g-4 mb-4">
-        <div className="col-12 col-md-5">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-            <h6 className="fw-bold mb-3 d-flex align-items-center gap-2">
-              <Truck size={18} className="text-primary" />
-              <span>Contact Information</span>
-            </h6>
-            <div className="d-flex flex-column gap-3 small">
-              <div>
-                <span className="text-muted d-block">Contact Person</span>
-                <span className="fw-semibold text-dark">{supplier.contact_person || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Email Address</span>
-                <span className="fw-semibold text-dark">{supplier.email || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Phone Number</span>
-                <span className="fw-semibold text-dark">{supplier.phone || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Business Address</span>
-                <span className="fw-semibold text-dark">{supplier.address || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Category</span>
-                <span className="fw-semibold text-dark">{supplier.category || 'General'}</span>
-              </div>
+      <div className="row g-5 py-4">
+        <div className="col-12 col-md-4">
+          <h2 className="h6 fw-semibold text-dark mb-1">Vendor Particulars</h2>
+          <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>
+            Primary contact representative, communications, and dispatch location.
+          </p>
+        </div>
+
+        <div className="col-12 col-md-8">
+          <div className="row g-4">
+            <div className="col-12 col-sm-6">
+              <span className="text-muted d-block small mb-1">Contact Representative</span>
+              <span className="fw-semibold text-dark">{supplier.contact_person || 'N/A'}</span>
+            </div>
+
+            <div className="col-12 col-sm-6">
+              <span className="text-muted d-block small mb-1">Email Address</span>
+              <span className="fw-semibold text-dark">{supplier.email || 'N/A'}</span>
+            </div>
+
+            <div className="col-12 col-sm-6">
+              <span className="text-muted d-block small mb-1">Phone Number</span>
+              <span className="fw-semibold text-dark">{supplier.phone || 'N/A'}</span>
+            </div>
+
+            <div className="col-12 col-sm-6">
+              <span className="text-muted d-block small mb-1">Supply Classification</span>
+              <span className="fw-semibold text-dark">{supplier.category || 'General'}</span>
+            </div>
+
+            <div className="col-12">
+              <span className="text-muted d-block small mb-1">Business Address</span>
+              <span className="fw-semibold text-dark" style={{ lineHeight: '1.5', display: 'block' }}>
+                {supplier.address || 'No physical address provided.'}
+              </span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="col-12 col-md-7">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-            <h6 className="fw-bold mb-3">Procurement Logs</h6>
-            {supplier.procurement_logs && supplier.procurement_logs.length > 0 ? (
-              <div className="list-group list-group-flush">
-                {supplier.procurement_logs.map((log) => (
-                  <div key={log.id} className="list-group-item px-0 py-2 small d-flex justify-content-between align-items-center">
-                    <div>
-                      <div className="fw-semibold text-dark">Ref: {log.reference_number}</div>
-                      <span className="text-muted" style={{ fontSize: '11px' }}>Date: {log.procurement_date || 'N/A'}</span>
-                    </div>
-                    <span className="fw-bold text-dark">{formatCurrency(log.total_cost)}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted small mb-0">No procurement logs recorded for this supplier yet.</p>
-            )}
-          </div>
+      <div className="row g-5 py-4">
+        <div className="col-12 col-md-4">
+          <h2 className="h6 fw-semibold text-dark mb-1">Procurement History</h2>
+          <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>
+            Recorded financial transactions and purchase order logs associated with this vendor.
+          </p>
+        </div>
+
+        <div className="col-12 col-md-8">
+          {supplier.procurement_logs && supplier.procurement_logs.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table align-middle mb-0">
+                <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+                  <tr className="border-0">
+                    <th className="py-2 px-3 border-0">Reference Number</th>
+                    <th className="py-2 border-0">Date</th>
+                    <th className="py-2 text-end px-3 border-0">Total Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplier.procurement_logs.map((log) => (
+                    <tr key={log.id} className="border-bottom border-light">
+                      <td className="py-3 px-3 fw-semibold text-dark small">{log.reference_number}</td>
+                      <td className="py-3 text-muted small">{log.procurement_date ? formatDate(log.procurement_date) : 'N/A'}</td>
+                      <td className="py-3 px-3 text-end fw-semibold text-dark small">{formatCurrency(log.total_cost)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-3 text-muted small">No procurement logs recorded for this supplier yet.</div>
+          )}
         </div>
       </div>
 
-      <div className="card border-0 rounded-4 shadow-sm p-4 bg-white">
-        <h6 className="fw-bold mb-3">Associated Inventory Items</h6>
-        {supplier.inventory && supplier.inventory.length > 0 ? (
-          <div className="table-responsive">
-            <table className="table align-middle mb-0 small">
-              <thead className="table-light text-uppercase text-muted" style={{ fontSize: '0.7rem' }}>
-                <tr>
-                  <th className="py-2">Asset Tag / Name</th>
-                  <th className="py-2">Quantity</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2 text-end">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {supplier.inventory.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-2">
-                      <div className="fw-semibold text-dark">{item.name}</div>
-                      <span className="text-muted" style={{ fontSize: '11px' }}>{item.asset_tag}</span>
-                    </td>
-                    <td className="py-2">{item.quantity}</td>
-                    <td className="py-2">
-                      <span className="badge bg-success-subtle text-success border-0">{item.status}</span>
-                    </td>
-                    <td className="py-2 text-end">
-                      <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-outline-secondary py-0 px-2" style={{ fontSize: '11px' }}>
-                        View
-                      </Link>
-                    </td>
+      <div className="row g-5 pt-4">
+        <div className="col-12 col-md-4">
+          <h2 className="h6 fw-semibold text-dark mb-1">Linked Inventory</h2>
+          <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>
+            School assets and equipment items sourced from or serviced by this vendor.
+          </p>
+        </div>
+
+        <div className="col-12 col-md-8">
+          {supplier.inventory && supplier.inventory.length > 0 ? (
+            <div className="table-responsive">
+              <table className="table align-middle mb-0">
+                <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+                  <tr className="border-0">
+                    <th className="py-2 px-3 border-0">Asset Name / Tag</th>
+                    <th className="py-2 border-0">Qty</th>
+                    <th className="py-2 border-0">Status</th>
+                    <th className="py-2 text-end px-3 border-0">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="text-muted small mb-0">No inventory items currently linked to this supplier.</p>
-        )}
+                </thead>
+                <tbody>
+                  {supplier.inventory.map((item) => (
+                    <tr key={item.id} className="border-bottom border-light">
+                      <td className="py-3 px-3">
+                        <div className="fw-semibold text-dark small">{item.name}</div>
+                        <span className="text-muted" style={{ fontSize: '11px' }}>{item.asset_tag}</span>
+                      </td>
+                      <td className="py-3 text-dark small fw-medium">{item.quantity}</td>
+                      <td className="py-3">
+                        <span
+                          className="badge bg-light text-dark border px-2 py-1"
+                          style={{ fontSize: '0.75rem', fontWeight: 500 }}
+                        >
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-end">
+                        <Link
+                          href={`/inventory/${item.id}`}
+                          className="btn btn-sm btn-outline-secondary py-1 px-3"
+                          style={{ fontSize: '0.75rem', borderRadius: '4px' }}
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-3 text-muted small">No inventory items currently linked to this supplier.</div>
+          )}
+        </div>
       </div>
     </div>
   )

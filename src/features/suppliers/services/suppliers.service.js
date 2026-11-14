@@ -11,7 +11,7 @@ export async function getSuppliersList(searchParams) {
 
   let query = supabase
     .from('suppliers')
-    .select('id, name, contact_person, email, phone, category, is_active, created_at', { count: 'exact' })
+    .select('id, name, contact_person, email, phone, category, address, is_active, created_at', { count: 'exact' })
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,contact_person.ilike.%${search}%,email.ilike.%${search}%`)

@@ -7,9 +7,11 @@ import { toggleSupplierStatusAction } from '@/features/suppliers/actions/supplie
 import { CustomAlert } from '@/components/ui/CustomAlert'
 import { CustomConfirmModal } from '@/components/ui/CustomConfirmModal'
 
-export default function SupplierTable({ items, totalPages, currentPage, searchParams }) {
+export default function SupplierTable({ items, totalPages, currentPage, searchParams, initialSuccessMessage }) {
   const [openDropdownId, setOpenDropdownId] = useState(null)
-  const [alertState, setAlertState] = useState(null)
+  const [alertState, setAlertState] = useState(
+    initialSuccessMessage ? { type: 'success', message: initialSuccessMessage } : null
+  )
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, currentStatus: null, name: '' })
   const dropdownRef = useRef(null)
 
@@ -142,7 +144,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                     <tr key={item.id} className={index === items.length - 1 ? 'border-0' : 'border-bottom border-secondary-subtle'}>
                       <td className="py-3 px-4">
                         <div className="fw-semibold text-dark">{item.name}</div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>{item.address || 'No address provided'}</span>
+                        <span className="text-dark small">{item.address || 'No address provided'}</span>
                       </td>
                       <td className="py-3 text-dark fw-semibold small">{item.contact_person || 'N/A'}</td>
                       <td className="py-3 small">
@@ -159,7 +161,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                       <td className="py-3 px-4 text-end position-relative">
                         <div className="d-flex align-items-center justify-content-end gap-2">
                           <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-light border border-light-subtle px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                            View Log
+                            View Log <i className="bi bi-arrow-right"></i> 
                           </Link>
 
                           <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
@@ -174,7 +176,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
 
                             {isDropdownOpen && (
                               <div 
-                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-lg py-1 z-3 text-start"
+                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
                                 style={{ width: '160px', top: '100%' }}
                               >
                                 <Link

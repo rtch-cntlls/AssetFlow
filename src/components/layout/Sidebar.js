@@ -15,16 +15,6 @@ import {
   LogOut,
 } from 'lucide-react'
 
-const navItems = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Inventory', href: '/inventory', icon: Package, badge: '12' },
-  { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
-  { name: 'Disposal', href: '/disposal', icon: Trash2 },
-  { name: 'Maintenance', href: '/maintenance', icon: Wrench },
-  { name: 'Suppliers', href: '/suppliers', icon: Truck },
-  { name: 'Settings', href: '/settings', icon: Settings },
-]
-
 export default function Sidebar({ isCollapsed }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -32,10 +22,19 @@ export default function Sidebar({ isCollapsed }) {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [supplierCount, setSupplierCount] = useState(null)
 
   useEffect(() => {
-    async function fetchUserData() {
-      const { data: { user } } = await supabase.auth.getUser()
+    async function fetchSidebarData() {
+      const [{ data: { user } }, { count }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.from('suppliers').select('*', { count: 'exact', head: true }),
+      ])
+
+      if (count !== null) {
+        setSupplierCount(count.toString())
+      }
+
       if (user) {
         setUser(user)
         const { data: profileData } = await supabase
@@ -50,8 +49,18 @@ export default function Sidebar({ isCollapsed }) {
       }
     }
 
-    fetchUserData()
+    fetchSidebarData()
   }, [supabase])
+
+  const navItems = [
+    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Inventory', href: '/inventory', icon: Package, badge: '12' },
+    { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
+    { name: 'Disposal', href: '/disposal', icon: Trash2 },
+    { name: 'Maintenance', href: '/maintenance', icon: Wrench },
+    { name: 'Suppliers', href: '/suppliers', icon: Truck, badge: supplierCount },
+    { name: 'Settings', href: '/settings', icon: Settings },
+  ]
 
   const handleSignOut = async () => {
     setIsLoggingOut(true)
@@ -133,7 +142,10 @@ export default function Sidebar({ isCollapsed }) {
       <hr className="flex-shrink-0 my-3" />
 
       <div className="sidebar-profile d-flex align-items-center gap-2 bg-light border rounded-3 p-2">
-        <div className="sidebar-avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle text-white fw-bold bg-primary" style={{ width: '32px', height: '32px', fontSize: '12px' }}>
+        <div
+          className="sidebar-avatar d-flex align-items-center justify-content-center flex-shrink-0 rounded-circle text-white fw-bold bg-primary"
+          style={{ width: '32px', height: '32px', fontSize: '12px' }}
+        >
           {initials}
         </div>
         <div className="sidebar-label flex-grow-1 text-truncate lh-sm">
