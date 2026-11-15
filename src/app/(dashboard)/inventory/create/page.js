@@ -78,12 +78,12 @@ export default async function CreateInventoryPage() {
 
   return (
     <div className="container-fluid px-0">
-      <InventoryNav />
 
-      <div className="mb-5">
+      <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Add new assets record</h1>
         <p className="text-muted small mb-0">Fill in the property details below to register and track new inventory items.</p>
       </div>
+      <InventoryNav />
       <div className="d-flex justify-content-center">
         <InventoryForm action={createAssetAction} suppliers={suppliers} procurementLogs={procurementLogs} />
       </div>

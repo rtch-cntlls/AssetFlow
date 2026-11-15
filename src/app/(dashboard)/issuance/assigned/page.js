@@ -1,0 +1,37 @@
+import { getAssignedList, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
+import IssuanceFilters from '@/features/issuance/components/IssuanceFilters'
+import IssuanceNav from '@/features/issuance/components/IssuanceNav'
+import IssuanceTable from '@/features/issuance/components/IssuanceTable'
+
+export const dynamic = 'force-dynamic'
+
+export default async function AssignedAssetsPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams
+  const [{ items, totalPages, currentPage }] = await Promise.all([
+    getAssignedList(resolvedSearchParams),
+    getIssuanceSummaryStats(),
+  ])
+
+  return (
+    <div className="container-fluid px-0">
+      <div className="mb-3">
+        <h1 className="h4 fw-bold text-dark mb-1">Permanent Departmental Assignments</h1>
+        <p className="text-muted small mb-0">
+          Track school equipment and property permanently allocated to faculty members, staff, and classrooms.
+        </p>
+      </div>
+
+      <IssuanceNav />
+
+      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/assigned" />
+
+      <IssuanceTable
+        items={items}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        searchParams={resolvedSearchParams}
+        basePath="/issuance/assigned"
+      />
+    </div>
+  )
+}

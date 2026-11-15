@@ -1,0 +1,37 @@
+import { getIssuanceHistory, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
+import IssuanceFilters from '@/features/issuance/components/IssuanceFilters'
+import IssuanceNav from '@/features/issuance/components/IssuanceNav'
+import IssuanceTable from '@/features/issuance/components/IssuanceTable'
+
+export const dynamic = 'force-dynamic'
+
+export default async function IssuanceHistoryPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams
+  const [{ items, totalPages, currentPage }] = await Promise.all([
+    getIssuanceHistory(resolvedSearchParams),
+    getIssuanceSummaryStats(),
+  ])
+
+  return (
+    <div className="container-fluid px-0">
+      <div className="mb-3">
+        <h1 className="h4 fw-bold text-dark mb-1">Issuance & Return History</h1>
+        <p className="text-muted small mb-0">
+          Archive and logs of all successfully returned school equipment and completed property loans.
+        </p>
+      </div>
+
+      <IssuanceNav />
+
+      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/history" />
+
+      <IssuanceTable
+        items={items}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        searchParams={resolvedSearchParams}
+        basePath="/issuance/history"
+      />
+    </div>
+  )
+}
