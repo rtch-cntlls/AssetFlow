@@ -5,6 +5,8 @@ export async function getInventoryList(searchParams) {
   const search = searchParams?.search || ''
   const category = searchParams?.category || ''
   const status = searchParams?.status || ''
+  const sortBy = searchParams?.sort || 'created_at'
+  const order = searchParams?.order === 'asc' ? true : false
   const page = parseInt(searchParams?.page || '1', 10)
   const limit = 10
   const offset = (page - 1) * limit
@@ -24,7 +26,7 @@ export async function getInventoryList(searchParams) {
   }
 
   const { data, count, error } = await query
-    .order('created_at', { ascending: false })
+    .order(sortBy, { ascending: order })
     .range(offset, offset + limit - 1)
 
   if (error) {

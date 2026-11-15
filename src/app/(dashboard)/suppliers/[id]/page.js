@@ -38,7 +38,7 @@ export default async function SupplierDetailPage({ params }) {
             className="text-decoration-none text-muted small d-inline-block mb-3"
             style={{ letterSpacing: '0.02em' }}
           >
-            ← Back to Suppliers
+            <i className="bi bi-arrow-left"></i> Back to Suppliers
           </Link>
           <div className="d-flex align-items-center gap-3">
             <h1 className="h3 fw-bold text-dark mb-0" style={{ letterSpacing: '-0.02em' }}>

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Package } from 'lucide-react'
+import { Package, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 
 export default function InventoryTable({ items, totalPages, currentPage, searchParams }) {
   const formatCurrency = (val) =>
@@ -18,13 +18,36 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
     }
   }
 
+  const currentSort = searchParams?.sort || 'created_at'
+  const currentOrder = searchParams?.order || 'desc'
+
+  const buildSortUrl = (column) => {
+    const params = new URLSearchParams()
+    if (searchParams?.search) params.set('search', searchParams.search)
+    if (searchParams?.category) params.set('category', searchParams.category)
+    if (searchParams?.status) params.set('status', searchParams.status)
+    
+    const newOrder = currentSort === column && currentOrder === 'asc' ? 'desc' : 'asc'
+    params.set('sort', column)
+    params.set('order', newOrder)
+    params.set('page', '1')
+    return `/inventory?${params.toString()}`
+  }
+
   const buildPageUrl = (page) => {
     const params = new URLSearchParams()
     if (searchParams?.search) params.set('search', searchParams.search)
     if (searchParams?.category) params.set('category', searchParams.category)
     if (searchParams?.status) params.set('status', searchParams.status)
+    if (searchParams?.sort) params.set('sort', searchParams.sort)
+    if (searchParams?.order) params.set('order', searchParams.order)
     params.set('page', page.toString())
     return `/inventory?${params.toString()}`
+  }
+
+  const renderSortIcon = (column) => {
+    if (currentSort !== column) return <ArrowUpDown size={13} className="text-muted opacity-50 ms-1" />
+    return currentOrder === 'asc' ? <ArrowUp size={13} className="text-dark ms-1" /> : <ArrowDown size={13} className="text-dark ms-1" />
   }
 
   return (
@@ -33,13 +56,33 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
         <table className="table align-middle mb-0">
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
             <tr className="border-0">
-              <th className="py-3 px-4 border-0 text-secondary">Asset Tag / Name</th>
-              <th className="py-3 border-0 text-secondary">Category</th>
-              <th className="py-3 border-0 text-secondary">Location</th>
+              <th className="py-3 px-4 border-0">
+                <Link href={buildSortUrl('name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Asset Tag / Name {renderSortIcon('name')}
+                </Link>
+              </th>
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('category')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Category {renderSortIcon('category')}
+                </Link>
+              </th>
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('room_location')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Location {renderSortIcon('room_location')}
+                </Link>
+              </th>
               <th className="py-3 border-0 text-secondary">Quantity</th>
               <th className="py-3 border-0 text-secondary">Price / Total</th>
-              <th className="py-3 border-0 text-secondary">Date Log</th>
-              <th className="py-3 border-0 text-secondary">Status</th>
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('created_at')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Date Log {renderSortIcon('created_at')}
+                </Link>
+              </th>
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('status')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Status {renderSortIcon('status')}
+                </Link>
+              </th>
               <th className="py-3 text-end px-4 border-0 text-secondary"></th>
             </tr>
           </thead>
@@ -62,7 +105,7 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                     <div className="fw-semibold text-dark">{formatCurrency(item.price * item.quantity)}</div>
                     <span className="text-muted small">{formatCurrency(item.price)} each</span>
                   </td>
-                   <td className="py-3 text-dark fw-semibold small">
+                  <td className="py-3 text-dark fw-semibold small">
                     {formatDate(item.created_at)}
                   </td>
                   <td className="py-3">
@@ -77,7 +120,7 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                     </span>
                   </td>
                   <td className="py-3 px-4 text-end">
-                    <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-primary px-3 rounded-3">
+                    <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
                       View Details <i className="bi bi-arrow-right"></i> 
                     </Link>
                   </td>

@@ -255,7 +255,7 @@ export default function InventoryForm({ action, suppliers = [], procurementLogs 
       <div className="d-flex justify-content-end align-items-center gap-3 pt-4 mt-2">
         <button
           type="submit"
-          className="btn btn-dark px-4 py-2 fw-semibold"
+          className="btn btn-dark px-4 py-2 fw-semibold rounded-3"
         >
           {initialData ? 'Update Asset' : 'Save & Register Asset'}
         </button>

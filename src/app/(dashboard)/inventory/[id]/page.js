@@ -36,7 +36,7 @@ export default async function AssetDetailPage({ params }) {
           className="text-decoration-none text-muted small d-inline-block"
           style={{ letterSpacing: '0.02em' }}
         >
-          ← Back to Inventory
+          <i className="bi bi-arrow-left"></i> Back to Inventory
         </Link>
       </div>
 

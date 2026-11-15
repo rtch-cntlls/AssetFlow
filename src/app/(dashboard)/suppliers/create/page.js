@@ -36,7 +36,7 @@ export default async function CreateSupplierPage() {
           href="/suppliers"
           className="text-decoration-none text-muted small d-inline-block mb-3 back-link"
         >
-          ← Back to Suppliers
+          <i className="bi bi-arrow-left"></i> Back to Suppliers
         </Link>
         <h1 className="h3 fw-bold text-dark mb-1 page-title">
           Register Vendor Partner

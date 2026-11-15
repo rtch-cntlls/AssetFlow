@@ -23,16 +23,22 @@ export default function Sidebar({ isCollapsed }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [supplierCount, setSupplierCount] = useState(null)
+  const [inventoryCount, setInventoryCount] = useState(null)
 
   useEffect(() => {
     async function fetchSidebarData() {
-      const [{ data: { user } }, { count }] = await Promise.all([
+      const [{ data: { user } }, { count: supCount }, { count: invCount }] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from('suppliers').select('*', { count: 'exact', head: true }),
+        supabase.from('inventory').select('*', { count: 'exact', head: true }),
       ])
 
-      if (count !== null) {
-        setSupplierCount(count.toString())
+      if (supCount !== null) {
+        setSupplierCount(supCount.toString())
+      }
+
+      if (invCount !== null) {
+        setInventoryCount(invCount.toString())
       }
 
       if (user) {
@@ -52,14 +58,29 @@ export default function Sidebar({ isCollapsed }) {
     fetchSidebarData()
   }, [supabase])
 
-  const navItems = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Inventory', href: '/inventory', icon: Package, badge: '12' },
-    { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
-    { name: 'Disposal', href: '/disposal', icon: Trash2 },
-    { name: 'Maintenance', href: '/maintenance', icon: Wrench },
-    { name: 'Suppliers', href: '/suppliers', icon: Truck, badge: supplierCount },
-    { name: 'Settings', href: '/settings', icon: Settings },
+  const navGroups = [
+    {
+      title: 'Overview',
+      items: [
+        { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      ],
+    },
+    {
+      title: 'Asset Operations',
+      items: [
+        { name: 'Inventory', href: '/inventory', icon: Package, badge: inventoryCount },
+        { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
+        { name: 'Maintenance', href: '/maintenance', icon: Wrench },
+        { name: 'Disposal', href: '/disposal', icon: Trash2 },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        { name: 'Suppliers', href: '/suppliers', icon: Truck, badge: supplierCount },
+        { name: 'Settings', href: '/settings', icon: Settings },
+      ],
+    },
   ]
 
   const handleSignOut = async () => {
@@ -101,42 +122,47 @@ export default function Sidebar({ isCollapsed }) {
 
       <hr className="flex-shrink-0 my-3" />
 
-      <div className="sidebar-label sidebar-section-title text-uppercase fw-bold text-muted px-3 mb-2">Platform</div>
+      <nav className="flex-grow-1 d-flex flex-column gap-3">
+        {navGroups.map((group) => (
+          <div key={group.title}>
+            <div className="sidebar-label sidebar-section-title text-uppercase fw-bold text-muted px-3 mb-2">
+              {group.title}
+            </div>
+            <ul className="list-unstyled d-flex flex-column gap-1 m-0 p-0">
+              {group.items.map((item) => {
+                const Icon = item.icon
+                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
 
-      <nav className="flex-grow-1">
-        <ul className="list-unstyled d-flex flex-column gap-1 m-0 p-0">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
-
-            return (
-              <li key={item.name}>
-                <Link
-                  href={item.href}
-                  title={isCollapsed ? item.name : undefined}
-                  className={`sidebar-link d-flex align-items-center gap-3 position-relative px-3 py-2 rounded-2 small text-decoration-none ${
-                    isActive ? 'is-active fw-semibold' : 'fw-medium'
-                  }`}
-                >
-                  <span className="sidebar-icon d-flex align-items-center justify-content-center flex-shrink-0 position-relative">
-                    <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
-                    {item.badge && <span className="sidebar-dot position-absolute top-0 end-0 rounded-circle" />}
-                  </span>
-                  <span className="sidebar-label flex-grow-1 text-truncate">{item.name}</span>
-                  {item.badge && (
-                    <span
-                      className={`sidebar-label sidebar-badge badge rounded-pill font-monospace ${
-                        isActive ? 'bg-white sidebar-accent' : 'bg-light text-secondary'
+                return (
+                  <li key={item.name}>
+                    <Link
+                      href={item.href}
+                      title={isCollapsed ? item.name : undefined}
+                      className={`sidebar-link d-flex align-items-center gap-3 position-relative px-3 py-2 rounded-2 text-decoration-none ${
+                        isActive ? 'is-active fw-semibold' : 'fw-medium'
                       }`}
                     >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+                      <span className="sidebar-icon d-flex align-items-center justify-content-center flex-shrink-0 position-relative">
+                        <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
+                        {item.badge && <span className="sidebar-dot position-absolute top-0 end-0 rounded-circle" />}
+                      </span>
+                      <span className="sidebar-label flex-grow-1 text-truncate">{item.name}</span>
+                      {item.badge && (
+                        <span
+                          className={`sidebar-label sidebar-badge badge rounded-pill font-monospace ${
+                            isActive ? 'bg-white sidebar-accent' : 'bg-light text-secondary'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       <hr className="flex-shrink-0 my-3" />
