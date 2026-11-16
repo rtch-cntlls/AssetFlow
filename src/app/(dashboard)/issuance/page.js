@@ -22,7 +22,10 @@ export default async function IssuancePage({ searchParams }) {
         </p>
       </div>
 
-      <IssuanceNav />
+      <IssuanceNav
+        assignedCount={stats.assignedCount}
+        historyCount={stats.historyCount}
+      />
 
       <IssuanceCards stats={stats} />
 

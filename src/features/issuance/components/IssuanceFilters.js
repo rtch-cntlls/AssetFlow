@@ -2,23 +2,34 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { Search, Filter, FolderTree, Activity, Check, RotateCcw } from 'lucide-react'
+import { Search, Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 export default function IssuanceFilters({ searchParams }) {
   const router = useRouter()
   const pathname = usePathname()
 
-  const [selectedType, setSelectedType] = useState(searchParams?.type || '')
-  const [selectedStatus, setSelectedStatus] = useState(searchParams?.status || '')
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
-  const [isOpen, setIsOpen] = useState(false)
+  const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
+  
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const calendarRef = useRef(null)
 
-  const dropdownRef = useRef(null)
+  const initialDateObj = selectedDate ? new Date(selectedDate) : new Date()
+  const [currentMonth, setCurrentMonth] = useState(initialDateObj.getMonth())
+  const [currentYear, setCurrentYear] = useState(initialDateObj.getFullYear())
+
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+  const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate()
+  const getFirstDayOfMonth = (year, month) => new Date(year, month, 1).getDay()
+
+  const daysInMonth = getDaysInMonth(currentYear, currentMonth)
+  const firstDay = getFirstDayOfMonth(currentYear, currentMonth)
 
   useEffect(() => {
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false)
+      if (calendarRef.current && !calendarRef.current.contains(event.target)) {
+        setIsCalendarOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -34,63 +45,72 @@ export default function IssuanceFilters({ searchParams }) {
       params.delete('search')
     }
     params.delete('page')
-
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
-  const applyFilters = (newType = selectedType, newStatus = selectedStatus) => {
+  const handleDateSelect = (year, month, day) => {
+    const formattedMonth = String(month + 1).padStart(2, '0')
+    const formattedDay = String(day).padStart(2, '0')
+    const dateStr = `${year}-${formattedMonth}-${formattedDay}`
+
+    setSelectedDate(dateStr)
+    setIsCalendarOpen(false)
+
     const params = new URLSearchParams(window.location.search)
-    if (searchQuery) params.set('search', searchQuery)
-    else params.delete('search')
-
-    if (newType) params.set('type', newType)
-    else params.delete('type')
-
-    if (newStatus) params.set('status', newStatus)
-    else params.delete('status')
-
+    params.set('date', dateStr)
     params.delete('page')
-
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
-    setIsOpen(false)
   }
 
-  const issuanceTypes = [
-    { label: 'Borrowed', value: 'Borrowed' },
-    { label: 'Assigned', value: 'Assigned' },
-  ]
-
-  const statuses = [
-    { label: 'Issued', value: 'Issued' },
-    { label: 'Assigned', value: 'Assigned' },
-    { label: 'Returned', value: 'Returned' },
-    { label: 'Overdue', value: 'Overdue' },
-    { label: 'Lost', value: 'Lost' },
-  ]
-
-  const activeCount = (selectedType ? 1 : 0) + (selectedStatus ? 1 : 0)
-
-  const handleReset = () => {
-    setSelectedType('')
-    setSelectedStatus('')
+  const handleClearDate = (e) => {
+    e.stopPropagation()
+    setSelectedDate('')
     const params = new URLSearchParams(window.location.search)
-    params.delete('type')
-    params.delete('status')
+    params.delete('date')
     params.delete('page')
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
-    setIsOpen(false)
+  }
+
+  const formatDisplayDate = (dateString) => {
+    if (!dateString) return 'Filter by date'
+    try {
+      const [year, month, day] = dateString.split('-')
+      const date = new Date(year, month - 1, day)
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(date)
+    } catch {
+      return dateString
+    }
+  }
+
+  const prevMonth = () => {
+    if (currentMonth === 0) {
+      setCurrentMonth(11)
+      setCurrentYear(currentYear - 1)
+    } else {
+      setCurrentMonth(currentMonth - 1)
+    }
+  }
+
+  const nextMonth = () => {
+    if (currentMonth === 11) {
+      setCurrentMonth(0)
+      setCurrentYear(currentYear + 1)
+    } else {
+      setCurrentMonth(currentMonth + 1)
+    }
   }
 
   return (
     <div className="mb-4">
       <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div style={{ width: '500px', maxWidth: '100%' }}>
+        <div style={{ width: '420px', maxWidth: '100%' }}>
           <div
             className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-            style={{
-              height: '42px',
-              borderColor: '#cbd5e1',
-            }}
+            style={{ height: '42px', borderColor: '#cbd5e1' }}
           >
             <span className="text-muted d-flex align-items-center me-2">
               <Search size={16} />
@@ -106,89 +126,92 @@ export default function IssuanceFilters({ searchParams }) {
           </div>
         </div>
 
-        <div className="position-relative" ref={dropdownRef}>
+        <div className="position-relative" ref={calendarRef}>
           <div
-            onClick={() => setIsOpen(!isOpen)}
-            className="input-group input-group-sm rounded-3 overflow-hidden border-0 bg-light shadow-sm user-select-none py-1 px-4 align-items-center justify-content-between gap-2"
-            style={{ cursor: 'pointer', minHeight: '38px', borderColor: '#cbd5e1' }}
+            onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+            className="d-flex align-items-center justify-content-between bg-light px-3 rounded-3 border-0 shadow-sm text-secondary hover-bg-white"
+            style={{ height: '42px', cursor: 'pointer', minWidth: '180px', fontSize: '0.875rem' }}
           >
-            <div className="d-flex align-items-center gap-2 text-truncate">
-              <span className="text-muted d-flex align-items-center">
-                <Filter size={15} />
-              </span>
-              <span className="text-secondary fw-medium small text-truncate">
-                {activeCount > 0 ? `${activeCount} Filter${activeCount > 1 ? 's' : ''}` : 'Filter'}
+            <div className="d-flex align-items-center gap-2">
+              <CalendarIcon size={16} className="text-muted" />
+              <span className={`fw-medium ${selectedDate ? 'text-dark' : 'text-muted'}`}>
+                {formatDisplayDate(selectedDate)}
               </span>
             </div>
-            {activeCount > 0 && (
-              <span className="badge bg-dark rounded-pill ms-2" style={{ fontSize: '10px' }}>
-                {activeCount}
-              </span>
+            {selectedDate && (
+              <button
+                type="button"
+                onClick={handleClearDate}
+                className="btn btn-link btn-sm p-0 text-muted hover-text-dark ms-2"
+                title="Clear date filter"
+              >
+                <X size={14} />
+              </button>
             )}
           </div>
 
-          {isOpen && (
-            <div className="position-absolute end-0 mt-2 bg-white border rounded-4 shadow-sm p-3 z-3" style={{ width: '520px', maxWidth: '90vw' }}>
-              <div className="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
-                <span className="fw-semibold small text-dark">Filter Asset Issuance</span>
-                {activeCount > 0 && (
+          {isCalendarOpen && (
+            <div
+              className="position-absolute end-0 mt-2 bg-white border rounded-4 shadow-sm p-3 z-3"
+              style={{ width: '280px', borderColor: '#cbd5e1' }}
+            >
+              <div className="d-flex align-items-center justify-content-between mb-3 px-1">
+                <span className="fw-semibold small text-dark" style={{ fontSize: '0.85rem' }}>
+                  {months[currentMonth]} {currentYear}
+                </span>
+                <div className="d-flex gap-1">
                   <button
                     type="button"
-                    onClick={handleReset}
-                    className="btn btn-link btn-sm p-0 text-muted text-decoration-none small d-flex align-items-center gap-1"
-                    style={{ fontSize: '12px' }}
+                    onClick={prevMonth}
+                    className="btn btn-sm btn-light p-1 border-0 rounded-2 text-secondary"
                   >
-                    <RotateCcw size={12} /> Reset all
+                    <ChevronLeft size={16} />
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={nextMonth}
+                    className="btn btn-sm btn-light p-1 border-0 rounded-2 text-secondary"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
 
-              <div className="row g-3">
-                <div className="col-12 col-sm-6 border-end-sm pe-sm-3">
-                  <div className="d-flex align-items-center gap-1 text-muted small fw-semibold mb-2 px-1">
-                    <FolderTree size={13} /> Issuance Type
-                  </div>
-                  <div className="d-flex flex-column gap-1">
-                    {issuanceTypes.map((t) => (
-                      <div
-                        key={t.value}
-                        onClick={() => {
-                          const nextType = selectedType === t.value ? '' : t.value
-                          setSelectedType(nextType)
-                          applyFilters(nextType, selectedStatus)
-                        }}
-                        className={`px-2 py-1 rounded-2 small d-flex align-items-center justify-content-between transition-all ${selectedType === t.value ? 'bg-dark text-white fw-medium' : 'text-secondary hover-bg-light'}`}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <span className="text-truncate">{t.label}</span>
-                        {selectedType === t.value && <Check size={13} />}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="d-grid text-center mb-2" style={{ gridTemplateColumns: 'repeat(7, 1fr)', fontSize: '11px' }}>
+                <span className="text-muted fw-semibold">Su</span>
+                <span className="text-muted fw-semibold">Mo</span>
+                <span className="text-muted fw-semibold">Tu</span>
+                <span className="text-muted fw-semibold">We</span>
+                <span className="text-muted fw-semibold">Th</span>
+                <span className="text-muted fw-semibold">Fr</span>
+                <span className="text-muted fw-semibold">Sa</span>
+              </div>
 
-                <div className="col-12 col-sm-6 ps-sm-2">
-                  <div className="d-flex align-items-center gap-1 text-muted small fw-semibold mb-2 px-1">
-                    <Activity size={13} /> Status
-                  </div>
-                  <div className="d-flex flex-column gap-1" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                    {statuses.map((stat) => (
-                      <div
-                        key={stat.value}
-                        onClick={() => {
-                          const nextStat = selectedStatus === stat.value ? '' : stat.value
-                          setSelectedStatus(nextStat)
-                          applyFilters(selectedType, nextStat)
-                        }}
-                        className={`px-2 py-1 rounded-2 small d-flex align-items-center justify-content-between transition-all ${selectedStatus === stat.value ? 'bg-dark text-white fw-medium' : 'text-secondary hover-bg-light'}`}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <span className="text-truncate">{stat.label}</span>
-                        {selectedStatus === stat.value && <Check size={13} />}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="d-grid gap-1 text-center" style={{ gridTemplateColumns: 'repeat(7, 1fr)' }}>
+                {Array.from({ length: firstDay }).map((_, i) => (
+                  <div key={`empty-${i}`} />
+                ))}
+                {Array.from({ length: daysInMonth }).map((_, i) => {
+                  const day = i + 1
+                  const formattedMonth = String(currentMonth + 1).padStart(2, '0')
+                  const formattedDay = String(day).padStart(2, '0')
+                  const dateStr = `${currentYear}-${formattedMonth}-${formattedDay}`
+                  const isSelected = selectedDate === dateStr
+
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => handleDateSelect(currentYear, currentMonth, day)}
+                      className={`btn btn-sm p-1 rounded-2 fw-medium border-0 ${
+                        isSelected ? 'bg-dark text-white' : 'btn-light text-dark'
+                      }`}
+                      style={{ height: '30px', fontSize: '12px' }}
+                    >
+                      {day}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           )}

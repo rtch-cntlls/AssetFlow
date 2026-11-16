@@ -1,13 +1,13 @@
 import { getAssignedList, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
 import IssuanceFilters from '@/features/issuance/components/IssuanceFilters'
 import IssuanceNav from '@/features/issuance/components/IssuanceNav'
-import IssuanceTable from '@/features/issuance/components/IssuanceTable'
+import AssignedAssetGrid from '@/features/issuance/components/AssignedAssetGrid'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AssignedAssetsPage({ searchParams }) {
   const resolvedSearchParams = await searchParams
-  const [{ items, totalPages, currentPage }] = await Promise.all([
+  const [{ items, totalPages, currentPage }, stats] = await Promise.all([
     getAssignedList(resolvedSearchParams),
     getIssuanceSummaryStats(),
   ])
@@ -21,11 +21,14 @@ export default async function AssignedAssetsPage({ searchParams }) {
         </p>
       </div>
 
-      <IssuanceNav />
+      <IssuanceNav
+        assignedCount={stats.assignedCount}
+        historyCount={stats.historyCount}
+      />
 
       <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/assigned" />
 
-      <IssuanceTable
+      <AssignedAssetGrid
         items={items}
         totalPages={totalPages}
         currentPage={currentPage}

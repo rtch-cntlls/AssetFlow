@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function IssuanceHistoryPage({ searchParams }) {
   const resolvedSearchParams = await searchParams
-  const [{ items, totalPages, currentPage }] = await Promise.all([
+  const [{ items, totalPages, currentPage }, stats] = await Promise.all([
     getIssuanceHistory(resolvedSearchParams),
     getIssuanceSummaryStats(),
   ])
@@ -21,7 +21,10 @@ export default async function IssuanceHistoryPage({ searchParams }) {
         </p>
       </div>
 
-      <IssuanceNav />
+      <IssuanceNav
+        assignedCount={stats.assignedCount}
+        historyCount={stats.historyCount}
+      />
 
       <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/history" />
 
