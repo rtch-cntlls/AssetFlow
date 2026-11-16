@@ -26,7 +26,7 @@ export default async function IssuanceHistoryPage({ searchParams }) {
         historyCount={stats.historyCount}
       />
 
-      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/history" />
+      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/history" view="history" />
 
       <IssuanceTable
         items={items}

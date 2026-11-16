@@ -29,7 +29,7 @@ export default async function IssuancePage({ searchParams }) {
 
       <IssuanceCards stats={stats} />
 
-      <IssuanceFilters searchParams={resolvedSearchParams} />
+      <IssuanceFilters searchParams={resolvedSearchParams} view="borrowed" />
 
       <IssuanceTable
         items={items}

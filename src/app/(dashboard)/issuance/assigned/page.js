@@ -26,7 +26,7 @@ export default async function AssignedAssetsPage({ searchParams }) {
         historyCount={stats.historyCount}
       />
 
-      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/assigned" />
+      <IssuanceFilters searchParams={resolvedSearchParams} basePath="/issuance/assigned" view="assigned" />
 
       <AssignedAssetGrid
         items={items}

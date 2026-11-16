@@ -1,14 +1,15 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getAvailableInventory } from '@/features/issuance/services/issuance.service'
+import { getAvailableInventory, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
 import IssuanceForm from '@/features/issuance/components/IssuanceForm'
 import IssuanceNav from '@/features/issuance/components/IssuanceNav'
 
 export const dynamic = 'force-dynamic'
 
 export default async function CreateIssuancePage() {
-  const [inventoryItems] = await Promise.all([
+  const [inventoryItems, stats] = await Promise.all([
     getAvailableInventory(),
+    getIssuanceSummaryStats(),
   ])
 
   async function createIssuanceAction(formData) {
@@ -83,7 +84,10 @@ export default async function CreateIssuancePage() {
         </p>
       </div>
       
-      <IssuanceNav />
+      <IssuanceNav
+        assignedCount={stats.assignedCount}
+        historyCount={stats.historyCount}
+      />
       
       <div className="d-flex justify-content-center">
         <IssuanceForm action={createIssuanceAction} inventoryItems={inventoryItems} />

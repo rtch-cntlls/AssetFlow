@@ -1,6 +1,5 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
 import { getIssuanceDetails } from '@/features/issuance/services/issuance.service'
 import { ArrowLeft } from 'lucide-react'
 
@@ -12,48 +11,6 @@ export default async function IssuanceDetailPage({ params }) {
 
   if (!issuance) {
     notFound()
-  }
-
-  async function markAsReturnedAction() {
-    'use server'
-    const supabase = await createClient()
-
-    const { data: record } = await supabase
-      .from('issuance')
-      .select('inventory_id, quantity_issued, issuance_type')
-      .eq('id', resolvedParams.id)
-      .single()
-
-    if (!record) return
-
-    await supabase
-      .from('issuance')
-      .update({ 
-        status: 'Returned', 
-        return_date: new Date().toISOString() 
-      })
-      .eq('id', resolvedParams.id)
-
-    if (record.inventory_id && record.issuance_type === 'Borrowed') {
-      const { data: inv } = await supabase
-        .from('inventory')
-        .select('quantity')
-        .eq('id', record.inventory_id)
-        .single()
-
-      if (inv) {
-        const restoredQty = Number(inv.quantity) + Number(record.quantity_issued || 1)
-        await supabase
-          .from('inventory')
-          .update({ 
-            quantity: restoredQty,
-            status: 'Available'
-          })
-          .eq('id', record.inventory_id)
-      }
-    }
-
-    redirect('/issuance')
   }
 
   const formatDate = (dateString) => {
@@ -84,14 +41,6 @@ export default async function IssuanceDetailPage({ params }) {
             <h1 className="h4 fw-bold text-dark mb-0">Issuance & Assignment Details</h1>
           </div>
         </div>
-
-        {issuance.status !== 'Returned' && (
-          <form action={markAsReturnedAction}>
-            <button type="submit" className="btn btn-dark btn-sm d-flex align-items-center gap-2 fw-medium px-3 py-2 rounded-3">
-              <span>Mark as Returned</span>
-            </button>
-          </form>
-        )}
       </div>
 
       <div className="row g-5">
