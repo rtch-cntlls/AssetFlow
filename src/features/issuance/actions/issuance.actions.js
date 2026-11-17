@@ -75,7 +75,8 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
     .from('issuance')
     .update({ 
       status: 'Returned', 
-      return_date: new Date().toISOString() 
+      return_date: new Date().toISOString(),
+      condition_on_return: 'Good'
     })
     .eq('id', id)
 
@@ -95,6 +96,90 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
           status: 'Available'
         })
         .eq('id', record.inventory_id)
+    }
+  }
+
+  redirect(basePath)
+}
+
+export async function processReturnAction(formData) {
+  const supabase = await createClient()
+
+  const issuanceId = formData.get('issuance_id')
+  const basePath = formData.get('base_path') || '/issuance'
+  const conditionOnReturn = formData.get('condition_on_return') || 'Good'
+  const returnedQty = parseInt(formData.get('returned_quantity') || '1', 10)
+
+  const { data: record, error: recordError } = await supabase
+    .from('issuance')
+    .select('inventory_id, quantity_issued, issuance_type, status')
+    .eq('id', issuanceId)
+    .single()
+
+  if (recordError || !record) {
+    throw new Error('Issuance record not found.')
+  }
+
+  const totalIssued = Number(record.quantity_issued)
+  const isFullyReturned = returnedQty >= totalIssued
+  const newStatus = conditionOnReturn === 'Lost' && isFullyReturned ? 'Lost' : 'Returned'
+
+  // 1. Update Issuance status & return condition
+  const { error: updateIssuanceError } = await supabase
+    .from('issuance')
+    .update({
+      status: isFullyReturned ? newStatus : record.status,
+      return_date: new Date().toISOString(),
+      condition_on_return: conditionOnReturn,
+    })
+    .eq('id', issuanceId)
+
+  if (updateIssuanceError) {
+    throw new Error(updateIssuanceError.message)
+  }
+
+  // 2. Automatically log to Maintenance table if Damaged or Needs Repair
+  if (['Damaged', 'Needs Repair'].includes(conditionOnReturn) && record.inventory_id) {
+    await supabase.from('maintenance').insert([
+      {
+        inventory_id: record.inventory_id,
+        issuance_id: issuanceId,
+        quantity_under_repair: returnedQty,
+        issue_description: `Returned from issuance in "${conditionOnReturn}" condition.`,
+        status: 'Pending Inspection',
+      }
+    ])
+
+    // Also flag inventory item status if needed
+    await supabase
+      .from('inventory')
+      .update({ condition_status: conditionOnReturn === 'Damaged' ? 'Damaged' : 'Repair Needed' })
+      .eq('id', record.inventory_id)
+  }
+
+  // 3. Adjust Inventory Stock
+  if (record.inventory_id && record.issuance_type === 'Borrowed') {
+    const qtyToRestore = ['Damaged', 'Lost', 'Needs Repair'].includes(conditionOnReturn)
+      ? Math.max(0, totalIssued - returnedQty)
+      : totalIssued
+
+    if (qtyToRestore > 0) {
+      const { data: inv } = await supabase
+        .from('inventory')
+        .select('quantity')
+        .eq('id', record.inventory_id)
+        .single()
+
+      if (inv) {
+        const restoredQty = Number(inv.quantity) + qtyToRestore
+        await supabase
+          .from('inventory')
+          .update({
+            quantity: restoredQty,
+            status: 'Available',
+          })
+          .eq('id', record.inventory_id)
+      }
     }
   }
 

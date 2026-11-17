@@ -10,7 +10,7 @@ export async function exportInventoryDataAction(filters) {
 
   let query = supabase
     .from('inventory')
-    .select('id, asset_tag, serial_number, name, category, quantity, unit, price, fund_source, status, condition_status, room_location, po_reference, purchase_date, created_at, supplier:suppliers(name)')
+    .select('id, asset_tag, serial_number, name, category, quantity, received_quantity, unit, price, fund_source, status, condition_status, room_location, po_reference, purchase_date, created_at, supplier:suppliers(name)')
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,asset_tag.ilike.%${search}%,serial_number.ilike.%${search}%`)

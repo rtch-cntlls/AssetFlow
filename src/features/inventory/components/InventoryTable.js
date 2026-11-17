@@ -51,8 +51,8 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
   }
 
   return (
-    <div className="card border-0 rounded-3 overflow-hidden bg-white">
-      <div className="table-responsive">
+    <div className="card border-0 rounded-3 overflow-visible bg-white">
+      <div className="table-responsive overflow-visible">
         <table className="table align-middle mb-0">
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
             <tr className="border-0">
@@ -62,16 +62,16 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                 </Link>
               </th>
               <th className="py-3 border-0">
-                <Link href={buildSortUrl('category')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                  Category {renderSortIcon('category')}
-                </Link>
-              </th>
-              <th className="py-3 border-0">
                 <Link href={buildSortUrl('room_location')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                   Location {renderSortIcon('room_location')}
                 </Link>
               </th>
-              <th className="py-3 border-0 text-secondary">Quantity</th>
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('received_quantity')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Received QTY {renderSortIcon('received_quantity')}
+                </Link>
+              </th>
+              <th className="py-3 border-0 text-secondary">In Stock</th>
               <th className="py-3 border-0 text-secondary">Price / Total</th>
               <th className="py-3 border-0">
                 <Link href={buildSortUrl('created_at')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
@@ -96,8 +96,10 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                       {item.asset_tag}
                     </span>
                   </td>
-                  <td className="py-3 fw-semibold text-dark">{item.category}</td>
                   <td className="py-3 fw-semibold text-dark">{item.room_location}</td>
+                  <td className="py-3 fw-semibold text-dark">
+                    {item.received_quantity} {item.unit}
+                  </td>
                   <td className="py-3 fw-semibold text-dark">
                     {item.quantity} {item.unit}
                   </td>

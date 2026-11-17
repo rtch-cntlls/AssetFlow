@@ -15,7 +15,7 @@ export default async function IssuancePage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-3">
+      <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Asset Issuances & Assignments</h1>
         <p className="text-muted small mb-0">
           Track temporarily borrowed equipment and permanently assigned property across school departments.

@@ -105,8 +105,8 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
         onCancel={() => setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })}
       />
 
-      <div className="card border-0 rounded-3 overflow-hidden bg-white">
-        <div className="table-responsive" style={{ minHeight: '300px' }}>
+      <div className="card border-0 rounded-3 overflow-visible bg-white">
+        <div className="table-responsive overflow-visible" style={{ tableLayout: 'fixed' }}>
           <table className="table align-middle mb-0">
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">

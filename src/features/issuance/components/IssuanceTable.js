@@ -3,10 +3,11 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, CheckCircle2, Edit3 } from 'lucide-react'
-import { markAsReturnedAction } from '@/features/issuance/actions/issuance.actions'
+import ReturnModal from '@/features/issuance/components/ReturnModal'
 
 export default function IssuanceTable({ items, totalPages, currentPage, searchParams, basePath = '/issuance' }) {
   const [openDropdownId, setOpenDropdownId] = useState(null)
+  const [returnModalItem, setReturnModalItem] = useState(null)
   const dropdownRef = useRef(null)
 
   useEffect(() => {
@@ -72,202 +73,214 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
   }
 
   return (
-    <div className="card border-0 rounded-3 overflow-hidden bg-white">
-      <div className="table-responsive">
-        <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
-          <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
-            {isHistory ? (
-              <tr className="border-0">
-                <th className="py-3 px-4 border-0" style={{ width: '20%' }}>
-                  <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Recipient & Dept {renderSortIcon('borrower_name')}
-                  </Link>
-                </th>
-                <th className="py-3 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
-                <th className="py-3 border-0" style={{ width: '16%' }}>
-                  <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Issue Date {renderSortIcon('issue_date')}
-                  </Link>
-                </th>
-                <th className="py-3 border-0" style={{ width: '16%' }}>
-                  <Link href={buildSortUrl('return_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Returned Date {renderSortIcon('return_date')}
-                  </Link>
-                </th>
-                <th className="py-3 px-4 border-0 text-secondary" style={{ width: '26%' }}>Condition (Issued / Return)</th>
-              </tr>
-            ) : (
-              <tr className="border-0">
-                <th className="py-3 px-4 border-0 text-secondary" style={{ width: '20%' }}>Asset / Qty</th>
-                <th className="py-3 border-0" style={{ width: '20%' }}>
-                  <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Recipient & Dept {renderSortIcon('borrower_name')}
-                  </Link>
-                </th>
-                <th className="py-3 border-0" style={{ width: '16%' }}>
-                  <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Issue Date {renderSortIcon('issue_date')}
-                  </Link>
-                </th>
-                <th className="py-3 border-0" style={{ width: '16%' }}>
-                  <Link href={buildSortUrl('due_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Due Date {renderSortIcon('due_date')}
-                  </Link>
-                </th>
-                <th className="py-3 border-0" style={{ width: '12%' }}>
-                  <Link href={buildSortUrl('condition_on_issue')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Condition {renderSortIcon('condition_on_issue')}
-                  </Link>
-                </th>
-                <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '16%' }}></th>
-              </tr>
-            )}
-          </thead>
-          <tbody>
-            {items && items.length > 0 ? (
-              items.map((item, index) => {
-                const isDropdownOpen = openDropdownId === item.id
+    <>
+      {returnModalItem && (
+        <ReturnModal
+          item={returnModalItem}
+          basePath={basePath}
+          onClose={() => setReturnModalItem(null)}
+        />
+      )}
 
-                return isHistory ? (
-                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                    <td className="py-3 px-4 text-truncate">
-                      <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
-                      <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
-                    </td>
-                    <td className="py-3 text-truncate">
-                      <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
-                        {item.inventory?.name || 'Unknown Asset'}
-                      </div>
-                      <div className="d-flex align-items-center gap-2 mt-1">
-                        <span className="text-dark small">
-                          {item.inventory?.asset_tag || 'No Tag'}
-                        </span> |
-                        <span className="text-dark small">
-                          Qty: {item.quantity_issued} {item.inventory?.unit || 'pcs'}
+      <div className="card border-0 rounded-3 overflow-visible bg-white">
+        <div className="table-responsive overflow-visible">
+          <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+              {isHistory ? (
+                <tr className="border-0">
+                  <th className="py-3 px-4 border-0" style={{ width: '20%' }}>
+                    <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Recipient & Dept {renderSortIcon('borrower_name')}
+                    </Link>
+                  </th>
+                  <th className="py-3 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
+                  <th className="py-3 border-0" style={{ width: '14%' }}>
+                    <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Issue Date {renderSortIcon('issue_date')}
+                    </Link>
+                  </th>
+                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                    <Link href={buildSortUrl('return_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Returned Date {renderSortIcon('return_date')}
+                    </Link>
+                  </th>
+                  <th className="py-3 px-4 border-0 text-secondary" style={{ width: '26%' }}>Condition (Issued / Return)</th>
+                </tr>
+              ) : (
+                <tr className="border-0">
+                  <th className="py-3 px-4 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
+                  <th className="py-3 border-0" style={{ width: '20%' }}>
+                    <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Recipient & Dept {renderSortIcon('borrower_name')}
+                    </Link>
+                  </th>
+                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                    <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Issue Date {renderSortIcon('issue_date')}
+                    </Link>
+                  </th>
+                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                    <Link href={buildSortUrl('due_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Due Date {renderSortIcon('due_date')}
+                    </Link>
+                  </th>
+                  <th className="py-3 border-0" style={{ width: '12%' }}>
+                    <Link href={buildSortUrl('condition_on_issue')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                      Condition {renderSortIcon('condition_on_issue')}
+                    </Link>
+                  </th>
+                  <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '16%' }}></th>
+                </tr>
+              )}
+            </thead>
+            <tbody>
+              {items && items.length > 0 ? (
+                items.map((item, index) => {
+                  const isDropdownOpen = openDropdownId === item.id
+
+                  return isHistory ? (
+                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
+                      <td className="py-3 px-4 text-truncate">
+                        <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
+                        <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
+                      </td>
+                      <td className="py-3 text-truncate">
+                        <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
+                          {item.inventory?.name || 'Unknown Asset'}
+                        </div>
+                        <div className="d-flex align-items-center gap-2 mt-1">
+                          <span className="text-dark small">
+                            {item.inventory?.asset_tag || 'No Tag'}
+                          </span> |
+                          <span className="text-dark small">
+                            Qty: {item.quantity_issued} {item.inventory?.unit || 'pcs'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 fw-semibold small text-dark text-truncate">
+                        {formatDateTime(item.issue_date)}
+                      </td>
+                      <td className="py-3 fw-semibold small text-dark text-truncate">
+                        {formatDateTime(item.return_date)}
+                      </td>
+                      <td className="py-3 px-4 text-truncate">
+                        <span className="text-dark small fw-medium">
+                          {item.condition_on_issue || 'N/A'} / {item.condition_on_return || 'N/A'}
                         </span>
-                      </div>
-                    </td>
-                    <td className="py-3 fw-semibold small text-dark text-truncate">
-                      {formatDateTime(item.issue_date)}
-                    </td>
-                    <td className="py-3 fw-semibold small text-dark text-truncate">
-                      {formatDateTime(item.return_date)}
-                    </td>
-                    <td className="py-3 px-4 text-truncate">
-                      <span className="text-dark small fw-medium">
-                        {item.condition_on_issue || 'N/A'} / {item.condition_on_return || 'N/A'}
-                      </span>
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                    <td className="py-3 px-4 text-truncate">
-                      <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
-                        {item.inventory?.name || 'Unknown Asset'}
-                      </div>
-                      <div className="d-flex align-items-center gap-2 mt-1">
-                        <span className="text-dark small">
-                          {item.inventory?.asset_tag || 'No Tag'}
-                        </span> |
-                        <span className="text-dark small">
-                          Qty: {item.quantity_issued} {item.inventory?.unit || 'pcs'}
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
+                      <td className="py-3 px-4 text-truncate">
+                        <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
+                          {item.inventory?.name || 'Unknown Asset'}
+                        </div>
+                        <div className="d-flex align-items-center gap-2 mt-1">
+                          <span className="text-dark small">
+                            {item.inventory?.asset_tag || 'No Tag'}
+                          </span> |
+                          <span className="text-dark small">
+                            Qty: {item.quantity_issued} {item.inventory?.unit || 'pcs'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 text-truncate">
+                        <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
+                        <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
+                      </td>
+                      <td className="py-3 fw-semibold small text-dark text-truncate" title={formatDateTime(item.issue_date)}>
+                        {formatDateTime(item.issue_date)}
+                      </td>
+                      <td className="py-3 text-dark small fw-semibold text-truncate" title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
+                        {item.issuance_type === 'Assigned'
+                          ? <span className="text-dark fst-italic">Permanent</span>
+                          : formatDateTime(item.due_date)}
+                      </td>
+                      <td className="py-3 text-truncate">
+                        <span className="text-dark small fw-medium">
+                          {item.condition_on_issue || 'Good'}
                         </span>
-                      </div>
-                    </td>
-                    <td className="py-3 text-truncate">
-                      <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
-                      <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
-                    </td>
-                    <td className="py-3 fw-semibold small text-dark text-truncate" title={formatDateTime(item.issue_date)}>
-                      {formatDateTime(item.issue_date)}
-                    </td>
-                    <td className="py-3 text-dark small fw-semibold text-truncate" title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
-                      {item.issuance_type === 'Assigned'
-                        ? <span className="text-dark fst-italic">Permanent</span>
-                        : formatDateTime(item.due_date)}
-                    </td>
-                    <td className="py-3 text-truncate">
-                      <span className="text-dark small fw-medium">
-                        {item.condition_on_issue || 'Good'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-end">
-                      <div className="d-flex align-items-center justify-content-end gap-2">
-                        <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                          View Details <i className="bi bi-arrow-right"></i> 
-                        </Link>
+                      </td>
+                      <td className="py-3 px-4 text-end">
+                        <div className="d-flex align-items-center justify-content-end gap-2">
+                          <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
+                            View Details <i className="bi bi-arrow-right"></i> 
+                          </Link>
 
-                        <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
-                          <button
-                            type="button"
-                            onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                            className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
-                            style={{ width: '32px', height: '32px' }}
-                          >
-                            <MoreVertical size={18} />
-                          </button>
-
-                          {isDropdownOpen && (
-                            <div 
-                              className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                              style={{ width: '160px', top: '100%' }}
+                          <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
+                            <button
+                              type="button"
+                              onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
+                              className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
+                              style={{ width: '32px', height: '32px' }}
                             >
-                              <Link
-                                href={`/issuance/${item.id}/edit`}
-                                className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
-                                onClick={() => setOpenDropdownId(null)}
-                              >
-                                <Edit3 size={14} className="text-muted" /> Edit Issuance
-                              </Link>
+                              <MoreVertical size={18} />
+                            </button>
 
-                              {item.status !== 'Returned' && (
-                                <form action={markAsReturnedAction.bind(null, item.id, basePath)}>
+                            {isDropdownOpen && (
+                              <div 
+                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
+                                style={{ width: '160px', top: '100%' }}
+                              >
+                                <Link
+                                  href={`/issuance/${item.id}/edit`}
+                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
+                                  onClick={() => setOpenDropdownId(null)}
+                                >
+                                  <Edit3 size={14} className="text-muted" /> Edit Issuance
+                                </Link>
+
+                                {item.status !== 'Returned' && (
                                   <button
-                                    type="submit"
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null)
+                                      setReturnModalItem(item)
+                                    }}
                                     className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-success fw-medium w-100 bg-transparent border-0 text-start"
                                   >
                                     <CheckCircle2 size={14} /> Mark as Returned
                                   </button>
-                                </form>
-                              )}
-                            </div>
-                          )}
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })
-            ) : (
-              <tr>
-                <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
-                  <p className="mb-0 small">No issuance or assignment records found matching your criteria.</p>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
-          <span className="text-muted small">
-            Page {currentPage} of {totalPages}
-          </span>
-          <div className="btn-group">
-            {currentPage > 1 && (
-              <Link href={buildPageUrl(currentPage - 1)} className="btn btn-outline-secondary btn-sm rounded-start-3">
-                Previous
-              </Link>
-            )}
-            {currentPage < totalPages && (
-              <Link href={buildPageUrl(currentPage + 1)} className="btn btn-outline-secondary btn-sm rounded-end-3">
-                Next
-              </Link>
-            )}
-          </div>
+                      </td>
+                    </tr>
+                  )
+                })
+              ) : (
+                <tr>
+                  <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
+                    <p className="mb-0 small">No issuance or assignment records found matching your criteria.</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
-    </div>
+
+        {totalPages > 1 && (
+          <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+            <span className="text-muted small">
+              Page {currentPage} of {totalPages}
+            </span>
+            <div className="btn-group">
+              {currentPage > 1 && (
+                <Link href={buildPageUrl(currentPage - 1)} className="btn btn-outline-secondary btn-sm rounded-start-3">
+                  Previous
+                </Link>
+              )}
+              {currentPage < totalPages && (
+                <Link href={buildPageUrl(currentPage + 1)} className="btn btn-outline-secondary btn-sm rounded-end-3">
+                  Next
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   )
 }

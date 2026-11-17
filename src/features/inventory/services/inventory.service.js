@@ -13,7 +13,7 @@ export async function getInventoryList(searchParams) {
 
   let query = supabase
     .from('inventory')
-    .select('id, asset_tag, name, category, quantity, unit, price, status, room_location, created_at, supplier:suppliers(name)', { count: 'exact' })
+    .select('id, asset_tag, name, category, quantity, received_quantity, unit, price, status, room_location, created_at, supplier:suppliers(name)', { count: 'exact' })
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,asset_tag.ilike.%${search}%,serial_number.ilike.%${search}%`)

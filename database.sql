@@ -84,6 +84,7 @@ CREATE TABLE public.inventory (
     category TEXT NOT NULL,
     description TEXT NULL,
     quantity BIGINT NOT NULL DEFAULT 1 CHECK (quantity >= 0),
+    received_quantity BIGINT NOT NULL DEFAULT 1 CHECK (received_quantity >= 0),
     unit TEXT NOT NULL DEFAULT 'pcs',
     price NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (price >= 0),
     fund_source TEXT NOT NULL DEFAULT 'MOOE' CHECK (fund_source IN ('MOOE', 'SEF', 'Donation', 'Capital Outlay', 'Others')),
