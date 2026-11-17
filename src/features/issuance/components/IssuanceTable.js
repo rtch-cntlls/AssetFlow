@@ -84,52 +84,52 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+          <table className="table align-middle mb-0">
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               {isHistory ? (
                 <tr className="border-0">
-                  <th className="py-3 px-4 border-0" style={{ width: '20%' }}>
+                  <th className="py-3 px-4 border-0">
                     <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Recipient & Dept {renderSortIcon('borrower_name')}
                     </Link>
                   </th>
                   <th className="py-3 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
-                  <th className="py-3 border-0" style={{ width: '14%' }}>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Issue Date {renderSortIcon('issue_date')}
                     </Link>
                   </th>
-                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('return_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Returned Date {renderSortIcon('return_date')}
                     </Link>
                   </th>
-                  <th className="py-3 px-4 border-0 text-secondary" style={{ width: '26%' }}>Condition (Issued / Return)</th>
+                  <th className="py-3 px-4 border-0 text-secondary">Condition (Issued / Return)</th>
                 </tr>
               ) : (
                 <tr className="border-0">
-                  <th className="py-3 px-4 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
-                  <th className="py-3 border-0" style={{ width: '20%' }}>
+                  <th className="py-3 px-4 border-0 text-secondary">Asset / Qty</th>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Recipient & Dept {renderSortIcon('borrower_name')}
                     </Link>
                   </th>
-                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Issue Date {renderSortIcon('issue_date')}
                     </Link>
                   </th>
-                  <th className="py-3 border-0" style={{ width: '16%' }}>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('due_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Due Date {renderSortIcon('due_date')}
                     </Link>
                   </th>
-                  <th className="py-3 border-0" style={{ width: '12%' }}>
+                  <th className="py-3 border-0">
                     <Link href={buildSortUrl('condition_on_issue')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Condition {renderSortIcon('condition_on_issue')}
                     </Link>
                   </th>
-                  <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '16%' }}></th>
+                  <th className="py-3 text-end px-4 border-0 text-secondary"></th>
                 </tr>
               )}
             </thead>
@@ -203,7 +203,7 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                       </td>
                       <td className="py-3 px-4 text-end">
                         <div className="d-flex align-items-center justify-content-end gap-2">
-                          <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
+                          <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
                             View Details <i className="bi bi-arrow-right"></i> 
                           </Link>
 

@@ -2,7 +2,6 @@ import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getMaintenanceDetails } from '@/features/maintenance/services/maintenance.service'
-import { ArrowLeft, CheckCircle2, Trash2 } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +19,7 @@ export default async function MaintenanceDetailPage({ params }) {
 
     await supabase
       .from('maintenance')
-      .update({ status: 'Completed' })
+      .update({ status: 'Repaired', completion_date: new Date().toISOString() })
       .eq('id', resolvedParams.id)
 
     if (record.inventory_id) {
@@ -33,110 +32,132 @@ export default async function MaintenanceDetailPage({ params }) {
     redirect('/maintenance')
   }
 
-  async function deleteMaintenanceAction() {
-    'use server'
-    const supabase = await createClient()
-    await supabase.from('maintenance').delete().eq('id', resolvedParams.id)
-    redirect('/maintenance')
-  }
-
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
 
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: true,
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'Repaired':
+        return 'success'
+      case 'In Progress':
+        return 'warning'
+      case 'Condemned':
+        return 'danger'
+      default:
+        return 'primary'
+    }
+  }
+
   return (
-    <div className="container-fluid px-0" style={{ maxWidth: '900px' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <Link href="/maintenance" className="text-decoration-none small text-muted d-flex align-items-center gap-1 mb-2">
-            <ArrowLeft size={14} />
-            <span>Back to Maintenance</span>
-          </Link>
-          <h1 className="h4 fw-bold text-dark mb-0">Maintenance Record</h1>
-          <span className={`badge bg-${record.status === 'Completed' ? 'success' : 'warning'}-subtle text-${record.status === 'Completed' ? 'success' : 'warning'} border-0 mt-1`}>
-            Status: {record.status}
-          </span>
-        </div>
-
-        <div className="d-flex align-items-center gap-2">
-          {record.status !== 'Completed' && (
-            <form action={completeRepairAction}>
-              <button type="submit" className="btn btn-success btn-sm d-flex align-items-center gap-1 fw-medium">
-                <CheckCircle2 size={16} />
-                <span>Mark Completed</span>
-              </button>
-            </form>
-          )}
-
-          <form action={deleteMaintenanceAction}>
-            <button type="submit" className="btn btn-outline-danger btn-sm d-flex align-items-center gap-1">
-              <Trash2 size={14} />
-              <span>Delete</span>
-            </button>
-          </form>
+    <div className="container-fluid px-0 py-2">
+      <div className="mb-4">
+        <Link href="/maintenance" className="text-decoration-none text-muted mb-2 d-inline-block">
+          <i className="bi bi-arrow-left"></i> Back to Maintenance Records
+        </Link>
+        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2">
+          <div>
+            <h1 className="h4 fw-bold text-dark mb-1">Maintenance & Repair Report</h1>
+            <span className={`badge bg-${getStatusBadge(record.status)}-subtle text-${getStatusBadge(record.status)} px-3 py-1 rounded-pill fw-semibold`} style={{ fontSize: '0.75rem' }}>
+              {record.status}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="row g-4 mb-4">
-        <div className="col-12 col-md-6">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-            <h6 className="fw-bold mb-3">Service Details</h6>
-            <div className="d-flex flex-column gap-3 small">
-              <div>
-                <span className="text-muted d-block">Repair Cost</span>
-                <span className="fw-bold text-dark fs-5">{formatCurrency(record.repair_cost)}</span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Logged Date</span>
-                <span className="fw-semibold text-dark">
-                  {record.created_at ? new Date(record.created_at).toLocaleDateString() : 'N/A'}
-                </span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Technician / Staff</span>
-                <span className="fw-semibold text-dark">
-                  {record.technician?.full_name || record.technician?.email || 'System User'}
-                </span>
-              </div>
-              <div>
-                <span className="text-muted d-block">Issue Description</span>
-                <p className="text-dark mb-0 mt-1">{record.issue_description}</p>
-              </div>
-              <div>
-                <span className="text-muted d-block">Repair Actions / Notes</span>
-                <p className="text-dark mb-0 mt-1">{record.repair_actions || 'No repair notes provided yet.'}</p>
-              </div>
+      <hr className="text-muted opacity-25 mb-4" />
+
+      <div className="row g-5">
+        <div className="col-12 col-lg-7">
+          <h5 className="fw-bold text-dark mb-3">Diagnostic & Service Summary</h5>
+          
+          <div className="row g-3 mb-4">
+            <div className="col-6">
+              <span className="text-muted d-block mb-1">Repair Cost</span>
+              <span className="fw-bold text-dark fs-5">{formatCurrency(record.repair_cost)}</span>
             </div>
+            <div className="col-6">
+              <span className="text-muted d-block mb-1">Quantity Affected</span>
+              <span className="fw-bold text-dark fs-5">{record.quantity_under_repair || 1} unit(s)</span>
+            </div>
+          </div>
+
+          <div className="mb-4">
+            <span className="text-muted d-block mb-1 fw-semibold text-uppercase small" style={{ letterSpacing: '0.05em' }}>
+              Issue Description
+            </span>
+            <p className="text-dark fw-semibold mb-0 lh-base">
+              {record.issue_description || 'No issue description provided.'}
+            </p>
+          </div>
+
+          <div className="mb-4">
+            <span className="text-muted d-block mb-1 fw-semibold text-uppercase small" style={{ letterSpacing: '0.05em' }}>
+              Repair Actions & Technician Notes
+            </span>
+            <p className="text-dark fw-semibold mb-0 lh-base">
+              {record.repair_action || 'No repair actions logged yet.'}
+            </p>
+          </div>
+
+          <div className="text-dark fw-semibold pt-3 border-top d-flex flex-column gap-1">
+            <div>Logged on: {formatDate(record.created_at)}</div>
+            {record.completion_date && <div className="text-success">Completed on: {formatDate(record.completion_date)}</div>}
           </div>
         </div>
 
-        <div className="col-12 col-md-6">
-          <div className="card border-0 rounded-4 shadow-sm p-4 h-100 bg-white">
-            <h6 className="fw-bold mb-3">Serviced Equipment</h6>
-            {record.inventory ? (
-              <div className="d-flex flex-column gap-3 small">
-                <div>
-                  <span className="text-muted d-block">Asset Name</span>
-                  <Link href={`/inventory/${record.inventory.id}`} className="fw-semibold text-primary text-decoration-none fs-6">
-                    {record.inventory.name}
-                  </Link>
+        <div className="col-12 col-lg-5">
+          <h5 className="fw-bold text-dark mb-3">Affected Equipment Profile</h5>
+
+          {record.inventory ? (
+            <div className="d-flex flex-column gap-3">
+              <div>
+                <span className="text-muted d-block mb-1 text-uppercase small fw-semibold">Asset Name</span>
+                <Link href={`/inventory/${record.inventory.id}`} className="fw-bold text-primary text-decoration-none fs-6">
+                  {record.inventory.name}
+                </Link>
+              </div>
+
+              <div className="row g-3">
+                <div className="col-6">
+                  <span className="text-muted d-block mb-1 text-uppercase small fw-semibold">Asset Tag</span>
+                  <span className="fw-semibold text-dark">{record.inventory.asset_tag}</span>
                 </div>
-                <div>
-                  <span className="text-muted d-block">Asset Tag</span>
-                  <span className="badge bg-light text-secondary border-0">{record.inventory.asset_tag}</span>
-                </div>
-                <div>
-                  <span className="text-muted d-block">Category / Location</span>
-                  <span className="fw-semibold text-dark">{record.inventory.category} — {record.inventory.room_location}</span>
-                </div>
-                <div>
-                  <span className="text-muted d-block">Current Asset Status</span>
-                  <span className="badge bg-secondary-subtle text-secondary border-0">{record.inventory.status}</span>
+                <div className="col-6">
+                  <span className="text-muted d-block mb-1 text-uppercase small fw-semibold">Serial Number</span>
+                  <span className="fw-semibold text-dark">{record.inventory.serial_number || 'N/A'}</span>
                 </div>
               </div>
-            ) : (
-              <p className="text-muted small mb-0">Associated inventory record not found.</p>
-            )}
-          </div>
+
+              <div className="row g-3">
+                <div className="col-6">
+                  <span className="text-muted d-block mb-1 text-uppercase small fw-semibold">Category</span>
+                  <span className="fw-semibold text-dark">{record.inventory.category}</span>
+                </div>
+                <div className="col-6">
+                  <span className="text-muted d-block mb-1 text-uppercase small fw-semibold">Location</span>
+                  <span className="fw-semibold text-dark">{record.inventory.room_location}</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-muted mb-0">Associated inventory record could not be found or has been deleted.</p>
+          )}
         </div>
       </div>
     </div>

@@ -160,7 +160,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                       </td>
                       <td className="py-3 px-4 text-end position-relative">
                         <div className="d-flex align-items-center justify-content-end gap-2">
-                          <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
+                          <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
                             View Log <i className="bi bi-arrow-right"></i> 
                           </Link>
 

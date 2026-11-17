@@ -1,0 +1,35 @@
+import { getMaintenanceList, getMaintenanceSummaryStats } from '@/features/maintenance/services/maintenance.service'
+import MaintenanceTable from '@/features/maintenance/components/MaintenanceTable'
+import MaintenanceFilters from '@/features/maintenance/components/MaintenanceFilters'
+import MaintenanceNav from '@/features/maintenance/components/MaintenanceNav'
+
+export const dynamic = 'force-dynamic'
+
+export default async function MaintenanceHistoryPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams
+  const [{ items, totalPages, currentPage }, stats] = await Promise.all([
+    getMaintenanceList(resolvedSearchParams, 'history'),
+    getMaintenanceSummaryStats(),
+  ])
+
+  return (
+    <div className="container-fluid px-0">
+      <div className="mb-4">
+        <h1 className="h4 fw-bold text-dark mb-1">Equipment Maintenance & Repairs</h1>
+        <p className="text-muted small mb-0">Track historical hardware servicing, repair expenses, and completed restoration records.</p>
+      </div>
+
+      <MaintenanceNav activeCount={stats.activeCount} historyCount={stats.historyCount} />
+
+      <MaintenanceFilters searchParams={resolvedSearchParams} />
+
+      <MaintenanceTable
+        items={items}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        searchParams={resolvedSearchParams}
+        basePath="/maintenance/history"
+      />
+    </div>
+  )
+}

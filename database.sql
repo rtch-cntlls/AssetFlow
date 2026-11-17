@@ -149,6 +149,7 @@ CREATE TABLE public.maintenance (
     quantity_under_repair BIGINT NOT NULL DEFAULT 1 CHECK (quantity_under_repair > 0),
     issue_description TEXT NOT NULL,
     repair_action TEXT NULL,
+    remarks TEXT NULL,
     repair_cost NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (repair_cost >= 0),
     status VARCHAR(50) NOT NULL DEFAULT 'Pending Inspection' CHECK (status IN ('Pending Inspection', 'In Progress', 'Repaired', 'Condemned')),
     scheduled_date TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()),
