@@ -5,6 +5,7 @@ export async function getInventoryList(searchParams) {
   const search = searchParams?.search || ''
   const category = searchParams?.category || ''
   const status = searchParams?.status || ''
+  const date = searchParams?.date || ''
   const sortBy = searchParams?.sort || 'created_at'
   const order = searchParams?.order === 'asc' ? true : false
   const page = parseInt(searchParams?.page || '1', 10)
@@ -23,6 +24,11 @@ export async function getInventoryList(searchParams) {
   }
   if (status) {
     query = query.eq('status', status)
+  }
+  if (date) {
+    const startOfDay = `${date}T00:00:00.000Z`
+    const endOfDay = `${date}T23:59:59.999Z`
+    query = query.gte('created_at', startOfDay).lte('created_at', endOfDay)
   }
 
   const { data, count, error } = await query

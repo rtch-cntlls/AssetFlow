@@ -1,5 +1,4 @@
 import { getIssuanceList, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
-import IssuanceCards from '@/features/issuance/components/IssuanceCards'
 import IssuanceTable from '@/features/issuance/components/IssuanceTable'
 import IssuanceFilters from '@/features/issuance/components/IssuanceFilters'
 import IssuanceNav from '@/features/issuance/components/IssuanceNav'
@@ -26,8 +25,6 @@ export default async function IssuancePage({ searchParams }) {
         assignedCount={stats.assignedCount}
         historyCount={stats.historyCount}
       />
-
-      <IssuanceCards stats={stats} />
 
       <IssuanceFilters searchParams={resolvedSearchParams} view="borrowed" />
 

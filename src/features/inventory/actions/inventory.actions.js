@@ -7,6 +7,7 @@ export async function exportInventoryDataAction(filters) {
   const search = filters?.search || ''
   const category = filters?.category || ''
   const status = filters?.status || ''
+  const date = filters?.date || ''
 
   let query = supabase
     .from('inventory')
@@ -20,6 +21,11 @@ export async function exportInventoryDataAction(filters) {
   }
   if (status) {
     query = query.eq('status', status)
+  }
+  if (date) {
+    const startOfDay = `${date}T00:00:00.000Z`
+    const endOfDay = `${date}T23:59:59.999Z`
+    query = query.gte('created_at', startOfDay).lte('created_at', endOfDay)
   }
 
   const { data, error } = await query.order('created_at', { ascending: false })

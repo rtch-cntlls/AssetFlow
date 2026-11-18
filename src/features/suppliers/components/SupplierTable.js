@@ -214,8 +214,12 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
               ) : (
                 <tr>
                   <td colSpan="7" className="text-center py-5 text-muted border-0">
-                    <Truck size={32} className="mb-2 text-secondary opacity-50" />
-                    <p className="mb-0 small">No suppliers found matching your criteria.</p>
+                     <img 
+                      src="./images/empty.svg" 
+                      alt="empty" 
+                      width={150} 
+                    />
+                    <p className="mt-3 small">No suppliers found matching your criteria.</p>
                   </td>
                 </tr>
               )}

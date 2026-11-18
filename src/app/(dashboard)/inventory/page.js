@@ -1,6 +1,5 @@
 import { getInventoryList, getInventorySummaryStats } from '@/features/inventory/services/inventory.service'
 import InventoryNav from '@/features/inventory/components/InventoryNav'
-import InventoryCards from '@/features/inventory/components/InventoryCards'
 import InventoryFilters from '@/features/inventory/components/InventoryFilters'
 import InventoryTable from '@/features/inventory/components/InventoryTable'
 
@@ -24,7 +23,6 @@ export default async function InventoryPage({ searchParams }) {
       </div>
       <InventoryNav />
 
-      <InventoryCards stats={stats} />
       <InventoryFilters searchParams={resolvedSearchParams} />
       <InventoryTable
         items={items}

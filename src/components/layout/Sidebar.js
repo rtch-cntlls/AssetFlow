@@ -22,24 +22,40 @@ export default function Sidebar({ isCollapsed }) {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
-  const [supplierCount, setSupplierCount] = useState(null)
-  const [inventoryCount, setInventoryCount] = useState(null)
+
+  const [counts, setCounts] = useState({
+    inventory: 0,
+    issuance: 0,
+    maintenance: 0,
+    disposal: 0,
+    suppliers: 0,
+  })
 
   useEffect(() => {
     async function fetchSidebarData() {
-      const [{ data: { user } }, { count: supCount }, { count: invCount }] = await Promise.all([
+      const [
+        { data: { user } },
+        { count: supCount },
+        { count: invCount },
+        { count: issCount },
+        { count: maintCount },
+        { count: dispCount },
+      ] = await Promise.all([
         supabase.auth.getUser(),
         supabase.from('suppliers').select('*', { count: 'exact', head: true }),
         supabase.from('inventory').select('*', { count: 'exact', head: true }),
+        supabase.from('issuance').select('*', { count: 'exact', head: true }),
+        supabase.from('maintenance').select('*', { count: 'exact', head: true }),
+        supabase.from('disposal').select('*', { count: 'exact', head: true }),
       ])
 
-      if (supCount !== null) {
-        setSupplierCount(supCount.toString())
-      }
-
-      if (invCount !== null) {
-        setInventoryCount(invCount.toString())
-      }
+      setCounts({
+        suppliers: supCount || 0,
+        inventory: invCount || 0,
+        issuance: issCount || 0,
+        maintenance: maintCount || 0,
+        disposal: dispCount || 0,
+      })
 
       if (user) {
         setUser(user)
@@ -68,16 +84,16 @@ export default function Sidebar({ isCollapsed }) {
     {
       title: 'Asset Operations',
       items: [
-        { name: 'Inventory', href: '/inventory', icon: Package, badge: inventoryCount },
-        { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft },
-        { name: 'Maintenance', href: '/maintenance', icon: Wrench },
-        { name: 'Disposal', href: '/disposal', icon: Trash2 },
+        { name: 'Inventory', href: '/inventory', icon: Package, badge: counts.inventory },
+        { name: 'Issuance', href: '/issuance', icon: ArrowRightLeft, badge: counts.issuance },
+        { name: 'Maintenance', href: '/maintenance', icon: Wrench, badge: counts.maintenance },
+        { name: 'Disposal', href: '/disposal', icon: Trash2, badge: counts.disposal },
       ],
     },
     {
       title: 'Administration',
       items: [
-        { name: 'Suppliers', href: '/suppliers', icon: Truck, badge: supplierCount },
+        { name: 'Suppliers', href: '/suppliers', icon: Truck, badge: counts.suppliers },
         { name: 'Settings', href: '/settings', icon: Settings },
       ],
     },
@@ -132,6 +148,7 @@ export default function Sidebar({ isCollapsed }) {
               {group.items.map((item) => {
                 const Icon = item.icon
                 const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+                const hasCount = Number(item.badge) > 0
 
                 return (
                   <li key={item.name}>
@@ -144,18 +161,25 @@ export default function Sidebar({ isCollapsed }) {
                     >
                       <span className="sidebar-icon d-flex align-items-center justify-content-center flex-shrink-0 position-relative">
                         <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
-                        {item.badge && <span className="sidebar-dot position-absolute top-0 end-0 rounded-circle" />}
+                        {hasCount && (
+                          <span className="sidebar-dot position-absolute top-0 end-0 rounded-circle" />
+                        )}
                       </span>
-                      <span className="sidebar-label flex-grow-1 text-truncate">{item.name}</span>
-                      {item.badge && (
-                        <span
-                          className={`sidebar-label sidebar-badge badge rounded-pill font-monospace ${
-                            isActive ? 'bg-white sidebar-accent' : 'bg-light text-secondary'
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
+                      <span className="sidebar-label d-flex align-items-center gap-2 flex-grow-1 text-truncate">
+                        <span className="text-truncate">{item.name}</span>
+                        {hasCount && (
+                          <span
+                            className={`badge rounded-1 fw-semibold ${
+                              isActive
+                                ? 'bg-dark text-white'
+                                : 'bg-light text-secondary border'
+                            }`}
+                            style={{ fontSize: '10px', padding: '4px 6px' }}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </span>
                     </Link>
                   </li>
                 )

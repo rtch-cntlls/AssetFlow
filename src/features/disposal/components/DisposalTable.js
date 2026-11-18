@@ -1,0 +1,174 @@
+'use client'
+
+import Link from 'next/link'
+import { ArchiveX, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+
+export default function DisposalTable({ items, totalPages, currentPage, searchParams }) {
+  const formatCurrency = (val) =>
+    new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
+
+  const formatDateTime = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
+  const currentSort = searchParams?.sort || 'authorized_date'
+  const currentOrder = searchParams?.order || 'desc'
+
+  const buildSortUrl = (column) => {
+    const params = new URLSearchParams()
+    if (searchParams?.search) params.set('search', searchParams.search)
+    if (searchParams?.method) params.set('method', searchParams.method)
+    if (searchParams?.date) params.set('date', searchParams.date)
+
+    const newOrder = currentSort === column && currentOrder === 'asc' ? 'desc' : 'asc'
+    params.set('sort', column)
+    params.set('order', newOrder)
+    params.set('page', '1')
+    return `/disposal?${params.toString()}`
+  }
+
+  const buildPageUrl = (page) => {
+    const params = new URLSearchParams()
+    if (searchParams?.search) params.set('search', searchParams.search)
+    if (searchParams?.method) params.set('method', searchParams.method)
+    if (searchParams?.date) params.set('date', searchParams.date)
+    if (searchParams?.sort) params.set('sort', searchParams.sort)
+    if (searchParams?.order) params.set('order', searchParams.order)
+    params.set('page', page.toString())
+    return `/disposal?${params.toString()}`
+  }
+
+  const renderSortIcon = (column) => {
+    if (currentSort !== column) return <ArrowUpDown size={13} className="text-muted opacity-50 ms-1" />
+    return currentOrder === 'asc' ? <ArrowUp size={13} className="text-dark ms-1" /> : <ArrowDown size={13} className="text-dark ms-1" />
+  }
+
+  const getMethodBadgeColor = (method) => {
+    switch (method) {
+      case 'Donated':
+        return 'info'
+      case 'Sold':
+      case 'Auctioned':
+        return 'success'
+      case 'Destroyed':
+        return 'danger'
+      default:
+        return 'secondary'
+    }
+  }
+
+  return (
+    <div className="card border-0 rounded-3 overflow-visible bg-white">
+      <div className="table-responsive overflow-visible">
+        <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+          <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+            <tr className="border-0">
+              <th className="py-3 px-4 border-0" style={{ width: '22%' }}>
+                <Link href={buildSortUrl('asset_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Asset Name / Tag {renderSortIcon('asset_name')}
+                </Link>
+              </th>
+              <th className="py-3 border-0" style={{ width: '15%' }}>
+                <Link href={buildSortUrl('disposal_method')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Method {renderSortIcon('disposal_method')}
+                </Link>
+              </th>
+              <th className="py-3 border-0" style={{ width: '23%' }}>
+                <Link href={buildSortUrl('disposal_reason')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Disposal Reason {renderSortIcon('disposal_reason')}
+                </Link>
+              </th>
+              <th className="py-3 px-3 text-end border-0" style={{ width: '15%' }}>
+                <Link href={buildSortUrl('appraisal_value')} className="text-secondary text-decoration-none d-inline-flex align-items-center justify-content-end w-100">
+                  Appraisal Value {renderSortIcon('appraisal_value')}
+                </Link>
+              </th>
+              <th className="py-3 border-0" style={{ width: '15%' }}>
+                <Link href={buildSortUrl('authorized_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Authorized Date {renderSortIcon('authorized_date')}
+                </Link>
+              </th>
+              <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '10%' }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {items && items.length > 0 ? (
+              items.map((item, index) => {
+                const badgeColor = getMethodBadgeColor(item.disposal_method)
+                return (
+                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
+                    <td className="py-3 px-4 text-truncate">
+                      <div className="fw-semibold text-dark text-truncate" title={item.asset_name}>{item.asset_name}</div>
+                      <span className="badge bg-light text-secondary border-0" style={{ fontSize: '11px' }}>
+                        {item.inventory?.asset_tag || 'Archived Record'}
+                      </span>
+                    </td>
+                    <td className="py-3 text-truncate">
+                      <span className={`badge bg-${badgeColor}-subtle text-${badgeColor} border-0`}>
+                        {item.disposal_method}
+                      </span>
+                    </td>
+                    <td className="py-3 text-secondary small text-truncate" title={item.disposal_reason}>
+                      {item.disposal_reason}
+                    </td>
+                    <td className="py-3 px-3 text-end fw-semibold small text-dark text-truncate">
+                      {formatCurrency(item.appraisal_value)}
+                    </td>
+                    <td className="py-3 text-secondary small text-truncate">
+                      {formatDateTime(item.authorized_date)}
+                    </td>
+                    <td className="py-3 px-4 text-end">
+                      <Link href={`/disposal/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
+                        View <i className="bi bi-arrow-right"></i>
+                      </Link>
+                    </td>
+                  </tr>
+                )
+              })
+            ) : (
+              <tr>
+                <td colSpan="6" className="text-center py-5 text-muted border-0">
+                    <img 
+                      src="./images/empty.svg" 
+                      alt="empty" 
+                      width={150} 
+                    />
+                  <p className="mt-3 small">No disposal records found matching your criteria.</p>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+          <span className="text-muted small">
+            Page {currentPage} of {totalPages}
+          </span>
+          <div className="btn-group">
+            {currentPage > 1 && (
+              <Link href={buildPageUrl(currentPage - 1)} className="btn btn-outline-secondary btn-sm rounded-start-3">
+                Previous
+              </Link>
+            )}
+            {currentPage < totalPages && (
+              <Link href={buildPageUrl(currentPage + 1)} className="btn btn-outline-secondary btn-sm rounded-end-3">
+                Next
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

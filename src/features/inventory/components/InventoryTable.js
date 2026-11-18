@@ -104,7 +104,7 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
                     {item.quantity} {item.unit}
                   </td>
                   <td className="py-3 small">
-                    <div className="fw-semibold text-dark">{formatCurrency(item.price * item.quantity)}</div>
+                    <div className="fw-semibold text-dark">{formatCurrency(item.price * item.received_quantity)}</div>
                     <span className="text-muted small">{formatCurrency(item.price)} each</span>
                   </td>
                   <td className="py-3 text-dark fw-semibold small">
@@ -131,8 +131,12 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
             ) : (
               <tr>
                 <td colSpan="8" className="text-center py-5 text-muted border-0">
-                  <Package size={32} className="mb-2 text-secondary opacity-50" />
-                  <p className="mb-0 small">No inventory items found matching your criteria.</p>
+                    <img 
+                      src="./images/empty.svg" 
+                      alt="empty" 
+                      width={150} 
+                    />
+                  <p className="mt-3 small">No inventory items found matching your criteria.</p>
                 </td>
               </tr>
             )}

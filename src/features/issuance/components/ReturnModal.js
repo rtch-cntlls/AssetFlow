@@ -97,7 +97,7 @@ export default function ReturnModal({ item, basePath, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-light btn-sm rounded-3 px-3 fw-medium text-secondary"
+              className="btn outline-none btn-sm rounded-3 px-3 fw-medium text-secondary"
             >
               Cancel
             </button>

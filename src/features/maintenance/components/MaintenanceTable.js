@@ -81,9 +81,9 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
         />
       )}
 
-         <div className="card border rounded-3 overflow-visible bg-white shadow-sm">
+      <div className="card border rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table table-bordered align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+          <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">
                 <th className="py-3 px-4 border-0" style={{ width: isHistory ? '18%' : '22%' }}>
@@ -180,9 +180,9 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                         <>
                           <td className="py-3 text-truncate">
                             <span className={`badge bg-${
-                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'warning' : item.status === 'Condemned' ? 'danger' : 'primary'
+                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'success' : item.status === 'Condemned' ? 'danger' : 'primary'
                             }-subtle text-${
-                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'warning' : item.status === 'Condemned' ? 'danger' : 'primary'
+                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'success' : item.status === 'Condemned' ? 'danger' : 'primary'
                             } border-0`}>
                               {item.status}
                             </span>
@@ -258,8 +258,12 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
               ) : (
                 <tr>
                   <td colSpan={isHistory ? 7 : 6} className="text-center py-5 text-muted border-0">
-                    <Wrench size={32} className="mb-2 text-secondary opacity-50" />
-                    <p className="mb-0 small">No maintenance logs found matching your criteria.</p>
+                     <img 
+                      src="./images/empty.svg" 
+                      alt="empty" 
+                      width={150} 
+                    />
+                    <p className="mt-3 small">No maintenance logs found matching your criteria.</p>
                   </td>
                 </tr>
               )}

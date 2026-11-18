@@ -253,7 +253,12 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
               ) : (
                 <tr>
                   <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
-                    <p className="mb-0 small">No issuance or assignment records found matching your criteria.</p>
+                     <img 
+                      src="./images/empty.svg" 
+                      alt="empty" 
+                      width={150} 
+                    />
+                    <p className="mt-3 small">No issuance or assignment records found matching your criteria.</p>
                   </td>
                 </tr>
               )}
