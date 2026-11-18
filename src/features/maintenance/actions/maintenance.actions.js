@@ -72,3 +72,53 @@ export async function setInRepairAction(id, basePath = '/maintenance') {
 
   redirect(basePath)
 }
+
+export async function processDisposalFromMaintenanceAction(formData) {
+  const supabase = await createClient()
+
+  const maintenanceId = formData.get('maintenance_id')
+  const inventoryId = formData.get('inventory_id')
+  const basePath = formData.get('base_path') || '/maintenance'
+  const assetName = formData.get('asset_name') || 'Unknown Asset'
+  const disposalMethod = formData.get('disposal_method') || 'Scrapped'
+  const appraisalValue = parseFloat(formData.get('appraisal_value') || '0')
+  const disposalReason = formData.get('disposal_reason') || ''
+  const quantityDisposed = parseInt(formData.get('quantity') || '1', 10)
+
+  const { data: userData } = await supabase.auth.getUser()
+  const userId = userData?.user?.id || null
+
+  const { error: updateMaintError } = await supabase
+    .from('maintenance')
+    .update({
+      status: 'Condemned',
+      remarks: disposalReason,
+      completion_date: new Date().toISOString(),
+    })
+    .eq('id', maintenanceId)
+
+  if (updateMaintError) {
+    throw new Error(updateMaintError.message)
+  }
+
+  const { error: disposalError } = await supabase
+    .from('disposal_log')
+    .insert({
+      inventory_id: inventoryId || null,
+      maintenance_id: maintenanceId,
+      asset_name: assetName,
+      disposal_reason: disposalReason,
+      disposal_method: disposalMethod,
+      appraisal_value: appraisalValue,
+      quantity: quantityDisposed,
+      remarks: disposalReason,
+      authorized_by: userId,
+      authorized_date: new Date().toISOString(),
+    })
+
+  if (disposalError) {
+    throw new Error(disposalError.message)
+  }
+
+  redirect(basePath)
+}

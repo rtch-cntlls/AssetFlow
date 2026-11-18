@@ -2,13 +2,15 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Wrench, ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Edit3, PlayCircle, CheckCircle2 } from 'lucide-react'
+import { Wrench, ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Edit3, PlayCircle, CheckCircle2, Trash2 } from 'lucide-react'
 import RepairModal from '@/features/maintenance/components/RepairModal'
+import DisposalModal from '@/features/maintenance/components/DisposalModal'
 import { setInRepairAction } from '@/features/maintenance/actions/maintenance.actions'
 
 export default function MaintenanceTable({ items, totalPages, currentPage, searchParams, basePath = '/maintenance' }) {
   const [openDropdownId, setOpenDropdownId] = useState(null)
   const [repairModalItem, setRepairModalItem] = useState(null)
+  const [disposalModalItem, setDisposalModalItem] = useState(null)
   const dropdownRef = useRef(null)
 
   useEffect(() => {
@@ -81,7 +83,15 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
         />
       )}
 
-      <div className="card border rounded-3 overflow-visible bg-white">
+      {disposalModalItem && (
+        <DisposalModal
+          item={disposalModalItem}
+          basePath={basePath}
+          onClose={() => setDisposalModalItem(null)}
+        />
+      )}
+
+      <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
           <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
@@ -209,7 +219,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                                 {isDropdownOpen && (
                                   <div
                                     className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                                    style={{ width: '180px', top: '100%' }}
+                                    style={{ width: '190px', top: '100%' }}
                                   >
                                     <Link
                                       href={`/maintenance/${item.id}/edit`}
@@ -243,6 +253,19 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                                         className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-success fw-medium w-100 bg-transparent border-0 text-start"
                                       >
                                         <CheckCircle2 size={14} /> Mark as Repaired
+                                      </button>
+                                    )}
+
+                                    {item.status !== 'Condemned' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenDropdownId(null)
+                                          setDisposalModalItem(item)
+                                        }}
+                                        className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-danger fw-medium w-100 bg-transparent border-0 text-start"
+                                      >
+                                        <Trash2 size={14} /> Send to Disposal
                                       </button>
                                     )}
                                   </div>

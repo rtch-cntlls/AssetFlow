@@ -46,7 +46,7 @@ export default function Sidebar({ isCollapsed }) {
         supabase.from('inventory').select('*', { count: 'exact', head: true }),
         supabase.from('issuance').select('*', { count: 'exact', head: true }),
         supabase.from('maintenance').select('*', { count: 'exact', head: true }),
-        supabase.from('disposal').select('*', { count: 'exact', head: true }),
+        supabase.from('disposal_log').select('*', { count: 'exact', head: true }),
       ])
 
       setCounts({
@@ -169,12 +169,12 @@ export default function Sidebar({ isCollapsed }) {
                         <span className="text-truncate">{item.name}</span>
                         {hasCount && (
                           <span
-                            className={`badge rounded-1 fw-semibold ${
+                            className={`badge rounded-pill fw-semibold ${
                               isActive
                                 ? 'bg-dark text-white'
-                                : 'bg-light text-secondary border'
+                                : 'bg-light text-secondary'
                             }`}
-                            style={{ fontSize: '10px', padding: '4px 6px' }}
+                            style={{ fontSize: '10px', padding: '3px 6px' }}
                           >
                             {item.badge}
                           </span>

@@ -124,7 +124,6 @@ export async function processReturnAction(formData) {
   const isFullyReturned = returnedQty >= totalIssued
   const newStatus = conditionOnReturn === 'Lost' && isFullyReturned ? 'Lost' : 'Returned'
 
-  // 1. Update Issuance status & return condition
   const { error: updateIssuanceError } = await supabase
     .from('issuance')
     .update({
@@ -138,7 +137,6 @@ export async function processReturnAction(formData) {
     throw new Error(updateIssuanceError.message)
   }
 
-  // 2. Automatically log to Maintenance table if Damaged or Needs Repair
   if (['Damaged', 'Needs Repair'].includes(conditionOnReturn) && record.inventory_id) {
     await supabase.from('maintenance').insert([
       {
@@ -150,14 +148,12 @@ export async function processReturnAction(formData) {
       }
     ])
 
-    // Also flag inventory item status if needed
     await supabase
       .from('inventory')
       .update({ condition_status: conditionOnReturn === 'Damaged' ? 'Damaged' : 'Repair Needed' })
       .eq('id', record.inventory_id)
   }
 
-  // 3. Adjust Inventory Stock
   if (record.inventory_id && record.issuance_type === 'Borrowed') {
     const qtyToRestore = ['Damaged', 'Lost', 'Needs Repair'].includes(conditionOnReturn)
       ? Math.max(0, totalIssued - returnedQty)

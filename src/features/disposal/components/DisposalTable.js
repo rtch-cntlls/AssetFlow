@@ -97,7 +97,7 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
                   Authorized Date {renderSortIcon('authorized_date')}
                 </Link>
               </th>
-              <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '10%' }}></th>
+              <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '20%' }}></th>
             </tr>
           </thead>
           <tbody>
@@ -127,8 +127,8 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
                       {formatDateTime(item.authorized_date)}
                     </td>
                     <td className="py-3 px-4 text-end">
-                      <Link href={`/disposal/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                        View <i className="bi bi-arrow-right"></i>
+                      <Link href={`/disposal/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
+                        View Details <i className="bi bi-arrow-right"></i>
                       </Link>
                     </td>
                   </tr>
