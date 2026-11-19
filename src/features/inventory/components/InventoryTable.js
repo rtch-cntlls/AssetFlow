@@ -1,7 +1,27 @@
-import Link from 'next/link'
-import { Package, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+'use client'
 
-export default function InventoryTable({ items, totalPages, currentPage, searchParams }) {
+import { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
+import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Pencil, PlusCircle } from 'lucide-react'
+import EditAssetModal from '@/features/inventory/components/EditAssetModal'
+import AddStockModal from '@/features/inventory/components/AddStockModal'
+
+export default function InventoryTable({ items, suppliers = [], totalPages, currentPage, searchParams }) {
+  const [openMenuId, setOpenMenuId] = useState(null)
+  const [editingAsset, setEditingAsset] = useState(null)
+  const [stockAsset, setStockAsset] = useState(null)
+  const menuContainerRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
+        setOpenMenuId(null)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(val || 0)
 
@@ -18,6 +38,25 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
     }
   }
 
+  const getLatestBatch = (item) => {
+    const logs = [...(item?.stock_logs || [])].sort(
+      (a, b) => new Date(b.received_at || b.created_at) - new Date(a.received_at || a.created_at)
+    )
+    return logs[0] || {}
+  }
+
+  const enrichAssetWithLatestBatch = (item) => {
+    if (!item) return null
+    const latestBatch = getLatestBatch(item)
+    return {
+      ...item,
+      fund_source: latestBatch.fund_source || item.fund_source || 'MOOE',
+      po_reference: latestBatch.po_reference || item.po_reference || '',
+      purchase_date: latestBatch.purchase_date || item.purchase_date || '',
+      supplier_id: latestBatch.supplier_id ?? item.supplier_id ?? '',
+    }
+  }
+
   const currentSort = searchParams?.sort || 'created_at'
   const currentOrder = searchParams?.order || 'desc'
 
@@ -26,7 +65,7 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
     if (searchParams?.search) params.set('search', searchParams.search)
     if (searchParams?.category) params.set('category', searchParams.category)
     if (searchParams?.status) params.set('status', searchParams.status)
-    
+
     const newOrder = currentSort === column && currentOrder === 'asc' ? 'desc' : 'asc'
     params.set('sort', column)
     params.set('order', newOrder)
@@ -51,7 +90,7 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
   }
 
   return (
-    <div className="card border-0 rounded-3 overflow-visible bg-white">
+    <div ref={menuContainerRef} className="card border-0 rounded-3 overflow-visible bg-white">
       <div className="table-responsive overflow-visible">
         <table className="table align-middle mb-0">
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
@@ -64,11 +103,6 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
               <th className="py-3 border-0">
                 <Link href={buildSortUrl('room_location')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                   Location {renderSortIcon('room_location')}
-                </Link>
-              </th>
-              <th className="py-3 border-0">
-                <Link href={buildSortUrl('received_quantity')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                  Received QTY {renderSortIcon('received_quantity')}
                 </Link>
               </th>
               <th className="py-3 border-0 text-secondary">In Stock</th>
@@ -88,54 +122,100 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
           </thead>
           <tbody>
             {items && items.length > 0 ? (
-              items.map((item, index) => (
-                <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                  <td className="py-3 px-4">
-                    <div className="fw-semibold text-dark">{item.name}</div>
-                    <span className="text-secondary small">
-                      {item.asset_tag}
-                    </span>
-                  </td>
-                  <td className="py-3 fw-semibold text-dark">{item.room_location}</td>
-                  <td className="py-3 fw-semibold text-dark">
-                    {item.received_quantity} {item.unit}
-                  </td>
-                  <td className="py-3 fw-semibold text-dark">
-                    {item.quantity} {item.unit}
-                  </td>
-                  <td className="py-3 small">
-                    <div className="fw-semibold text-dark">{formatCurrency(item.price * item.received_quantity)}</div>
-                    <span className="text-muted small">{formatCurrency(item.price)} each</span>
-                  </td>
-                  <td className="py-3 text-dark fw-semibold small">
-                    {formatDate(item.created_at)}
-                  </td>
-                  <td className="py-3">
-                    <span
-                      className={`badge bg-${
-                        item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
-                      }-subtle text-${
-                        item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
-                      } border-0`}
-                    >
-                      {item.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-end">
-                    <Link href={`/inventory/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
-                      View Details <i className="bi bi-arrow-right"></i> 
-                    </Link>
-                  </td>
-                </tr>
-              ))
+              items.map((item, index) => {
+                const isMenuOpen = openMenuId === item.id
+
+                return (
+                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
+                    <td className="py-2 px-4">
+                      <div className="fw-semibold text-dark">{item.name}</div>
+                      <span className="text-secondary small">
+                        {item.asset_tag}
+                      </span>
+                    </td>
+                    <td className="py-2 fw-semibold text-dark">{item.room_location}</td>
+                    <td className="py-2 fw-semibold text-dark">
+                      {item.quantity} {item.unit}
+                    </td>
+                    <td className="py-2 small">
+                      <div className="fw-semibold text-dark">{formatCurrency(item.price * item.received_quantity)}</div>
+                      <span className="text-muted small">{formatCurrency(item.price)} each</span>
+                    </td>
+                    <td className="py-2 text-dark fw-semibold small">
+                      {formatDate(item.created_at)}
+                    </td>
+                    <td className="py-2">
+                      <span
+                        className={`badge bg-${
+                          item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
+                        }-subtle text-${
+                          item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
+                        } border-0`}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="py-2 px-4 text-end">
+                      <div className="d-inline-flex align-items-center justify-content-end gap-1 position-relative">
+                        <Link
+                          href={`/inventory/${item.id}`}
+                          className="btn btn-sm btn-primary border-0 px-3 py-1 rounded-3 d-inline-flex align-items-center gap-1"
+                        >
+                          More Details <i className="bi bi-arrow-right"></i>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenuId(isMenuOpen ? null : item.id)}
+                          aria-label={`Actions for ${item.name}`}
+                          className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
+                        >
+                          <MoreVertical size={18} />
+                        </button>
+
+                        {isMenuOpen && (
+                          <div
+                            className="position-absolute end-0 top-100 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
+                            style={{ width: '175px', borderColor: '#e2e8f0' }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null)
+                                setEditingAsset(enrichAssetWithLatestBatch(item))
+                              }}
+                              className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+                            >
+                              <Pencil size={14} className="text-dark" />
+                              <span>Edit Details</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null)
+                                setStockAsset(enrichAssetWithLatestBatch(item))
+                              }}
+                              className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+                            >
+                              <PlusCircle size={14} className="text-dark" />
+                              <span>Add Stock</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
             ) : (
               <tr>
                 <td colSpan="8" className="text-center py-5 text-muted border-0">
-                    <img 
-                      src="./images/empty.svg" 
-                      alt="empty" 
-                      width={150} 
-                    />
+                  <img
+                    src="./images/empty.svg"
+                    alt="empty"
+                    width={150}
+                  />
                   <p className="mt-3 small">No inventory items found matching your criteria.</p>
                 </td>
               </tr>
@@ -163,6 +243,17 @@ export default function InventoryTable({ items, totalPages, currentPage, searchP
           </div>
         </div>
       )}
+
+      <EditAssetModal
+        asset={editingAsset}
+        onClose={() => setEditingAsset(null)}
+      />
+
+      <AddStockModal
+        asset={stockAsset}
+        suppliers={suppliers}
+        onClose={() => setStockAsset(null)}
+      />
     </div>
   )
 }

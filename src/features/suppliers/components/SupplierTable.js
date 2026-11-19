@@ -2,16 +2,14 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Truck, MoreVertical, Edit3, Power, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { MoreVertical, Edit3, Power, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 import { toggleSupplierStatusAction } from '@/features/suppliers/actions/supplier.actions'
-import { CustomAlert } from '@/components/ui/CustomAlert'
+import { useToast } from '@/components/ui/ToastProvider'
 import { CustomConfirmModal } from '@/components/ui/CustomConfirmModal'
 
-export default function SupplierTable({ items, totalPages, currentPage, searchParams, initialSuccessMessage }) {
+export default function SupplierTable({ items, totalPages, currentPage, searchParams }) {
+  const { toast } = useToast()
   const [openDropdownId, setOpenDropdownId] = useState(null)
-  const [alertState, setAlertState] = useState(
-    initialSuccessMessage ? { type: 'success', message: initialSuccessMessage } : null
-  )
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, currentStatus: null, name: '' })
   const dropdownRef = useRef(null)
 
@@ -31,7 +29,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
   const buildSortUrl = (column) => {
     const params = new URLSearchParams()
     if (searchParams?.search) params.set('search', searchParams.search)
-    
+
     const newOrder = currentSort === column && currentOrder === 'asc' ? 'desc' : 'asc'
     params.set('sort', column)
     params.set('order', newOrder)
@@ -54,14 +52,16 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
       await toggleSupplierStatusAction(id, currentStatus)
       setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })
       setOpenDropdownId(null)
-      setAlertState({
+      toast({
         type: 'success',
+        title: currentStatus ? 'Vendor Deactivated' : 'Vendor Activated',
         message: `Successfully ${currentStatus ? 'deactivated' : 'activated'} vendor "${name}".`,
       })
     } catch (err) {
       setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })
-      setAlertState({
+      toast({
         type: 'error',
+        title: 'Status Update Failed',
         message: `Failed to update status for "${name}": ${err.message}`,
       })
     }
@@ -87,14 +87,6 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
 
   return (
     <>
-      {alertState && (
-        <CustomAlert
-          type={alertState.type}
-          message={alertState.message}
-          onClose={() => setAlertState(null)}
-        />
-      )}
-
       <CustomConfirmModal
         isOpen={confirmModal.isOpen}
         title={`${confirmModal.currentStatus ? 'Deactivate' : 'Activate'} Vendor`}
@@ -106,7 +98,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
       />
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
-        <div className="table-responsive overflow-visible" style={{ tableLayout: 'fixed' }}>
+        <div className="table-responsive overflow-visible">
           <table className="table align-middle mb-0">
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">
@@ -126,11 +118,10 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                   </Link>
                 </th>
                 <th className="py-3 border-0">
-                  <Link href={buildSortUrl('category')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                    Category {renderSortIcon('category')}
+                  <Link href={buildSortUrl('created_at')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                    Date Log {renderSortIcon('created_at')}
                   </Link>
                 </th>
-                <th className="py-3 border-0 text-secondary">Date Log</th>
                 <th className="py-3 border-0 text-secondary">Status</th>
                 <th className="py-3 text-end px-4 border-0 text-secondary"></th>
               </tr>
@@ -142,40 +133,44 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
 
                   return (
                     <tr key={item.id} className={index === items.length - 1 ? 'border-0' : 'border-bottom border-secondary-subtle'}>
-                      <td className="py-3 px-4">
+                      <td className="py-2 px-4">
                         <div className="fw-semibold text-dark">{item.name}</div>
                         <span className="text-dark small">{item.address || 'No address provided'}</span>
                       </td>
-                      <td className="py-3 text-dark fw-semibold small">{item.contact_person || 'N/A'}</td>
-                      <td className="py-3 small">
+                      <td className="py-2 text-dark fw-semibold small">{item.contact_person || 'N/A'}</td>
+                      <td className="py-2 small">
                         <div className="text-dark fw-semibold">{item.email || 'N/A'}</div>
                         <span className="text-muted">{item.phone || 'N/A'}</span>
                       </td>
-                      <td className="py-3 text-dark fw-semibold small">{item.category || 'General'}</td>
-                      <td className="py-3 text-dark fw-semibold small">{formatDate(item.created_at)}</td>
-                      <td className="py-3">
-                        <span className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'primary' : 'danger'} border-0 px-3`} style={{ fontSize: '0.8rem' }}>
+                      <td className="py-2 text-dark fw-semibold small">{formatDate(item.created_at)}</td>
+                      <td className="py-2">
+                        <span
+                          className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'primary' : 'danger'} border-0 px-3`}
+                          style={{ fontSize: '0.8rem' }}
+                        >
                           {item.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-end position-relative">
+                      <td className="py-2 px-4 text-end position-relative">
                         <div className="d-flex align-items-center justify-content-end gap-2">
-                          <Link href={`/suppliers/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
-                            View Log <i className="bi bi-arrow-right"></i> 
+                          <Link
+                            href={`/suppliers/${item.id}`}
+                            className="btn btn-sm btn-primary border-0 px-3 py-1 rounded-3 d-inline-flex align-items-center gap-1"
+                          >
+                            View Log <i className="bi bi-arrow-right"></i>
                           </Link>
 
                           <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
                             <button
                               type="button"
                               onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                              className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
-                              style={{ width: '32px', height: '32px' }}
+                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
                             >
                               <MoreVertical size={18} />
                             </button>
 
                             {isDropdownOpen && (
-                              <div 
+                              <div
                                 className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
                                 style={{ width: '160px', top: '100%' }}
                               >
@@ -186,7 +181,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                                 >
                                   <Edit3 size={14} className="text-muted" /> Edit Supplier
                                 </Link>
-                                
+
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -213,11 +208,11 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" className="text-center py-5 text-muted border-0">
-                     <img 
-                      src="./images/empty.svg" 
-                      alt="empty" 
-                      width={150} 
+                  <td colSpan="6" className="text-center py-5 text-muted border-0">
+                    <img
+                      src="./images/empty.svg"
+                      alt="empty"
+                      width={150}
                     />
                     <p className="mt-3 small">No suppliers found matching your criteria.</p>
                   </td>

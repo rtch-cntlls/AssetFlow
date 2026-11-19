@@ -260,7 +260,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
               disabled={isExporting}
               onClick={() => setIsExportOpen(!isExportOpen)}
               className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-              style={{ height: '42px', fontSize: '0.825rem' }}
+              style={{ minHeight: '38px', fontSize: '0.825rem' }}
             >
               <Download size={15} />
               <span>{isExporting ? 'Exporting...' : 'Export'}</span>

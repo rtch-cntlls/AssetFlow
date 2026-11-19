@@ -11,7 +11,7 @@ export async function getSuppliersList(searchParams) {
 
   let query = supabase
     .from('suppliers')
-    .select('id, name, contact_person, email, phone, category, address, is_active, created_at', { count: 'exact' })
+    .select('id, name, contact_person, email, phone, address, is_active, created_at', { count: 'exact' })
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,contact_person.ilike.%${search}%,email.ilike.%${search}%`)
@@ -34,22 +34,6 @@ export async function getSuppliersList(searchParams) {
   }
 }
 
-export async function getSupplierSummaryStats() {
-  const supabase = await createClient()
-
-  const { data } = await supabase.from('suppliers').select('id, is_active, category')
-  const items = data || []
-
-  const activeCount = items.filter((s) => s.is_active).length
-  const uniqueCategories = new Set(items.map((s) => s.category).filter(Boolean)).size
-
-  return {
-    totalSuppliers: items.length,
-    activeSuppliers: activeCount,
-    totalCategories: uniqueCategories,
-  }
-}
-
 export async function getSupplierDetails(id) {
   const supabase = await createClient()
 
@@ -57,8 +41,17 @@ export async function getSupplierDetails(id) {
     .from('suppliers')
     .select(`
       *,
-      inventory(id, name, asset_tag, quantity, status),
-      procurement_logs(id, reference_number, total_cost, procurement_date)
+      procurement_logs(id, reference_number, total_cost, procurement_date),
+      stock_logs:inventory_stock_logs(
+        id,
+        movement_type,
+        quantity_added,
+        unit_price,
+        fund_source,
+        po_reference,
+        received_at,
+        inventory:inventory(id, name, asset_tag, category, quantity, status, room_location)
+      )
     `)
     .eq('id', id)
     .single()
@@ -67,5 +60,15 @@ export async function getSupplierDetails(id) {
     return null
   }
 
-  return data
+  const uniqueAssetsMap = new Map()
+  for (const log of data.stock_logs || []) {
+    if (log.inventory?.id && !uniqueAssetsMap.has(log.inventory.id)) {
+      uniqueAssetsMap.set(log.inventory.id, log.inventory)
+    }
+  }
+
+  return {
+    ...data,
+    inventory: Array.from(uniqueAssetsMap.values()),
+  }
 }

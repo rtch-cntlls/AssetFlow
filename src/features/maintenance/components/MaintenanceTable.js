@@ -93,7 +93,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+          <table className="table align-middle mb-0">
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">
                 <th className="py-3 px-4 border-0" style={{ width: isHistory ? '18%' : '22%' }}>

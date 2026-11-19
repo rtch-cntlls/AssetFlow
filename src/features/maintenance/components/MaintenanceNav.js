@@ -8,6 +8,7 @@ export default function MaintenanceNav({ activeCount = 0, historyCount = 0 }) {
 
   const isActiveList = pathname === '/maintenance'
   const isHistoryActive = pathname?.startsWith('/maintenance/history')
+  const isCreateActive = pathname?.startsWith('/maintenance/create')
 
   return (
     <div className="d-flex align-items-center gap-4 mb-4 border-bottom position-relative" style={{ height: '42px' }}>
@@ -39,6 +40,16 @@ export default function MaintenanceNav({ activeCount = 0, historyCount = 0 }) {
             {historyCount}
           </span>
         )}
+      </Link>
+
+      <Link 
+        href="/maintenance/create" 
+        className={`text-decoration-none fw-medium small d-flex align-items-center gap-2 h-100 px-1 border-bottom border-2 position-relative ${
+          isCreateActive ? 'text-dark border-dark' : 'text-muted border-transparent'
+        }`}
+        style={{ marginBottom: '-1px' }}
+      >
+        <span>Log Maintenance</span>
       </Link>
     </div>
   )

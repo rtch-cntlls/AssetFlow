@@ -122,3 +122,56 @@ export async function processDisposalFromMaintenanceAction(formData) {
 
   redirect(basePath)
 }
+
+export async function exportMaintenanceDataAction(filters) {
+  const supabase = await createClient()
+  const search = filters?.search || ''
+  const status = filters?.status || ''
+  const date = filters?.date || ''
+  const scope = filters?.scope || 'active'
+
+  let query = supabase
+    .from('maintenance')
+    .select(`
+      id,
+      quantity_under_repair,
+      issue_description,
+      repair_action,
+      remarks,
+      repair_cost,
+      status,
+      scheduled_date,
+      completion_date,
+      created_at,
+      inventory:inventory_id(name, asset_tag, category, room_location, unit)
+    `)
+
+  if (scope === 'active') {
+    query = query.in('status', ['Pending Inspection', 'In Progress'])
+  } else if (scope === 'history') {
+    query = query.in('status', ['Repaired', 'Condemned'])
+  }
+
+  if (status) {
+    query = query.eq('status', status)
+  }
+
+  if (search) {
+    query = query.or(`issue_description.ilike.%${search}%,repair_action.ilike.%${search}%,remarks.ilike.%${search}%`)
+  }
+
+  if (date) {
+    const startOfDay = `${date}T00:00:00.000Z`
+    const endOfDay = `${date}T23:59:59.999Z`
+    query = query.gte('created_at', startOfDay).lte('created_at', endOfDay)
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: false })
+
+  if (error) {
+    console.error('Error fetching maintenance for export:', error.message)
+    return []
+  }
+
+  return data || []
+}

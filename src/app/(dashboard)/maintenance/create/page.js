@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { getInventoryForMaintenance, getMaintenanceSummaryStats } from '@/features/maintenance/services/maintenance.service'
-import MaintenanceCards from '@/features/maintenance/components/MaintenanceCards'
+import {
+  getInventoryForMaintenance,
+  getMaintenanceSummaryStats,
+} from '@/features/maintenance/services/maintenance.service'
 import MaintenanceForm from '@/features/maintenance/components/MaintenanceForm'
-import { ArrowLeft } from 'lucide-react'
+import MaintenanceNav from '@/features/maintenance/components/MaintenanceNav'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,18 +18,22 @@ export default async function CreateMaintenancePage() {
   async function createMaintenanceAction(formData) {
     'use server'
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
 
     const inventoryId = formData.get('inventory_id')
-    const status = formData.get('status') || 'In Progress'
+    const status = formData.get('status') || 'Pending Inspection'
+    const qtyUnderRepair = parseInt(formData.get('quantity_under_repair') || '1', 10)
+    const scheduledDate = formData.get('scheduled_date')
 
     const rawData = {
       inventory_id: inventoryId,
+      quantity_under_repair: qtyUnderRepair,
       issue_description: formData.get('issue_description'),
-      repair_actions: formData.get('repair_actions') || null,
+      repair_action: formData.get('repair_action') || null,
+      remarks: formData.get('remarks') || null,
       repair_cost: parseFloat(formData.get('repair_cost') || '0'),
-      status: status,
-      technician_id: user?.id || null,
+      status,
+      scheduled_date: scheduledDate ? new Date(scheduledDate).toISOString() : new Date().toISOString(),
+      completion_date: status === 'Repaired' ? new Date().toISOString() : null,
     }
 
     const { error } = await supabase.from('maintenance').insert([rawData])
@@ -38,31 +43,41 @@ export default async function CreateMaintenancePage() {
       throw new Error(error.message)
     }
 
-    // Update inventory status to Maintenance if repair is ongoing
-    if (status !== 'Completed') {
-      await supabase
+    if (inventoryId && status !== 'Repaired') {
+      const { data: invItem } = await supabase
         .from('inventory')
-        .update({ status: 'Maintenance', condition_status: 'Repair Needed' })
+        .select('quantity')
         .eq('id', inventoryId)
+        .single()
+
+      if (invItem) {
+        const remainingQty = Math.max(0, Number(invItem.quantity) - qtyUnderRepair)
+        await supabase
+          .from('inventory')
+          .update({
+            quantity: remainingQty,
+            status: remainingQty === 0 ? 'Maintenance' : 'Available',
+            condition_status: 'Repair Needed',
+          })
+          .eq('id', inventoryId)
+      }
     }
 
     redirect('/maintenance')
   }
 
   return (
-    <div className="container-fluid px-0" style={{ maxWidth: '900px' }}>
+    <div className="container-fluid px-0">
       <div className="mb-4">
-        <Link href="/maintenance" className="text-decoration-none small text-muted d-flex align-items-center gap-1 mb-2">
-          <ArrowLeft size={14} />
-          <span>Back to Maintenance</span>
-        </Link>
-        <h1 className="h4 fw-bold text-dark mb-1">Here is where you log equipment repairs</h1>
-        <p className="text-muted small mb-0">Record hardware faults and track servicing progress for campus inventory.</p>
+        <h1 className="h4 fw-bold text-dark mb-1">Log Equipment Maintenance</h1>
+        <p className="text-muted small mb-0">
+          Record hardware faults, repair estimates, and servicing schedules for campus inventory.
+        </p>
       </div>
 
-      <MaintenanceCards stats={stats} />
+      <MaintenanceNav activeCount={stats.activeCount} historyCount={stats.historyCount} />
 
-      <div className="d-flex justify-content-center">
+      <div className="mt-4">
         <MaintenanceForm action={createMaintenanceAction} inventoryItems={inventoryItems} />
       </div>
     </div>

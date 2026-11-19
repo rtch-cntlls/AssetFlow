@@ -38,7 +38,7 @@ export default function FilterSelect({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="d-flex align-items-center justify-content-between bg-light px-3 rounded-3 border-0 shadow-sm text-secondary gap-2"
-        style={{ height: '42px', cursor: 'pointer', minWidth, fontSize: '0.875rem' }}
+        style={{ minHeight: '38px', cursor: 'pointer', minWidth, fontSize: '0.875rem' }}
       >
         <div className="d-flex align-items-center gap-2 text-dark">
           <Filter size={15} className="text-muted" />

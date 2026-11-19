@@ -14,7 +14,10 @@ export async function getInventoryList(searchParams) {
 
   let query = supabase
     .from('inventory')
-    .select('id, asset_tag, name, category, quantity, received_quantity, unit, price, status, room_location, created_at, supplier:suppliers(name)', { count: 'exact' })
+    .select(
+      'id, asset_tag, serial_number, name, category, description, quantity, received_quantity, unit, price, status, condition_status, room_location, created_at, stock_logs:inventory_stock_logs(id, movement_type, quantity_added, unit_price, fund_source, po_reference, room_location, condition_status, purchase_date, received_at, supplier:suppliers(id, name))',
+      { count: 'exact' }
+    )
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,asset_tag.ilike.%${search}%,serial_number.ilike.%${search}%`)
@@ -48,26 +51,6 @@ export async function getInventoryList(searchParams) {
   }
 }
 
-export async function getInventorySummaryStats() {
-  const supabase = await createClient()
-
-  const { data } = await supabase
-    .from('inventory')
-    .select('category, quantity, status')
-
-  const items = data || []
-
-  const uniqueCategories = new Set(items.map((item) => item.category).filter(Boolean)).size
-  const lowStockCount = items.filter((item) => Number(item.quantity) <= 5).length
-  const maintenanceCount = items.filter((item) => item.status === 'Maintenance').length
-
-  return {
-    totalCategories: uniqueCategories,
-    lowStockCount,
-    maintenanceCount,
-  }
-}
-
 export async function getSuppliersList() {
   const supabase = await createClient()
   const { data } = await supabase.from('suppliers').select('id, name').eq('is_active', true).order('name')
@@ -87,10 +70,13 @@ export async function getAssetDetails(id) {
     .from('inventory')
     .select(`
       *,
-      supplier:suppliers(*),
-      procurement:procurement_logs(*),
       issuances:issuance(*),
-      maintenance_logs:maintenance(*)
+      maintenance_logs:maintenance(*),
+      stock_logs:inventory_stock_logs(
+        *,
+        supplier:suppliers(*),
+        procurement:procurement_logs(*)
+      )
     `)
     .eq('id', id)
     .single()

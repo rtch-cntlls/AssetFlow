@@ -1,9 +1,8 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getEligibleAssetsForDisposal, getDisposalSummaryStats } from '@/features/disposal/services/disposal.service'
 import DisposalForm from '@/features/disposal/components/DisposalForm'
-import { ArrowLeft } from 'lucide-react'
+import DisposalNav from '@/features/disposal/components/DisposalNav'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,16 +62,12 @@ export default async function CreateDisposalPage() {
   return (
     <div className="container-fluid px-0">
       <div className="mb-4">
-        <Link href="/disposal" className="text-decoration-none small text-muted d-flex align-items-center gap-1 mb-2">
-          <ArrowLeft size={14} />
-          <span>Back to Disposal Log</span>
-        </Link>
         <h1 className="h4 fw-bold text-dark mb-1">Decommission & Log Asset Disposal</h1>
         <p className="text-muted small mb-0">
           Select the retired asset, specify the disposal method, and record authorization details.
         </p>
       </div>
-
+      <DisposalNav totalCount={stats.totalDisposed} />
       <div className="mt-4">
         <DisposalForm
           action={createDisposalAction}

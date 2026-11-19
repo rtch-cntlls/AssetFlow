@@ -95,7 +95,7 @@ export default function DateFilterPicker({
       <div
         onClick={() => setIsOpen(!isOpen)}
         className="d-flex align-items-center justify-content-between bg-light px-3 rounded-3 border-0 shadow-sm text-secondary"
-        style={{ height: '42px', cursor: 'pointer', minWidth: '170px', fontSize: '0.875rem' }}
+        style={{ minHeight: '38px', cursor: 'pointer', minWidth: '170px', fontSize: '0.875rem' }}
       >
         <div className="d-flex align-items-center gap-2">
           <CalendarIcon size={16} className="text-muted" />

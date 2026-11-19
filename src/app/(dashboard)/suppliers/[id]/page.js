@@ -1,6 +1,6 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { ArrowLeft } from 'lucide-react'
 import { getSupplierDetails } from '@/features/suppliers/services/suppliers.service'
 
 export const dynamic = 'force-dynamic'
@@ -29,16 +29,21 @@ export default async function SupplierDetailPage({ params }) {
     }
   }
 
+  const suppliedCategories = Array.from(
+    new Set((supplier.inventory || []).map((item) => item.category).filter(Boolean))
+  )
+
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
           <Link
             href="/suppliers"
-            className="text-decoration-none text-muted small d-inline-block mb-3"
+            className="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 mb-3"
             style={{ letterSpacing: '0.02em' }}
           >
-            <i className="bi bi-arrow-left"></i> Back to Suppliers
+            <ArrowLeft size={14} />
+            <span>Back to Suppliers</span>
           </Link>
           <div className="d-flex align-items-center gap-3">
             <h1 className="h3 fw-bold text-dark mb-0" style={{ letterSpacing: '-0.02em' }}>
@@ -51,12 +56,12 @@ export default async function SupplierDetailPage({ params }) {
             </span>
           </div>
           <p className="text-muted small mt-1 mb-0">
-            Category: <span className="fw-semibold text-dark">{supplier.category || 'General'}</span>
+            Registered on <span className="fw-semibold text-dark">{formatDate(supplier.created_at)}</span>
           </p>
         </div>
       </div>
 
-      <div className="row g-5 py-4">
+      <div className="row g-5 py-4 border-top" style={{ borderColor: '#e2e8f0' }}>
         <div className="col-12 col-md-4">
           <h2 className="h6 fw-semibold text-dark mb-1">Vendor Particulars</h2>
           <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>
@@ -82,8 +87,10 @@ export default async function SupplierDetailPage({ params }) {
             </div>
 
             <div className="col-12 col-sm-6">
-              <span className="text-muted d-block small mb-1">Supply Classification</span>
-              <span className="fw-semibold text-dark">{supplier.category || 'General'}</span>
+              <span className="text-muted d-block small mb-1">Supplied Categories</span>
+              <span className="fw-semibold text-dark">
+                {suppliedCategories.length > 0 ? suppliedCategories.join(', ') : 'None recorded yet'}
+              </span>
             </div>
 
             <div className="col-12">
@@ -96,7 +103,7 @@ export default async function SupplierDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="row g-5 py-4">
+      <div className="row g-5 py-4 border-top" style={{ borderColor: '#e2e8f0' }}>
         <div className="col-12 col-md-4">
           <h2 className="h6 fw-semibold text-dark mb-1">Procurement History</h2>
           <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>
@@ -132,7 +139,7 @@ export default async function SupplierDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="row g-5 pt-4">
+      <div className="row g-5 pt-4 border-top" style={{ borderColor: '#e2e8f0' }}>
         <div className="col-12 col-md-4">
           <h2 className="h6 fw-semibold text-dark mb-1">Linked Inventory</h2>
           <p className="text-muted small mb-0" style={{ lineHeight: '1.5' }}>

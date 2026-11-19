@@ -4,11 +4,13 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Search, Plus, Download, FileText, FileSpreadsheet } from 'lucide-react'
 import Link from 'next/link'
-import { getSuppliersForExport } from '@/features/suppliers/actions/supplier-export.actions'
+import { getSuppliersForExport } from '@/features/suppliers/actions/supplier.actions'
+import { useToast } from '@/components/ui/ToastProvider'
 
 export default function SupplierSearch({ initialSearch, searchParams }) {
   const router = useRouter()
   const pathname = usePathname()
+  const { toast } = useToast()
   const [searchQuery, setSearchQuery] = useState(initialSearch || '')
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
@@ -43,12 +45,16 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
     try {
       const data = await getSuppliersForExport(searchParams)
       if (!data.length) {
-        alert('No data available to export.')
+        toast({
+          type: 'warning',
+          title: 'Nothing to Export',
+          message: 'No supplier records matched your current filter.',
+        })
         return
       }
 
-      const headers = ['Vendor Name', 'Contact Person', 'Email', 'Phone', 'Category', 'Address', 'Status', 'Date Logged']
-      
+      const headers = ['Vendor Name', 'Contact Person', 'Email', 'Phone', 'Address', 'Status', 'Date Logged']
+
       const escapeCSV = (value) => {
         if (value === null || value === undefined) return '""'
         const str = String(value).replace(/"/g, '""')
@@ -60,7 +66,6 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
         escapeCSV(item.contact_person || 'N/A'),
         escapeCSV(item.email || 'N/A'),
         escapeCSV(item.phone || 'N/A'),
-        escapeCSV(item.category || 'General'),
         escapeCSV(item.address || 'N/A'),
         escapeCSV(item.is_active ? 'Active' : 'Inactive'),
         escapeCSV(new Date(item.created_at).toLocaleDateString()),
@@ -80,6 +85,11 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
       URL.revokeObjectURL(url)
     } catch (err) {
       console.error('CSV Export failed:', err)
+      toast({
+        type: 'error',
+        title: 'Export Failed',
+        message: 'Could not generate the supplier CSV report.',
+      })
     } finally {
       setIsExporting(false)
     }
@@ -91,7 +101,11 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
     try {
       const data = await getSuppliersForExport(searchParams)
       if (!data.length) {
-        alert('No data available to export.')
+        toast({
+          type: 'warning',
+          title: 'Nothing to Export',
+          message: 'No supplier records matched your current filter.',
+        })
         return
       }
 
@@ -111,7 +125,6 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
             <td><strong>${item.name || ''}</strong><br/><span style="color: #64748b; font-size: 10px;">${item.address || ''}</span></td>
             <td>${item.contact_person || 'N/A'}</td>
             <td>${item.email || 'N/A'}<br/><span style="color: #64748b; font-size: 10px;">${item.phone || ''}</span></td>
-            <td>${item.category || 'General'}</td>
             <td>${item.is_active ? 'Active' : 'Inactive'}</td>
             <td>${new Date(item.created_at).toLocaleDateString()}</td>
           </tr>
@@ -148,13 +161,12 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
                   <th>Vendor Name / Address</th>
                   <th>Contact Person</th>
                   <th>Email / Phone</th>
-                  <th>Category</th>
                   <th>Status</th>
                   <th>Date Logged</th>
                 </tr>
               </thead>
               <tbody>
-                ${tableRows || '<tr><td colspan="6" style="text-align:center; padding: 24px; color: #64748b;">No suppliers found.</td></tr>'}
+                ${tableRows || '<tr><td colspan="5" style="text-align:center; padding: 24px; color: #64748b;">No suppliers found.</td></tr>'}
               </tbody>
             </table>
             <script>
@@ -169,6 +181,11 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
       printWindow.document.close()
     } catch (err) {
       console.error('PDF Export failed:', err)
+      toast({
+        type: 'error',
+        title: 'Export Failed',
+        message: 'Could not generate the supplier PDF report.',
+      })
     } finally {
       setIsExporting(false)
     }
