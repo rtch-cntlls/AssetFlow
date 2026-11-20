@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { Wrench, ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Edit3, PlayCircle, CheckCircle2, Trash2 } from 'lucide-react'
+import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, PlayCircle, CheckCircle2, Trash2 } from 'lucide-react'
 import RepairModal from '@/features/maintenance/components/RepairModal'
 import DisposalModal from '@/features/maintenance/components/DisposalModal'
 import { setInRepairAction } from '@/features/maintenance/actions/maintenance.actions'
@@ -41,7 +41,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
     }
   }
 
-  const currentSort = searchParams?.sort || (isHistory ? 'completion_date' : 'created_at')
+  const currentSort = searchParams?.sort || (isHistory ? 'resolved_date' : 'reported_date')
   const currentOrder = searchParams?.order || 'desc'
 
   const buildSortUrl = (column) => {
@@ -73,6 +73,19 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
     return currentOrder === 'asc' ? <ArrowUp size={13} className="text-dark ms-1" /> : <ArrowDown size={13} className="text-dark ms-1" />
   }
 
+  const getStatusBadgeClasses = (status) => {
+    if (status === 'Repaired' || status === 'Resolved') {
+      return 'bg-success-subtle text-success'
+    }
+    if (status === 'In Progress') {
+      return 'bg-success-subtle text-dark'
+    }
+    if (status === 'Condemned') {
+      return 'bg-danger-subtle text-danger'
+    }
+    return 'bg-primary-subtle text-dark'
+  }
+
   return (
     <>
       {repairModalItem && (
@@ -96,53 +109,48 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
           <table className="table align-middle mb-0">
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">
-                <th className="py-3 px-4 border-0" style={{ width: isHistory ? '18%' : '22%' }}>
+                <th className="py-3 px-4 border-0">
                   <Link href={buildSortUrl('inventory_id')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                     Asset / Item {renderSortIcon('inventory_id')}
                   </Link>
                 </th>
-                <th className="py-3 border-0" style={{ width: isHistory ? '24%' : '24%' }}>
+                <th className="py-3 border-0">
                   <Link href={buildSortUrl('issue_description')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                     Issue Description {renderSortIcon('issue_description')}
                   </Link>
                 </th>
-                <th className="py-3 px-3 text-end border-0" style={{ width: '10%' }}>
+                <th className="py-3 px-3 text-end border-0">
                   <Link href={buildSortUrl('repair_cost')} className="text-secondary text-decoration-none d-inline-flex align-items-center justify-content-end w-100">
                     Repair Cost {renderSortIcon('repair_cost')}
                   </Link>
                 </th>
                 {isHistory ? (
                   <>
-                    <th className="py-3 border-0" style={{ width: '12%' }}>
-                      <Link href={buildSortUrl('created_at')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                        Issue Date {renderSortIcon('created_at')}
+                    <th className="py-3 border-0">
+                      <Link href={buildSortUrl('reported_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                        Reported Date {renderSortIcon('reported_date')}
                       </Link>
                     </th>
-                    <th className="py-3 border-0" style={{ width: '12%' }}>
-                      <Link href={buildSortUrl('completion_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                        Completed Date {renderSortIcon('completion_date')}
+                    <th className="py-3 border-0">
+                      <Link href={buildSortUrl('resolved_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                        Resolved Date {renderSortIcon('resolved_date')}
                       </Link>
                     </th>
-                    <th className="py-3 border-0" style={{ width: '15%' }}>
-                      <Link href={buildSortUrl('remarks')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                        Remarks {renderSortIcon('remarks')}
-                      </Link>
-                    </th>
-                    <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '20%' }}></th>
+                    <th className="py-3 text-end px-4 border-0 text-secondary"></th>
                   </>
                 ) : (
                   <>
-                    <th className="py-3 border-0" style={{ width: '15%' }}>
+                    <th className="py-3 border-0">
                       <Link href={buildSortUrl('status')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                         Status {renderSortIcon('status')}
                       </Link>
                     </th>
-                    <th className="py-3 border-0" style={{ width: '14%' }}>
-                      <Link href={buildSortUrl('created_at')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                        Logged Date {renderSortIcon('created_at')}
+                    <th className="py-3 border-0">
+                      <Link href={buildSortUrl('reported_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                        Reported Date {renderSortIcon('reported_date')}
                       </Link>
                     </th>
-                    <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '20%' }}></th>
+                    <th className="py-3 text-end px-4 border-0 text-secondary"></th>
                   </>
                 )}
               </tr>
@@ -151,67 +159,60 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
               {items && items.length > 0 ? (
                 items.map((item, index) => {
                   const isDropdownOpen = openDropdownId === item.id
+                  const isPending = item.status === 'Pending' || item.status === 'Pending Inspection'
 
                   return (
                     <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-3 px-4 text-truncate">
+                      <td className="py-2 px-4 text-truncate">
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
-                        <span className="small text-secondary">
-                          {item.inventory?.asset_tag || 'No Tag'}
-                        </span>
+                        <div className="small text-secondary">
+                          {item.inventory?.asset_tag || 'No Tag'} | Qty: {item.quantity_under_repair} {item.inventory?.unit || 'pcs'}
+                        </div>
                       </td>
-                      <td className="py-3 text-dark fw-semibold small text-truncate" title={item.issue_description}>
+                      <td className="py-2 text-dark fw-semibold small text-truncate" title={item.issue_description}>
                         {item.issue_description}
                       </td>
-                      <td className="py-3 px-3 text-end fw-semibold text-dark text-truncate">
+                      <td className="py-2 px-3 text-end fw-semibold text-dark text-truncate">
                         {formatCurrency(item.repair_cost)}
                       </td>
 
                       {isHistory ? (
                         <>
-                          <td className="py-3 fw-semibold text-dark small text-truncate">
-                            {formatDateTime(item.created_at)}
+                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                            {formatDateTime(item.reported_date || item.created_at)}
                           </td>
-                          <td className="py-3 fw-semibold text-dark small text-truncate">
-                            {formatDateTime(item.completion_date)}
+                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                            {formatDateTime(item.resolved_date)}
                           </td>
-                          <td className="py-3 text-dark small text-truncate" title={item.remarks || item.repair_action}>
-                            {item.remarks || item.repair_action || 'N/A'}
-                          </td>
-                          <td className="py-3 px-4 text-end">
+                          <td className="py-2 px-4 text-end">
                             <Link href={`/maintenance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                              View Details <i className="bi bi-arrow-right"></i> 
+                              View Details <i className="bi bi-arrow-right"></i>
                             </Link>
                           </td>
                         </>
                       ) : (
                         <>
-                          <td className="py-3 text-truncate">
-                            <span className={`badge bg-${
-                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'success' : item.status === 'Condemned' ? 'danger' : 'primary'
-                            }-subtle text-${
-                              item.status === 'Repaired' ? 'success' : item.status === 'In Progress' ? 'success' : item.status === 'Condemned' ? 'danger' : 'primary'
-                            } border-0`}>
+                          <td className="py-2 text-truncate">
+                            <span className={`badge ${getStatusBadgeClasses(item.status)} border-0`}>
                               {item.status}
                             </span>
                           </td>
-                          <td className="py-3 fw-semibold text-dark small text-truncate">
-                            {formatDateTime(item.created_at)}
+                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                            {formatDateTime(item.reported_date || item.created_at)}
                           </td>
-                          <td className="py-3 px-4 text-end">
+                          <td className="py-2 px-4 text-end">
                             <div className="d-flex align-items-center justify-content-end gap-2">
-                              <Link href={`/maintenance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
-                                View Details <i className="bi bi-arrow-right"></i> 
+                              <Link href={`/maintenance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
+                                View Details <i className="bi bi-arrow-right"></i>
                               </Link>
 
                               <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
                                 <button
                                   type="button"
                                   onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                                  className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
-                                  style={{ width: '32px', height: '32px' }}
+                                  className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
                                 >
                                   <MoreVertical size={18} />
                                 </button>
@@ -221,22 +222,14 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                                     className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
                                     style={{ width: '190px', top: '100%' }}
                                   >
-                                    <Link
-                                      href={`/maintenance/${item.id}/edit`}
-                                      className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
-                                      onClick={() => setOpenDropdownId(null)}
-                                    >
-                                      <Edit3 size={14} className="text-muted" /> Edit Record
-                                    </Link>
-
-                                    {item.status === 'Pending Inspection' && (
+                                    {isPending && (
                                       <form action={async () => {
                                         setOpenDropdownId(null)
                                         await setInRepairAction(item.id, basePath)
                                       }}>
                                         <button
                                           type="submit"
-                                          className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-warning fw-medium w-100 bg-transparent border-0 text-start"
+                                          className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark fw-medium w-100 bg-transparent border-0 text-start"
                                         >
                                           <PlayCircle size={14} /> Set In Progress
                                         </button>
@@ -250,7 +243,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                                           setOpenDropdownId(null)
                                           setRepairModalItem(item)
                                         }}
-                                        className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-success fw-medium w-100 bg-transparent border-0 text-start"
+                                        className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark fw-medium w-100 bg-transparent border-0 text-start"
                                       >
                                         <CheckCircle2 size={14} /> Mark as Repaired
                                       </button>
@@ -280,11 +273,11 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                 })
               ) : (
                 <tr>
-                  <td colSpan={isHistory ? 7 : 6} className="text-center py-5 text-muted border-0">
-                     <img 
-                      src="./images/empty.svg" 
-                      alt="empty" 
-                      width={150} 
+                  <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
+                    <img
+                      src="./images/empty.svg"
+                      alt="empty"
+                      width={150}
                     />
                     <p className="mt-3 small">No maintenance logs found matching your criteria.</p>
                   </td>

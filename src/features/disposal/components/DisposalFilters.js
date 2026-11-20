@@ -58,7 +58,12 @@ export default function DisposalFilters({ searchParams }) {
   }
 
   const formatCurrency = (val) =>
-    new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(val || 0)
+    new Intl.NumberFormat('en-PH', {
+      style: 'currency',
+      currency: 'PHP',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(val || 0))
 
   const formatDateString = (dateString) => {
     if (!dateString) return 'N/A'
@@ -71,6 +76,23 @@ export default function DisposalFilters({ searchParams }) {
     } catch {
       return dateString
     }
+  }
+
+  const escapeCSV = (value) => {
+    if (value === null || value === undefined) return '""'
+    const str = String(value).replace(/"/g, '""')
+    return `"${str}"`
+  }
+
+  const triggerDownload = (blob, filename) => {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', filename)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   const handleExportCSV = async () => {
@@ -87,46 +109,44 @@ export default function DisposalFilters({ searchParams }) {
         'Asset Name',
         'Asset Tag',
         'Category',
-        'Quantity',
+        'Location',
+        'Quantity Disposed',
+        'Unit',
         'Disposal Method',
-        'Appraisal Value',
+        'Estimated Value (PHP)',
         'Disposal Reason',
-        'Authorized Date',
-        'Authorized By',
-        'Remarks',
+        'Disposal Date',
       ]
 
-      const escapeCSV = (value) => {
-        if (value === null || value === undefined) return '""'
-        const str = String(value).replace(/"/g, '""')
-        return `"${str}"`
-      }
+      const rows = items.map((item) => {
+        const assetName = item.inventory?.name || item.asset_name || 'Unknown Asset'
+        const qtyDisposed = Number(item.quantity_disposed ?? item.quantity ?? 1)
+        const unitLabel = item.inventory?.unit || 'pcs'
+        const disposalDate = item.disposal_date || item.authorized_date || item.created_at
+        const reasonText = item.reason || item.disposal_reason || ''
+        const totalVal =
+          item.appraisal_value !== undefined
+            ? Number(item.appraisal_value)
+            : qtyDisposed * Number(item.inventory?.price || 0)
 
-      const rows = items.map((item) => [
-        escapeCSV(item.asset_name || 'Unknown Asset'),
-        escapeCSV(item.inventory?.asset_tag || 'No Tag'),
-        escapeCSV(item.inventory?.category || 'N/A'),
-        escapeCSV(item.quantity || 1),
-        escapeCSV(item.disposal_method),
-        escapeCSV(item.appraisal_value),
-        escapeCSV(item.disposal_reason),
-        escapeCSV(item.authorized_date ? new Date(item.authorized_date).toLocaleDateString() : 'N/A'),
-        escapeCSV(item.authorizer?.full_name || item.authorizer?.email || 'System Administrator'),
-        escapeCSV(item.remarks || ''),
-      ])
+        return [
+          escapeCSV(assetName),
+          escapeCSV(item.inventory?.asset_tag || 'No Tag'),
+          escapeCSV(item.inventory?.category || 'N/A'),
+          escapeCSV(item.inventory?.room_location || 'N/A'),
+          escapeCSV(qtyDisposed),
+          escapeCSV(unitLabel),
+          escapeCSV(item.disposal_method || 'N/A'),
+          escapeCSV(totalVal.toFixed(2)),
+          escapeCSV(reasonText),
+          escapeCSV(disposalDate ? new Date(disposalDate).toLocaleDateString() : 'N/A'),
+        ]
+      })
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-
-      const link = document.createElement('a')
       const dateStr = new Date().toISOString().split('T')[0]
-      link.href = url
-      link.setAttribute('download', `AssetFlow_Disposal_Log_${dateStr}.csv`)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      triggerDownload(blob, `AssetFlow_Disposal_Log_${dateStr}.csv`)
     } finally {
       setIsExporting(false)
     }
@@ -152,18 +172,33 @@ export default function DisposalFilters({ searchParams }) {
       }).format(new Date())
 
       const tableRows = items
-        .map(
-          (item) => `
-          <tr>
-            <td><strong>${item.asset_name || 'Unknown Asset'}</strong><br/><span style="color: #64748b; font-size: 10px;">Tag: ${item.inventory?.asset_tag || 'No Tag'}</span></td>
-            <td><span style="padding: 2px 6px; background: #f1f5f9; border-radius: 4px; font-weight: 600;">${item.disposal_method}</span></td>
-            <td style="text-align: right;">${item.quantity || 1}</td>
-            <td style="text-align: right;">${formatCurrency(item.appraisal_value)}</td>
-            <td>${formatDateString(item.authorized_date)}</td>
-            <td>${item.disposal_reason || 'N/A'}</td>
-          </tr>
-        `
-        )
+        .map((item) => {
+          const assetName = item.inventory?.name || item.asset_name || 'Unknown Asset'
+          const qtyDisposed = Number(item.quantity_disposed ?? item.quantity ?? 1)
+          const unitLabel = item.inventory?.unit || 'pcs'
+          const disposalDate = item.disposal_date || item.authorized_date || item.created_at
+          const reasonText = item.reason || item.disposal_reason || 'N/A'
+          const totalVal =
+            item.appraisal_value !== undefined
+              ? Number(item.appraisal_value)
+              : qtyDisposed * Number(item.inventory?.price || 0)
+
+          return `
+            <tr>
+              <td>
+                <strong>${assetName}</strong><br/>
+                <span style="color: #64748b; font-size: 10px;">Tag: ${item.inventory?.asset_tag || 'No Tag'} · ${item.inventory?.room_location || 'N/A'}</span>
+              </td>
+              <td>
+                <span style="padding: 2px 6px; background: #f1f5f9; border-radius: 4px; font-weight: 600;">${item.disposal_method || 'N/A'}</span>
+              </td>
+              <td style="text-align: right;">${qtyDisposed} ${unitLabel}</td>
+              <td style="text-align: right;">${formatCurrency(totalVal)}</td>
+              <td>${formatDateString(disposalDate)}</td>
+              <td>${reasonText}</td>
+            </tr>
+          `
+        })
         .join('')
 
       printWindow.document.write(`
@@ -192,11 +227,11 @@ export default function DisposalFilters({ searchParams }) {
             <table>
               <thead>
                 <tr>
-                  <th>Asset Name / Tag</th>
+                  <th>Asset / Tag / Location</th>
                   <th>Method</th>
                   <th style="text-align: right;">Qty</th>
-                  <th style="text-align: right;">Appraisal Value</th>
-                  <th>Authorized Date</th>
+                  <th style="text-align: right;">Estimated Value</th>
+                  <th>Disposal Date</th>
                   <th>Disposal Reason</th>
                 </tr>
               </thead>
@@ -234,7 +269,7 @@ export default function DisposalFilters({ searchParams }) {
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search by asset name or disposal reason..."
+              placeholder="Search by asset name, tag, or reason..."
               className="w-100 bg-transparent border-0 shadow-none text-dark"
               style={{ fontSize: '0.875rem', outline: 'none' }}
             />

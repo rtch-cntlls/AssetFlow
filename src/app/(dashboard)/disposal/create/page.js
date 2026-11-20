@@ -1,61 +1,72 @@
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { getEligibleAssetsForDisposal, getDisposalSummaryStats } from '@/features/disposal/services/disposal.service'
+import { getEligibleAssetsForDisposal } from '@/features/disposal/services/disposal.service'
 import DisposalForm from '@/features/disposal/components/DisposalForm'
 import DisposalNav from '@/features/disposal/components/DisposalNav'
 
 export const dynamic = 'force-dynamic'
 
 export default async function CreateDisposalPage() {
-  const [{ inventoryItems, condemnedRecords }, stats] = await Promise.all([
-    getEligibleAssetsForDisposal(),
-    getDisposalSummaryStats(),
-  ])
+  const { inventoryItems, condemnedRecords } = await getEligibleAssetsForDisposal()
 
   async function createDisposalAction(formData) {
     'use server'
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
 
-    const inventoryId = formData.get('inventory_id') || null
-    const maintenanceId = formData.get('maintenance_id') || null
-    const authorizedDate = formData.get('authorized_date')
-    const quantityDisposed = parseInt(formData.get('quantity') || '1', 10)
+    const inventoryId = formData.get('inventory_id')
+    const disposalDateRaw = formData.get('authorized_date')
+    const quantityDisposed = Math.max(1, parseInt(formData.get('quantity') || '1', 10))
+    const disposalMethod = String(formData.get('disposal_method') || 'Scrapped').trim()
+    const reasonText = String(formData.get('disposal_reason') || '').trim() || null
+    const nowIso = new Date().toISOString()
 
-    const rawData = {
-      inventory_id: inventoryId,
-      maintenance_id: maintenanceId,
-      asset_name: formData.get('asset_name'),
-      disposal_reason: formData.get('disposal_reason'),
-      disposal_method: formData.get('disposal_method') || 'Scrapped',
-      appraisal_value: parseFloat(formData.get('appraisal_value') || '0'),
-      quantity: quantityDisposed,
-      remarks: formData.get('remarks') || null,
-      authorized_by: user?.id || null,
-      authorized_date: authorizedDate ? new Date(authorizedDate).toISOString() : new Date().toISOString(),
+    if (!inventoryId) {
+      throw new Error('Please select an inventory asset to dispose.')
     }
 
-    const { error } = await supabase.from('disposal_log').insert([rawData])
+    const { data: invItem, error: invFetchError } = await supabase
+      .from('inventory')
+      .select('id, quantity, status')
+      .eq('id', inventoryId)
+      .single()
+
+    if (invFetchError || !invItem) {
+      throw new Error('Selected inventory item not found.')
+    }
+
+    const currentQty = Number(invItem.quantity || 0)
+    const finalQty = currentQty > 0 ? Math.min(quantityDisposed, currentQty) : quantityDisposed
+
+    const insertPayload = {
+      inventory_id: inventoryId,
+      quantity_disposed: finalQty,
+      disposal_method: disposalMethod,
+      reason: reasonText,
+      disposal_date: disposalDateRaw
+        ? new Date(`${disposalDateRaw}T00:00:00.000Z`).toISOString()
+        : nowIso,
+    }
+
+    const { error } = await supabase.from('disposal_log').insert([insertPayload])
 
     if (error) {
       console.error('Disposal insert error:', error.message)
       throw new Error(error.message)
     }
 
-    if (inventoryId) {
-      const { data: invItem } = await supabase.from('inventory').select('quantity').eq('id', inventoryId).single()
-      if (invItem) {
-        const newQty = Math.max(0, Number(invItem.quantity) - quantityDisposed)
-        await supabase
-          .from('inventory')
-          .update({ 
-            quantity: newQty,
-            status: newQty === 0 ? 'Disposed' : invItem.status 
-          })
-          .eq('id', inventoryId)
-      }
-    }
+    const newQty = Math.max(0, currentQty - finalQty)
+    await supabase
+      .from('inventory')
+      .update({
+        quantity: newQty,
+        status: newQty === 0 ? 'Disposed' : invItem.status,
+        updated_at: nowIso,
+      })
+      .eq('id', inventoryId)
 
+    revalidatePath('/disposal')
+    revalidatePath('/inventory')
     redirect('/disposal')
   }
 
@@ -64,10 +75,10 @@ export default async function CreateDisposalPage() {
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Decommission & Log Asset Disposal</h1>
         <p className="text-muted small mb-0">
-          Select the retired asset, specify the disposal method, and record authorization details.
+          Select the retired asset, specify the disposal method, and record disposal details.
         </p>
       </div>
-      <DisposalNav totalCount={stats.totalDisposed} />
+      <DisposalNav />
       <div className="mt-4">
         <DisposalForm
           action={createDisposalAction}

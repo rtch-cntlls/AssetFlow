@@ -116,6 +116,7 @@ CREATE TABLE public.maintenance (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     inventory_id UUID NOT NULL REFERENCES public.inventory(id) ON DELETE CASCADE,
     issue_description TEXT NOT NULL,
+    repair_action TEXT NULL,
     quantity_under_repair BIGINT NOT NULL DEFAULT 1 CHECK (quantity_under_repair > 0),
     repair_cost NUMERIC(12, 2) NOT NULL DEFAULT 0.00 CHECK (repair_cost >= 0),
     status TEXT NOT NULL DEFAULT 'Pending',

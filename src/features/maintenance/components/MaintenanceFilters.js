@@ -8,6 +8,7 @@ import FilterSelect from '@/components/ui/FilterSelect'
 import { exportMaintenanceDataAction } from '@/features/maintenance/actions/maintenance.actions'
 
 const MAINTENANCE_STATUSES = [
+  'Pending',
   'Pending Inspection',
   'In Progress',
   'Repaired',
@@ -101,8 +102,8 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
         'Issue Description',
         'Repair Action',
         'Remarks',
-        'Logged Date',
-        'Completion Date',
+        'Reported Date',
+        'Resolved Date',
       ]
 
       const escapeCSV = (value) => {
@@ -111,21 +112,25 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
         return `"${str}"`
       }
 
-      const rows = items.map((item) => [
-        escapeCSV(item.inventory?.name || 'Unknown Asset'),
-        escapeCSV(item.inventory?.asset_tag || 'No Tag'),
-        escapeCSV(item.inventory?.category || 'N/A'),
-        escapeCSV(item.inventory?.room_location || 'N/A'),
-        escapeCSV(item.quantity_under_repair ?? 1),
-        escapeCSV(item.inventory?.unit || 'pcs'),
-        escapeCSV(item.status),
-        escapeCSV(item.repair_cost ?? 0),
-        escapeCSV(item.issue_description),
-        escapeCSV(item.repair_action || ''),
-        escapeCSV(item.remarks || ''),
-        escapeCSV(item.created_at ? new Date(item.created_at).toLocaleDateString() : 'N/A'),
-        escapeCSV(item.completion_date ? new Date(item.completion_date).toLocaleDateString() : 'N/A'),
-      ])
+      const rows = items.map((item) => {
+        const reported = item.reported_date || item.created_at
+        const resolved = item.resolved_date
+        return [
+          escapeCSV(item.inventory?.name || 'Unknown Asset'),
+          escapeCSV(item.inventory?.asset_tag || 'No Tag'),
+          escapeCSV(item.inventory?.category || 'N/A'),
+          escapeCSV(item.inventory?.room_location || 'N/A'),
+          escapeCSV(item.quantity_under_repair ?? 1),
+          escapeCSV(item.inventory?.unit || 'pcs'),
+          escapeCSV(item.status),
+          escapeCSV(item.repair_cost ?? 0),
+          escapeCSV(item.issue_description),
+          escapeCSV(item.repair_action || ''),
+          escapeCSV(item.remarks || ''),
+          escapeCSV(reported ? new Date(reported).toLocaleDateString() : 'N/A'),
+          escapeCSV(resolved ? new Date(resolved).toLocaleDateString() : 'N/A'),
+        ]
+      })
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
@@ -177,7 +182,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
             <td>${item.status || ''}</td>
             <td style="text-align: right;">${item.quantity_under_repair ?? 1} ${item.inventory?.unit || 'pcs'}</td>
             <td style="text-align: right;">${formatCurrency(item.repair_cost)}</td>
-            <td>${formatDateString(item.created_at)}</td>
+            <td>${formatDateString(item.reported_date || item.created_at)}</td>
             <td>${item.issue_description || 'N/A'}</td>
           </tr>
         `
@@ -214,7 +219,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
                   <th>Status</th>
                   <th style="text-align: right;">Qty</th>
                   <th style="text-align: right;">Repair Cost</th>
-                  <th>Logged Date</th>
+                  <th>Reported Date</th>
                   <th>Issue Description</th>
                 </tr>
               </thead>
@@ -279,7 +284,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
               disabled={isExporting}
               onClick={() => setIsExportOpen(!isExportOpen)}
               className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-              style={{ height: '42px', fontSize: '0.825rem' }}
+              style={{ minHeight: '38px', fontSize: '0.825rem' }}
             >
               <Download size={15} />
               <span>{isExporting ? 'Exporting...' : 'Export'}</span>

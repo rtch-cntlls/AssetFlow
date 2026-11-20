@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export default async function IssuancePage({ searchParams }) {
   const resolvedSearchParams = await searchParams
   const [{ items, totalPages, currentPage }, stats] = await Promise.all([
-    getIssuanceList(resolvedSearchParams),
+    getIssuanceList(resolvedSearchParams, 'borrowed'),
     getIssuanceSummaryStats(),
   ])
 

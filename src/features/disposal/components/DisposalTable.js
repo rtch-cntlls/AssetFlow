@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArchiveX, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 
 export default function DisposalTable({ items, totalPages, currentPage, searchParams }) {
   const formatCurrency = (val) =>
@@ -20,7 +20,7 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
     }
   }
 
-  const currentSort = searchParams?.sort || 'authorized_date'
+  const currentSort = searchParams?.sort || 'disposal_date'
   const currentOrder = searchParams?.order || 'desc'
 
   const buildSortUrl = (column) => {
@@ -67,68 +67,81 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
   }
 
   return (
-    <div className="card border-0 rounded-3 overflow-visible bg-white">
+    <div className="bg-white rounded-3 overflow-visible">
       <div className="table-responsive overflow-visible">
-        <table className="table align-middle mb-0" style={{ tableLayout: 'fixed' }}>
+        <table className="table align-middle mb-0">
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
             <tr className="border-0">
-              <th className="py-3 px-4 border-0" style={{ width: '22%' }}>
-                <Link href={buildSortUrl('asset_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                  Asset Name / Tag {renderSortIcon('asset_name')}
+              <th className="py-3 px-4 border-0">
+                <Link href={buildSortUrl('inventory_id')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Asset / Qty {renderSortIcon('inventory_id')}
                 </Link>
               </th>
-              <th className="py-3 border-0" style={{ width: '15%' }}>
+              <th className="py-3 border-0">
                 <Link href={buildSortUrl('disposal_method')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                   Method {renderSortIcon('disposal_method')}
                 </Link>
               </th>
-              <th className="py-3 border-0" style={{ width: '23%' }}>
-                <Link href={buildSortUrl('disposal_reason')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                  Disposal Reason {renderSortIcon('disposal_reason')}
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('reason')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Disposal Reason {renderSortIcon('reason')}
                 </Link>
               </th>
-              <th className="py-3 px-3 text-end border-0" style={{ width: '15%' }}>
-                <Link href={buildSortUrl('appraisal_value')} className="text-secondary text-decoration-none d-inline-flex align-items-center justify-content-end w-100">
-                  Appraisal Value {renderSortIcon('appraisal_value')}
+              <th className="py-3 px-3 text-end border-0">
+                <Link href={buildSortUrl('quantity_disposed')} className="text-secondary text-decoration-none d-inline-flex align-items-center justify-content-end w-100">
+                  Value {renderSortIcon('quantity_disposed')}
                 </Link>
               </th>
-              <th className="py-3 border-0" style={{ width: '15%' }}>
-                <Link href={buildSortUrl('authorized_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                  Authorized Date {renderSortIcon('authorized_date')}
+              <th className="py-3 border-0">
+                <Link href={buildSortUrl('disposal_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
+                  Disposal Date {renderSortIcon('disposal_date')}
                 </Link>
               </th>
-              <th className="py-3 text-end px-4 border-0 text-secondary" style={{ width: '20%' }}></th>
+              <th className="py-3 text-end px-4 border-0 text-secondary"></th>
             </tr>
           </thead>
           <tbody>
             {items && items.length > 0 ? (
               items.map((item, index) => {
                 const badgeColor = getMethodBadgeColor(item.disposal_method)
+                const assetName = item.inventory?.name || item.asset_name || 'Unknown Asset'
+                const reasonText = item.reason || item.disposal_reason || 'N/A'
+                const unitLabel = item.inventory?.unit || 'pcs'
+                const qtyDisposed = Number(item.quantity_disposed || 1)
+                const totalVal =
+                  item.appraisal_value !== undefined
+                    ? item.appraisal_value
+                    : qtyDisposed * Number(item.inventory?.price || 0)
+
                 return (
                   <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                    <td className="py-3 px-4 text-truncate">
-                      <div className="fw-semibold text-dark text-truncate" title={item.asset_name}>{item.asset_name}</div>
-                      <span className="badge bg-light text-secondary border-0" style={{ fontSize: '11px' }}>
-                        {item.inventory?.asset_tag || 'Archived Record'}
-                      </span>
+                    <td className="py-2 px-4 text-truncate">
+                      <div className="fw-semibold text-dark text-truncate" title={assetName}>
+                        {assetName}
+                      </div>
+                      <div className="small text-secondary">
+                        {item.inventory?.asset_tag || 'No Tag'} | Qty: {qtyDisposed} {unitLabel}
+                      </div>
                     </td>
-                    <td className="py-3 text-truncate">
+                    <td className="py-2 text-truncate">
                       <span className={`badge bg-${badgeColor}-subtle text-${badgeColor} border-0`}>
                         {item.disposal_method}
                       </span>
                     </td>
-                    <td className="py-3 text-secondary small text-truncate" title={item.disposal_reason}>
-                      {item.disposal_reason}
+                    <td className="py-2 text-secondary small text-truncate" title={reasonText}>
+                      {reasonText}
                     </td>
-                    <td className="py-3 px-3 text-end fw-semibold small text-dark text-truncate">
-                      {formatCurrency(item.appraisal_value)}
+                    <td className="py-2 px-3 text-end fw-semibold small text-dark text-truncate">
+                      {formatCurrency(totalVal)}
                     </td>
-                    <td className="py-3 text-secondary small text-truncate">
-                      {formatDateTime(item.authorized_date)}
+                    <td className="py-2 text-secondary small text-truncate">
+                      {formatDateTime(item.disposal_date || item.authorized_date || item.created_at)}
                     </td>
-                    <td className="py-3 px-4 text-end">
-                      <Link href={`/disposal/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
-                        View Details <i className="bi bi-arrow-right"></i>
+                    <td className="py-2 px-4 text-end">
+                      <Link
+                        href={`/disposal/${item.id}`}
+                         className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
+                            View Details <i className="bi bi-arrow-right"></i>
                       </Link>
                     </td>
                   </tr>
@@ -137,11 +150,7 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
             ) : (
               <tr>
                 <td colSpan="6" className="text-center py-5 text-muted border-0">
-                    <img 
-                      src="./images/empty.svg" 
-                      alt="empty" 
-                      width={150} 
-                    />
+                  <img src="./images/empty.svg" alt="empty" width={150} />
                   <p className="mt-3 small">No disposal records found matching your criteria.</p>
                 </td>
               </tr>
@@ -151,7 +160,7 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
       </div>
 
       {totalPages > 1 && (
-        <div className="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+        <div className="bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
           <span className="text-muted small">
             Page {currentPage} of {totalPages}
           </span>

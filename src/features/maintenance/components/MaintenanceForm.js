@@ -4,14 +4,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 
 const STATUS_OPTIONS = [
-  { label: 'Pending Inspection', value: 'Pending Inspection', desc: 'Awaiting diagnosis' },
+  { label: 'Pending', value: 'Pending', desc: 'Awaiting inspection' },
   { label: 'In Progress', value: 'In Progress', desc: 'Active servicing' },
   { label: 'Repaired', value: 'Repaired', desc: 'Restored & ready' },
 ]
 
 export default function MaintenanceForm({ action, inventoryItems = [], initialData = null }) {
   const [selectedInventoryId, setSelectedInventoryId] = useState(initialData?.inventory_id || '')
-  const [status, setStatus] = useState(initialData?.status || 'Pending Inspection')
+  const [status, setStatus] = useState(initialData?.status || 'Pending')
 
   const selectedAsset = inventoryItems.find((item) => item.id === selectedInventoryId)
   const maxAvailableQty = selectedAsset ? Number(selectedAsset.quantity || 1) : 1
@@ -73,7 +73,7 @@ export default function MaintenanceForm({ action, inventoryItems = [], initialDa
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
                 min="0"
                 name="repair_cost"
                 required
@@ -118,7 +118,7 @@ export default function MaintenanceForm({ action, inventoryItems = [], initialDa
           <div className="mb-3">
             <h2 className="h6 fw-semibold text-dark mb-1">Diagnostics & Service Notes</h2>
             <p className="text-muted small mb-0">
-              Document reported hardware defects, technician findings, and corrective actions.
+              Document reported hardware defects, technician findings, corrective actions, and remarks.
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function MaintenanceForm({ action, inventoryItems = [], initialDa
               <textarea
                 name="issue_description"
                 required
-                rows="4"
+                rows="3"
                 defaultValue={initialData?.issue_description || ''}
                 placeholder="Describe the hardware defect, malfunction, physical damage, or required preventive servicing..."
                 className="form-control bg-white text-dark"
@@ -138,15 +138,29 @@ export default function MaintenanceForm({ action, inventoryItems = [], initialDa
               />
             </div>
 
-            <div className="col-12">
+            <div className="col-12 col-md-6">
               <label className="form-label small fw-semibold text-dark mb-1">
                 Repair Action Taken
               </label>
               <textarea
                 name="repair_action"
-                rows="4"
+                rows="3"
                 defaultValue={initialData?.repair_action || ''}
-                placeholder="Detail diagnostic steps, parts replaced, or vendor servicing procedures..."
+                placeholder="Detail diagnostic steps, parts replaced, or vendor servicing..."
+                className="form-control bg-white text-dark"
+                style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
+              />
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold text-dark mb-1">
+                Remarks
+              </label>
+              <textarea
+                name="remarks"
+                rows="3"
+                defaultValue={initialData?.remarks || ''}
+                placeholder="Additional notes or technician remarks..."
                 className="form-control bg-white text-dark"
                 style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
               />

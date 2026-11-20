@@ -11,19 +11,34 @@ const DISPOSAL_METHODS = [
   { label: 'Auctioned', desc: 'Public bidding' },
 ]
 
-export default function DisposalModal({ item, basePath, onClose }) {
+export default function DisposalModal({ item, basePath = '/maintenance', onClose }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [disposalMethod, setDisposalMethod] = useState('Scrapped')
+  const [errorMsg, setErrorMsg] = useState('')
 
-  const maxQty = Number(item.quantity_under_repair || 1)
+  const maxQty = Math.max(1, Number(item.quantity_under_repair || 1))
+
+  const handleSubmit = async (formData) => {
+    setIsSubmitting(true)
+    setErrorMsg('')
+    try {
+      await processDisposalFromMaintenanceAction(formData)
+    } catch (err) {
+      if (err?.digest?.startsWith('NEXT_REDIRECT')) {
+        throw err
+      }
+      setErrorMsg(err?.message || 'Failed to log disposal.')
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50"
-      style={{ backdropFilter: 'blur(3px)', zIndex: 1050 }}
+      style={{ backgroundColor: 'rgba(15, 23, 42, 0.45)', zIndex: 1060 }}
     >
       <div
-        className="bg-white border rounded-4 shadow-lg p-4 w-100 mx-3"
+        className="bg-white border rounded-4 shadow-sm p-4 w-100 mx-3"
         style={{ maxWidth: '540px', borderColor: '#e2e8f0' }}
       >
         <div className="d-flex align-items-start justify-content-between pb-3 mb-3 border-bottom">
@@ -36,23 +51,21 @@ export default function DisposalModal({ item, basePath, onClose }) {
           <button
             type="button"
             onClick={onClose}
+            disabled={isSubmitting}
             className="btn-close shadow-none small mt-1"
             aria-label="Close"
           />
         </div>
 
-        <form
-          action={async (formData) => {
-            setIsSubmitting(true)
-            try {
-              await processDisposalFromMaintenanceAction(formData)
-            } finally {
-              setIsSubmitting(false)
-            }
-          }}
-        >
+        {errorMsg && (
+          <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+            {errorMsg}
+          </div>
+        )}
+
+        <form action={handleSubmit}>
           <input type="hidden" name="maintenance_id" value={item.id} />
-          <input type="hidden" name="inventory_id" value={item.inventory_id || ''} />
+          <input type="hidden" name="inventory_id" value={item.inventory_id || item.inventory?.id || ''} />
           <input type="hidden" name="base_path" value={basePath} />
           <input type="hidden" name="asset_name" value={item.inventory?.name || 'Unknown Asset'} />
           <input type="hidden" name="disposal_method" value={disposalMethod} />
@@ -130,7 +143,7 @@ export default function DisposalModal({ item, basePath, onClose }) {
             </label>
             <input
               type="number"
-              step="0.01"
+              step="any"
               name="appraisal_value"
               required
               defaultValue="0.00"

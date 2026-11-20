@@ -149,7 +149,7 @@ export default function InventoryTable({ items, suppliers = [], totalPages, curr
                         className={`badge bg-${
                           item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
                         }-subtle text-${
-                          item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
+                          item.status === 'Available' ? 'dark' : item.status === 'Issued' ? 'dark' : item.status === 'Maintenance' ? 'dark' : 'dark'
                         } border-0`}
                       >
                         {item.status}

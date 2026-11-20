@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 const CONDITION_TO_INVENTORY = {
@@ -17,6 +18,7 @@ export async function exportIssuanceDataAction(filters) {
   const search = filters?.search || ''
   const date = filters?.date || ''
   const type = filters?.type || ''
+  const condition = filters?.condition || ''
   const view = filters?.view || 'borrowed'
 
   let query = supabase
@@ -46,6 +48,14 @@ export async function exportIssuanceDataAction(filters) {
   } else if (view === 'history') {
     query = query.eq('status', 'Returned')
     if (type) query = query.eq('issuance_type', type)
+  }
+
+  if (condition) {
+    if (view === 'history') {
+      query = query.eq('condition_on_return', condition)
+    } else {
+      query = query.eq('condition_on_issue', condition)
+    }
   }
 
   if (search) {
@@ -111,6 +121,10 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
     }
   }
 
+  revalidatePath('/issuance')
+  revalidatePath('/issuance/assigned')
+  revalidatePath('/issuance/history')
+  revalidatePath('/inventory')
   redirect(basePath)
 }
 
@@ -119,12 +133,12 @@ export async function processReturnAction(formData) {
 
   const issuanceId = formData.get('issuance_id')
   const basePath = formData.get('base_path') || '/issuance'
-  const conditionOnReturn = formData.get('condition_on_return') || 'Good'
-  const returnedQty = parseInt(formData.get('returned_quantity') || '1', 10)
+  const conditionOnReturn = String(formData.get('condition_on_return') || 'Good').trim()
+  const affectedQty = Math.max(1, parseInt(formData.get('returned_quantity') || '1', 10))
 
   const { data: record, error: recordError } = await supabase
     .from('issuance')
-    .select('inventory_id, quantity_issued, issuance_type, status')
+    .select('inventory_id, quantity_issued, issuance_type, borrower_name, department, status')
     .eq('id', issuanceId)
     .single()
 
@@ -132,17 +146,17 @@ export async function processReturnAction(formData) {
     throw new Error('Issuance record not found.')
   }
 
-  const totalIssued = Number(record.quantity_issued)
-  const isFullyReturned = returnedQty >= totalIssued
-  const newStatus = conditionOnReturn === 'Lost' && isFullyReturned ? 'Lost' : 'Returned'
+  const totalIssued = Number(record.quantity_issued || 1)
+  const clampedAffectedQty = Math.min(affectedQty, totalIssued)
+  const nowIso = new Date().toISOString()
 
   const { error: updateIssuanceError } = await supabase
     .from('issuance')
     .update({
-      status: isFullyReturned ? newStatus : record.status,
-      return_date: new Date().toISOString(),
+      status: 'Returned',
+      return_date: nowIso,
       condition_on_return: conditionOnReturn,
-      updated_at: new Date().toISOString(),
+      updated_at: nowIso,
     })
     .eq('id', issuanceId)
 
@@ -150,55 +164,83 @@ export async function processReturnAction(formData) {
     throw new Error(updateIssuanceError.message)
   }
 
+  const needsMaintenance = ['Damaged', 'Needs Repair', 'Repair Needed'].includes(conditionOnReturn)
+  const isLost = conditionOnReturn === 'Lost'
   const mappedCondition = CONDITION_TO_INVENTORY[conditionOnReturn]
 
-  if (['Damaged', 'Needs Repair', 'Repair Needed'].includes(conditionOnReturn) && record.inventory_id) {
-    await supabase.from('maintenance').insert([
+  if (needsMaintenance && record.inventory_id) {
+    const { error: maintenanceError } = await supabase.from('maintenance').insert([
       {
         inventory_id: record.inventory_id,
-        quantity_under_repair: returnedQty,
-        issue_description: `Returned from issuance in "${conditionOnReturn}" condition.`,
+        quantity_under_repair: clampedAffectedQty,
+        issue_description: `Returned in "${conditionOnReturn}" condition by ${record.borrower_name}${
+          record.department ? ` (${record.department})` : ''
+        }.`,
         status: 'Pending',
+        reported_date: nowIso,
+        remarks: `Logged automatically from issuance return (Ref #${String(issuanceId).slice(0, 8).toUpperCase()}).`,
       },
     ])
 
-    if (mappedCondition) {
-      await supabase
-        .from('inventory')
-        .update({
-          condition_status: mappedCondition,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', record.inventory_id)
+    if (maintenanceError) {
+      console.error('Maintenance insert error:', maintenanceError.message)
+      throw new Error(`Failed to log maintenance record: ${maintenanceError.message}`)
     }
   }
 
-  if (record.inventory_id && record.issuance_type === 'Borrowed') {
-    const qtyToRestore = ['Damaged', 'Lost', 'Needs Repair', 'Repair Needed'].includes(conditionOnReturn)
-      ? Math.max(0, totalIssued - returnedQty)
-      : totalIssued
+  if (record.inventory_id) {
+    const { data: inv } = await supabase
+      .from('inventory')
+      .select('quantity, status')
+      .eq('id', record.inventory_id)
+      .single()
 
-    if (qtyToRestore > 0) {
-      const { data: inv } = await supabase
+    if (inv) {
+      const qtyToRestore =
+        record.issuance_type === 'Borrowed'
+          ? needsMaintenance || isLost
+            ? Math.max(0, totalIssued - clampedAffectedQty)
+            : totalIssued
+          : 0
+
+      const nextQty = Number(inv.quantity || 0) + qtyToRestore
+
+      let nextStatus = inv.status
+      if (nextQty > 0) {
+        nextStatus = 'Available'
+      } else if (needsMaintenance) {
+        nextStatus = 'Maintenance'
+      } else if (isLost) {
+        nextStatus = 'Lost'
+      }
+
+      const inventoryUpdate = {
+        quantity: nextQty,
+        status: nextStatus,
+        updated_at: nowIso,
+      }
+
+      if (mappedCondition) {
+        inventoryUpdate.condition_status = mappedCondition
+      }
+
+      const { error: invUpdateError } = await supabase
         .from('inventory')
-        .select('quantity')
+        .update(inventoryUpdate)
         .eq('id', record.inventory_id)
-        .single()
 
-      if (inv) {
-        const restoredQty = Number(inv.quantity) + qtyToRestore
-        await supabase
-          .from('inventory')
-          .update({
-            quantity: restoredQty,
-            status: 'Available',
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', record.inventory_id)
+      if (invUpdateError) {
+        console.error('Inventory update error:', invUpdateError.message)
+        throw new Error(invUpdateError.message)
       }
     }
   }
 
+  revalidatePath('/issuance')
+  revalidatePath('/issuance/assigned')
+  revalidatePath('/issuance/history')
+  revalidatePath('/maintenance')
+  revalidatePath('/inventory')
   redirect(basePath)
 }
 
@@ -293,5 +335,7 @@ export async function updateIssuanceAction(formData) {
     throw new Error(updateError.message)
   }
 
+  revalidatePath('/issuance')
+  revalidatePath('/issuance/assigned')
   redirect(basePath)
 }

@@ -197,7 +197,7 @@ export default function IssuanceForm({ action, inventoryItems }) {
       </div>
 
       <div className="d-flex justify-content-end align-items-center gap-3 pt-4 mt-4 border-top">
-        <Link href="/issuance" className="btn btn-outline-secondary px-4 py-2 fw-semibold rounded-3 text-decoration-none small">
+        <Link href="/issuance" className="btn outline-none px-4 py-2 fw-semibold rounded-3 text-decoration-none small">
           Cancel
         </Link>
         <button type="submit" className="btn btn-dark px-4 py-2 fw-semibold rounded-3 small">

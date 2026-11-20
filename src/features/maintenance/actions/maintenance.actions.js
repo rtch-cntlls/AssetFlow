@@ -1,7 +1,11 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+
+const ACTIVE_STATUSES = ['Pending', 'Pending Inspection', 'In Progress']
+const HISTORY_STATUSES = ['Repaired', 'Condemned', 'Resolved']
 
 export async function processRepairAction(formData) {
   const supabase = await createClient()
@@ -11,6 +15,7 @@ export async function processRepairAction(formData) {
   const basePath = formData.get('base_path') || '/maintenance'
   const repairCost = parseFloat(formData.get('repair_cost') || '0')
   const repairAction = formData.get('repair_action') || ''
+  const nowIso = new Date().toISOString()
 
   const { data: maintenanceRecord, error: maintenanceError } = await supabase
     .from('maintenance')
@@ -30,7 +35,8 @@ export async function processRepairAction(formData) {
       status: 'Repaired',
       repair_cost: repairCost,
       repair_action: repairAction,
-      completion_date: new Date().toISOString(),
+      resolved_date: nowIso,
+      updated_at: nowIso,
     })
     .eq('id', maintenanceId)
 
@@ -54,11 +60,15 @@ export async function processRepairAction(formData) {
           quantity: restoredQuantity,
           status: 'Available',
           condition_status: 'Good',
+          updated_at: nowIso,
         })
         .eq('id', inventoryId)
     }
   }
 
+  revalidatePath('/maintenance')
+  revalidatePath('/maintenance/history')
+  revalidatePath('/inventory')
   redirect(basePath)
 }
 
@@ -67,9 +77,14 @@ export async function setInRepairAction(id, basePath = '/maintenance') {
 
   await supabase
     .from('maintenance')
-    .update({ status: 'In Progress' })
+    .update({
+      status: 'In Progress',
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', id)
 
+  revalidatePath('/maintenance')
+  revalidatePath('/maintenance/history')
   redirect(basePath)
 }
 
@@ -79,21 +94,35 @@ export async function processDisposalFromMaintenanceAction(formData) {
   const maintenanceId = formData.get('maintenance_id')
   const inventoryId = formData.get('inventory_id')
   const basePath = formData.get('base_path') || '/maintenance'
-  const assetName = formData.get('asset_name') || 'Unknown Asset'
   const disposalMethod = formData.get('disposal_method') || 'Scrapped'
-  const appraisalValue = parseFloat(formData.get('appraisal_value') || '0')
-  const disposalReason = formData.get('disposal_reason') || ''
-  const quantityDisposed = parseInt(formData.get('quantity') || '1', 10)
+  const disposalReason = String(formData.get('disposal_reason') || '').trim()
+  const quantityDisposed = Math.max(1, parseInt(formData.get('quantity') || '1', 10))
+  const nowIso = new Date().toISOString()
 
-  const { data: userData } = await supabase.auth.getUser()
-  const userId = userData?.user?.id || null
+  if (!inventoryId) {
+    throw new Error('Inventory item ID is required to log a disposal record.')
+  }
+
+  const { data: maintenanceRecord, error: maintFetchError } = await supabase
+    .from('maintenance')
+    .select('id, quantity_under_repair')
+    .eq('id', maintenanceId)
+    .single()
+
+  if (maintFetchError || !maintenanceRecord) {
+    throw new Error('Maintenance record not found.')
+  }
+
+  const maxDisposables = Math.max(1, Number(maintenanceRecord.quantity_under_repair || 1))
+  const finalQty = Math.min(quantityDisposed, maxDisposables)
 
   const { error: updateMaintError } = await supabase
     .from('maintenance')
     .update({
       status: 'Condemned',
-      remarks: disposalReason,
-      completion_date: new Date().toISOString(),
+      remarks: disposalReason || null,
+      resolved_date: nowIso,
+      updated_at: nowIso,
     })
     .eq('id', maintenanceId)
 
@@ -104,22 +133,37 @@ export async function processDisposalFromMaintenanceAction(formData) {
   const { error: disposalError } = await supabase
     .from('disposal_log')
     .insert({
-      inventory_id: inventoryId || null,
-      maintenance_id: maintenanceId,
-      asset_name: assetName,
-      disposal_reason: disposalReason,
+      inventory_id: inventoryId,
+      quantity_disposed: finalQty,
       disposal_method: disposalMethod,
-      appraisal_value: appraisalValue,
-      quantity: quantityDisposed,
-      remarks: disposalReason,
-      authorized_by: userId,
-      authorized_date: new Date().toISOString(),
+      reason: disposalReason || null,
+      disposal_date: nowIso,
     })
 
   if (disposalError) {
     throw new Error(disposalError.message)
   }
 
+  const { data: invItem } = await supabase
+    .from('inventory')
+    .select('quantity, status')
+    .eq('id', inventoryId)
+    .single()
+
+  if (invItem && Number(invItem.quantity || 0) === 0) {
+    await supabase
+      .from('inventory')
+      .update({
+        status: 'Disposed',
+        updated_at: nowIso,
+      })
+      .eq('id', inventoryId)
+  }
+
+  revalidatePath('/maintenance')
+  revalidatePath('/maintenance/history')
+  revalidatePath('/disposal')
+  revalidatePath('/inventory')
   redirect(basePath)
 }
 
@@ -140,16 +184,16 @@ export async function exportMaintenanceDataAction(filters) {
       remarks,
       repair_cost,
       status,
-      scheduled_date,
-      completion_date,
+      reported_date,
+      resolved_date,
       created_at,
       inventory:inventory_id(name, asset_tag, category, room_location, unit)
     `)
 
   if (scope === 'active') {
-    query = query.in('status', ['Pending Inspection', 'In Progress'])
+    query = query.in('status', ACTIVE_STATUSES)
   } else if (scope === 'history') {
-    query = query.in('status', ['Repaired', 'Condemned'])
+    query = query.in('status', HISTORY_STATUSES)
   }
 
   if (status) {
@@ -163,10 +207,12 @@ export async function exportMaintenanceDataAction(filters) {
   if (date) {
     const startOfDay = `${date}T00:00:00.000Z`
     const endOfDay = `${date}T23:59:59.999Z`
-    query = query.gte('created_at', startOfDay).lte('created_at', endOfDay)
+    const dateField = scope === 'history' ? 'resolved_date' : 'reported_date'
+    query = query.gte(dateField, startOfDay).lte(dateField, endOfDay)
   }
 
-  const { data, error } = await query.order('created_at', { ascending: false })
+  const orderField = scope === 'history' ? 'resolved_date' : 'reported_date'
+  const { data, error } = await query.order(orderField, { ascending: false })
 
   if (error) {
     console.error('Error fetching maintenance for export:', error.message)

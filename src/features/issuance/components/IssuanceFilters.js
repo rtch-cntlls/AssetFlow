@@ -4,7 +4,11 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Search, Download, FileSpreadsheet, FileText } from 'lucide-react'
 import DateFilterPicker from '@/components/ui/DateFilterPicker'
+import FilterSelect from '@/components/ui/FilterSelect'
 import { exportIssuanceDataAction } from '@/features/issuance/actions/issuance.actions'
+
+const ISSUANCE_TYPE_OPTIONS = ['Borrowed', 'Assigned']
+const CONDITION_OPTIONS = ['New', 'Good', 'Fair', 'Needs Repair', 'Damaged', 'Lost']
 
 export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
   const router = useRouter()
@@ -12,7 +16,9 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
 
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
   const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
-  
+  const [selectedType, setSelectedType] = useState(searchParams?.type || '')
+  const [selectedCondition, setSelectedCondition] = useState(searchParams?.condition || '')
+
   const [isExportOpen, setIsExportOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const exportDropdownRef = useRef(null)
@@ -27,44 +33,66 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleSearch = (query) => {
-    setSearchQuery(query)
+  const updateUrlParam = (key, value) => {
     const params = new URLSearchParams(window.location.search)
-    if (query) {
-      params.set('search', query)
+    if (value) {
+      params.set(key, value)
     } else {
-      params.delete('search')
+      params.delete(key)
     }
     params.delete('page')
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+  }
+
+  const handleSearch = (query) => {
+    setSearchQuery(query)
+    updateUrlParam('search', query)
   }
 
   const handleDateChange = (dateStr) => {
     setSelectedDate(dateStr)
-    const params = new URLSearchParams(window.location.search)
-    if (dateStr) {
-      params.set('date', dateStr)
-    } else {
-      params.delete('date')
-    }
-    params.delete('page')
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+    updateUrlParam('date', dateStr)
   }
 
-  const formatDateString = (dateString) => {
+  const handleTypeChange = (type) => {
+    setSelectedType(type)
+    updateUrlParam('type', type)
+  }
+
+  const handleConditionChange = (condition) => {
+    setSelectedCondition(condition)
+    updateUrlParam('condition', condition)
+  }
+
+  const formatDateString = (dateString, includeTime = true) => {
     if (!dateString) return 'N/A'
     try {
       return new Intl.DateTimeFormat('en-PH', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        hour12: true,
+        ...(includeTime ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
       }).format(new Date(dateString))
     } catch {
       return dateString
     }
+  }
+
+  const escapeCSV = (value) => {
+    if (value === null || value === undefined) return '""'
+    const str = String(value).replace(/"/g, '""')
+    return `"${str}"`
+  }
+
+  const triggerDownload = (blob, filename) => {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', filename)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   const handleExportCSV = async () => {
@@ -74,6 +102,8 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
       const items = await exportIssuanceDataAction({
         search: searchQuery,
         date: selectedDate,
+        type: view === 'history' ? selectedType : '',
+        condition: selectedCondition,
         view,
       })
 
@@ -92,43 +122,37 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
         'Status',
         'Condition on Issue',
         'Condition on Return',
+        'Remarks',
       ]
-
-      const escapeCSV = (value) => {
-        if (value === null || value === undefined) return '""'
-        const str = String(value).replace(/"/g, '""')
-        return `"${str}"`
-      }
 
       const rows = items.map((item) => [
         escapeCSV(item.inventory?.name || 'Unknown Asset'),
         escapeCSV(item.inventory?.asset_tag || 'No Tag'),
         escapeCSV(item.inventory?.category || 'N/A'),
-        escapeCSV(item.quantity_issued),
+        escapeCSV(item.quantity_issued ?? 1),
         escapeCSV(item.inventory?.unit || 'pcs'),
-        escapeCSV(item.issuance_type),
-        escapeCSV(item.borrower_name),
-        escapeCSV(item.department),
-        escapeCSV(item.issue_date ? new Date(item.issue_date).toLocaleString() : 'N/A'),
-        escapeCSV(item.due_date ? new Date(item.due_date).toLocaleDateString() : 'Permanent'),
-        escapeCSV(item.return_date ? new Date(item.return_date).toLocaleString() : 'N/A'),
-        escapeCSV(item.status),
+        escapeCSV(item.issuance_type || 'N/A'),
+        escapeCSV(item.borrower_name || 'N/A'),
+        escapeCSV(item.department || 'N/A'),
+        escapeCSV(item.issue_date ? formatDateString(item.issue_date) : 'N/A'),
+        escapeCSV(
+          item.issuance_type === 'Assigned'
+            ? 'Permanent'
+            : item.due_date
+            ? formatDateString(item.due_date, false)
+            : 'N/A'
+        ),
+        escapeCSV(item.return_date ? formatDateString(item.return_date) : 'N/A'),
+        escapeCSV(item.status || 'N/A'),
         escapeCSV(item.condition_on_issue || 'N/A'),
         escapeCSV(item.condition_on_return || 'N/A'),
+        escapeCSV(item.remarks || ''),
       ])
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-
-      const link = document.createElement('a')
       const dateStr = new Date().toISOString().split('T')[0]
-      link.href = url
-      link.setAttribute('download', `AssetFlow_${view}_report_${dateStr}.csv`)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      triggerDownload(blob, `AssetFlow_${view}_report_${dateStr}.csv`)
     } finally {
       setIsExporting(false)
     }
@@ -141,6 +165,8 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
       const items = await exportIssuanceDataAction({
         search: searchQuery,
         date: selectedDate,
+        type: view === 'history' ? selectedType : '',
+        condition: selectedCondition,
         view,
       })
 
@@ -153,19 +179,44 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
         year: 'numeric',
       }).format(new Date())
 
-      const reportTitle = view === 'assigned' ? 'Permanent Asset Assignments Report' : view === 'history' ? 'Issuance & Return History Report' : 'Active Borrowed Assets Report'
+      const reportTitle =
+        view === 'assigned'
+          ? 'Permanent Asset Assignments Report'
+          : view === 'history'
+          ? 'Issuance & Return History Report'
+          : 'Active Borrowed Assets Report'
 
       const tableRows = items
         .map(
           (item) => `
           <tr>
-            <td><strong>${item.inventory?.name || 'Unknown Asset'}</strong><br/><span style="color: #64748b; font-size: 10px;">Tag: ${item.inventory?.asset_tag || 'No Tag'}</span></td>
-            <td>${item.borrower_name || ''}<br/><span style="color: #64748b; font-size: 10px;">${item.department || ''}</span></td>
-            <td>${item.issuance_type || ''}</td>
-            <td style="text-align: right;">${item.quantity_issued} ${item.inventory?.unit || 'pcs'}</td>
+            <td>
+              <strong>${item.inventory?.name || 'Unknown Asset'}</strong><br/>
+              <span style="color: #64748b; font-size: 10px;">Tag: ${item.inventory?.asset_tag || 'No Tag'}</span>
+            </td>
+            <td>
+              ${item.borrower_name || 'N/A'}<br/>
+              <span style="color: #64748b; font-size: 10px;">${item.department || 'No Dept'}</span>
+            </td>
+            <td>${item.issuance_type || 'N/A'}</td>
+            <td style="text-align: right;">${item.quantity_issued ?? 1} ${item.inventory?.unit || 'pcs'}</td>
             <td>${formatDateString(item.issue_date)}</td>
-            <td>${view === 'history' ? formatDateString(item.return_date) : (item.issuance_type === 'Assigned' ? 'Permanent' : formatDateString(item.due_date))}</td>
-            <td>${view === 'history' ? `${item.condition_on_issue || 'N/A'} / ${item.condition_on_return || 'N/A'}` : (item.condition_on_issue || 'Good')}</td>
+            <td>
+              ${
+                view === 'history'
+                  ? formatDateString(item.return_date)
+                  : item.issuance_type === 'Assigned'
+                  ? 'Permanent'
+                  : formatDateString(item.due_date, false)
+              }
+            </td>
+            <td>
+              ${
+                view === 'history'
+                  ? `${item.condition_on_issue || 'N/A'} → ${item.condition_on_return || 'N/A'}`
+                  : item.condition_on_issue || 'Good'
+              }
+            </td>
           </tr>
         `
         )
@@ -228,10 +279,10 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
   return (
     <div className="mb-4">
       <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div style={{ width: '600px', maxWidth: '100%' }}>
+        <div style={{ width: '520px', maxWidth: '100%' }}>
           <div
             className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-            style={{ height: '42px', borderColor: '#cbd5e1' }}
+            style={{ height: '42px' }}
           >
             <span className="text-muted d-flex align-items-center me-2">
               <Search size={16} />
@@ -247,11 +298,29 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
           </div>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          {view === 'history' && (
+            <FilterSelect
+              value={selectedType}
+              onChange={handleTypeChange}
+              options={ISSUANCE_TYPE_OPTIONS}
+              placeholder="All Types"
+              minWidth="140px"
+            />
+          )}
+
+          <FilterSelect
+            value={selectedCondition}
+            onChange={handleConditionChange}
+            options={CONDITION_OPTIONS}
+            placeholder={view === 'history' ? 'All Return Conditions' : 'All Conditions'}
+            minWidth="165px"
+          />
+
           <DateFilterPicker
             value={selectedDate}
             onChange={handleDateChange}
-            placeholder="Filter by date"
+            placeholder={view === 'history' ? 'Filter by return date' : 'Filter by issue date'}
           />
 
           <div className="position-relative" ref={exportDropdownRef}>

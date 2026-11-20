@@ -12,20 +12,17 @@ export async function exportDisposalDataAction(filters) {
     .from('disposal_log')
     .select(`
       id,
-      asset_name,
-      disposal_reason,
+      inventory_id,
+      quantity_disposed,
       disposal_method,
-      appraisal_value,
-      quantity,
-      remarks,
-      authorized_date,
+      reason,
+      disposal_date,
       created_at,
-      inventory:inventory_id(asset_tag, category, room_location, unit),
-      authorizer:authorized_by(full_name, email)
+      inventory:inventory_id(name, asset_tag, category, room_location, unit, price)
     `)
 
   if (search) {
-    query = query.or(`asset_name.ilike.%${search}%,disposal_reason.ilike.%${search}%`)
+    query = query.ilike('reason', `%${search}%`)
   }
   if (method) {
     query = query.eq('disposal_method', method)
@@ -33,15 +30,24 @@ export async function exportDisposalDataAction(filters) {
   if (date) {
     const startOfDay = `${date}T00:00:00.000Z`
     const endOfDay = `${date}T23:59:59.999Z`
-    query = query.gte('authorized_date', startOfDay).lte('authorized_date', endOfDay)
+    query = query.gte('disposal_date', startOfDay).lte('disposal_date', endOfDay)
   }
 
-  const { data, error } = await query.order('authorized_date', { ascending: false })
+  const { data, error } = await query.order('disposal_date', { ascending: false })
 
   if (error) {
     console.error('Error fetching disposal for export:', error.message)
     return []
   }
 
-  return data || []
+  const rows = data || []
+  if (!search) return rows
+
+  const q = search.toLowerCase()
+  return rows.filter((item) => {
+    const name = (item.inventory?.name || '').toLowerCase()
+    const tag = (item.inventory?.asset_tag || '').toLowerCase()
+    const reason = (item.reason || '').toLowerCase()
+    return name.includes(q) || tag.includes(q) || reason.includes(q)
+  })
 }

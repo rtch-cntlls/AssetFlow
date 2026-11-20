@@ -1,4 +1,4 @@
-import { getDisposalList, getDisposalSummaryStats } from '@/features/disposal/services/disposal.service'
+import { getDisposalList } from '@/features/disposal/services/disposal.service'
 import DisposalTable from '@/features/disposal/components/DisposalTable'
 import DisposalFilters from '@/features/disposal/components/DisposalFilters'
 import DisposalNav from '@/features/disposal/components/DisposalNav'
@@ -7,10 +7,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function DisposalPage({ searchParams }) {
   const resolvedSearchParams = await searchParams
-  const [{ items, totalPages, currentPage }, stats] = await Promise.all([
-    getDisposalList(resolvedSearchParams),
-    getDisposalSummaryStats(),
-  ])
+  const { items, totalPages, currentPage } = await getDisposalList(resolvedSearchParams)
 
   return (
     <div className="container-fluid px-0">
@@ -21,7 +18,7 @@ export default async function DisposalPage({ searchParams }) {
         </p>
       </div>
 
-      <DisposalNav totalCount={stats.totalDisposed} />
+      <DisposalNav />
 
       <DisposalFilters searchParams={resolvedSearchParams} />
 
