@@ -93,12 +93,16 @@ CREATE TABLE public.inventory_stock_logs (
 CREATE TABLE public.issuance (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     inventory_id UUID NOT NULL REFERENCES public.inventory(id) ON DELETE CASCADE,
+    issued_by UUID NULL REFERENCES public.profiles(id) ON DELETE SET NULL,
     borrower_name TEXT NOT NULL,
     department TEXT NULL,
-    issuance_type TEXT NOT NULL DEFAULT 'Standard',
+    issuance_type TEXT NOT NULL DEFAULT 'Borrowed',
     quantity_issued BIGINT NOT NULL DEFAULT 1 CHECK (quantity_issued > 0),
     status TEXT NOT NULL DEFAULT 'Issued',
+    condition_on_issue TEXT NULL DEFAULT 'Good',
+    condition_on_return TEXT NULL,
     issue_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT TIMEZONE('utc'::text, NOW()),
+    due_date TIMESTAMP WITH TIME ZONE NULL,
     return_date TIMESTAMP WITH TIME ZONE NULL,
     remarks TEXT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT TIMEZONE('utc'::text, NOW()),
@@ -146,6 +150,7 @@ CREATE INDEX idx_inventory_stock_logs_supplier_id ON public.inventory_stock_logs
 CREATE INDEX idx_issuance_inventory_id ON public.issuance(inventory_id);
 CREATE INDEX idx_maintenance_inventory_id ON public.maintenance(inventory_id);
 CREATE INDEX idx_disposal_log_inventory_id ON public.disposal_log(inventory_id);
+CREATE INDEX IF NOT EXISTS idx_issuance_issued_by ON public.issuance(issued_by);
 
 -- ==========================================
 -- 10. UPDATED_AT TRIGGER FUNCTION

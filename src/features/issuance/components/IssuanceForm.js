@@ -85,10 +85,10 @@ export default function IssuanceForm({ action, inventoryItems }) {
             </div>
 
             <div className="col-12">
-              <AssetSelector 
-                inventoryItems={inventoryItems} 
-                selectedAssetId={selectedAssetId} 
-                onSelect={setSelectedAssetId} 
+              <AssetSelector
+                inventoryItems={inventoryItems}
+                selectedAssetId={selectedAssetId}
+                onSelect={setSelectedAssetId}
               />
             </div>
 
@@ -103,6 +103,22 @@ export default function IssuanceForm({ action, inventoryItems }) {
                 min="1"
                 max={selectedAsset?.quantity || 1}
                 defaultValue="1"
+                className="form-control bg-white text-dark"
+                style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
+              />
+              {selectedAsset && (
+                <div className="form-text text-muted small">
+                  Available in stock: <strong>{selectedAsset.quantity} {selectedAsset.unit || 'pcs'}</strong> ({selectedAsset.room_location || 'No room'})
+                </div>
+              )}
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold text-dark mb-1">Remarks / Purpose</label>
+              <textarea
+                name="remarks"
+                rows="2"
+                placeholder="Optional notes, room destination, or purpose of issuance..."
                 className="form-control bg-white text-dark"
                 style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
               />
@@ -123,12 +139,12 @@ export default function IssuanceForm({ action, inventoryItems }) {
               <label className="form-label small fw-semibold text-dark mb-1">
                 {issuanceType === 'Assigned' ? 'Assigned Staff / Custodian' : 'Borrower Name'} <span className="text-danger">*</span>
               </label>
-              <input 
-                type="text" 
-                name="borrower_name" 
-                required 
-                placeholder="Dr. Maria Santos" 
-                className="form-control bg-white text-dark" 
+              <input
+                type="text"
+                name="borrower_name"
+                required
+                placeholder="Dr. Maria Santos"
+                className="form-control bg-white text-dark"
                 style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
               />
             </div>
@@ -137,12 +153,12 @@ export default function IssuanceForm({ action, inventoryItems }) {
               <label className="form-label small fw-semibold text-dark mb-1">
                 Department / Room <span className="text-danger">*</span>
               </label>
-              <input 
-                type="text" 
-                name="department" 
-                required 
-                placeholder="Science Department / Lab 102" 
-                className="form-control bg-white text-dark" 
+              <input
+                type="text"
+                name="department"
+                required
+                placeholder="Science Department / Lab 102"
+                className="form-control bg-white text-dark"
                 style={{ borderColor: '#cbd5e1', borderRadius: '6px', fontSize: '0.875rem', padding: '0.55rem 0.75rem' }}
               />
             </div>

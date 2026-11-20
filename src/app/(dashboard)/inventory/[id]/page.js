@@ -154,7 +154,6 @@ export default async function AssetDetailPage({ params }) {
           <div>
             <h2
               className="h6 fw-bold text-dark text-uppercase mb-1"
-              style={{ letterSpacing: '0.04em' }}
             >
               Stock Valuation & Procurement Details
             </h2>
@@ -261,7 +260,6 @@ export default async function AssetDetailPage({ params }) {
           <div>
             <h2
               className="h6 fw-bold text-dark text-uppercase mb-1"
-              style={{ letterSpacing: '0.04em' }}
             >
               Stock Movement & Batch Arrival Log
             </h2>
@@ -280,7 +278,7 @@ export default async function AssetDetailPage({ params }) {
             <table className="table align-middle mb-0 small">
               <thead
                 className="table-light text-uppercase text-muted border-0"
-                style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
               >
                 <tr>
                   <th className="py-2 px-2 border-0">Movement & Arrival Date</th>
@@ -309,7 +307,7 @@ export default async function AssetDetailPage({ params }) {
                             </span>
                           )}
                         </div>
-                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>
+                        <span className="text-muted d-block">
                           Received {formatDate(log.received_at || log.created_at, true)}
                         </span>
                       </td>
@@ -326,7 +324,7 @@ export default async function AssetDetailPage({ params }) {
                         <div className="fw-semibold text-dark">
                           {formatCurrency(log.unit_price, 2)}
                         </div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>
+                        <span className="text-muted">
                           {log.fund_source || 'MOOE'}
                         </span>
                       </td>
@@ -334,7 +332,7 @@ export default async function AssetDetailPage({ params }) {
                         <div className="text-dark fw-medium">
                           {log.room_location || asset.room_location || 'N/A'}
                         </div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>
+                        <span className="text-muted">
                           {log.condition_status || asset.condition_status}
                         </span>
                       </td>
@@ -342,7 +340,7 @@ export default async function AssetDetailPage({ params }) {
                         <div className="text-dark fw-medium">
                           {log.supplier?.name || 'No supplier'}
                         </div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>
+                        <span className="text-muted">
                           {log.po_reference || 'No PO ref'}
                         </span>
                       </td>
@@ -370,7 +368,6 @@ export default async function AssetDetailPage({ params }) {
           <div className="d-flex justify-content-between align-items-baseline mb-2">
             <h2
               className="h6 fw-bold text-dark text-uppercase mb-0"
-              style={{ letterSpacing: '0.04em' }}
             >
               Issuance & Assignment Log
             </h2>
@@ -386,33 +383,33 @@ export default async function AssetDetailPage({ params }) {
             <div className="table-responsive">
               <table className="table align-middle mb-0 small">
                 <thead
-                  className="text-muted border-bottom"
-                  style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                  className="table-light text-uppercase text-muted border-0"
+                  style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
                 >
                   <tr>
-                    <th className="py-2 px-0 border-0">Recipient & Department</th>
+                    <th className="py-2 px-2 border-0">Recipient & Department</th>
                     <th className="py-2 border-0">Type & Qty</th>
                     <th className="py-2 border-0">Issued</th>
-                    <th className="py-2 text-end px-0 border-0">Status</th>
+                    <th className="py-2 text-end px-2 border-0">Condition</th>
                   </tr>
                 </thead>
                 <tbody>
                   {issuances.map((iss) => (
                     <tr key={iss.id} className="border-bottom">
-                      <td className="py-2 px-0">
+                      <td className="py-2 px-2">
                         <div className="fw-semibold text-dark">{iss.borrower_name || 'Unknown'}</div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>
+                        <span className="text-muted">
                           {iss.department || 'No department'}
                         </span>
                       </td>
                       <td className="py-2 text-muted">
                         <span className="text-dark fw-medium">{iss.issuance_type || 'Standard'}</span>
-                        <span className="d-block" style={{ fontSize: '11px' }}>
+                        <span className="d-block">
                           {iss.quantity_issued || 1} {unitLabel}
                         </span>
                       </td>
-                      <td className="py-2 text-muted">{formatDate(iss.issue_date)}</td>
-                      <td className="py-2 px-0 text-end fw-semibold text-dark">{iss.status}</td>
+                      <td className="py-2 text-dark fw-semibold">{formatDate(iss.issue_date)}</td>
+                      <td className="py-2 px-2 text-end fw-semibold text-dark">{iss.condition_on_issue}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -432,7 +429,6 @@ export default async function AssetDetailPage({ params }) {
           <div className="d-flex justify-content-between align-items-baseline mb-2">
             <h2
               className="h6 fw-bold text-dark text-uppercase mb-0"
-              style={{ letterSpacing: '0.04em' }}
             >
               Maintenance & Repair History
             </h2>
@@ -448,26 +444,26 @@ export default async function AssetDetailPage({ params }) {
             <div className="table-responsive">
               <table className="table align-middle mb-0 small">
                 <thead
-                  className="text-muted border-bottom"
-                  style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                  className="table-light text-uppercase text-muted border-0"
+                  style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
                 >
                   <tr>
-                    <th className="py-2 px-0 border-0">Issue & Units</th>
+                    <th className="py-2 px-2 border-0">Issue & Units</th>
                     <th className="py-2 border-0">Stage</th>
-                    <th className="py-2 text-end px-0 border-0">Cost</th>
+                    <th className="py-2 text-end px-2 border-0">Cost</th>
                   </tr>
                 </thead>
                 <tbody>
                   {maintenanceLogs.map((m) => (
                     <tr key={m.id} className="border-bottom">
-                      <td className="py-2 px-0">
+                      <td className="py-2 px-2">
                         <div className="fw-semibold text-dark">{m.issue_description}</div>
-                        <span className="text-muted" style={{ fontSize: '11px' }}>
+                        <span className="text-muted">
                           {m.quantity_under_repair || 1} {unitLabel} • Logged {formatDate(m.created_at)}
                         </span>
                       </td>
                       <td className="py-2 text-muted fw-medium">{m.status}</td>
-                      <td className="py-2 px-0 text-end fw-semibold text-dark">
+                      <td className="py-2 px-2 text-end fw-semibold text-dark">
                         {formatCurrency(m.repair_cost, 2)}
                       </td>
                     </tr>

@@ -14,7 +14,7 @@ export default async function IssuanceHistoryPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-3">
+      <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Issuance & Return History</h1>
         <p className="text-muted small mb-0">
           Archive and logs of all successfully returned school equipment and completed property loans.

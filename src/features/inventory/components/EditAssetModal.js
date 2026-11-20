@@ -124,7 +124,7 @@ export default function EditAssetModal({ asset, onClose }) {
       onClick={() => !isSaving && onClose()}
     >
       <div
-        className="bg-white rounded-4 shadow border w-100 overflow-hidden d-flex flex-column"
+        className="bg-white rounded-4 shadow-sm border w-100 overflow-hidden d-flex flex-column"
         style={{ maxWidth: '680px', maxHeight: '90vh', borderColor: '#e2e8f0' }}
         onClick={(e) => e.stopPropagation()}
       >

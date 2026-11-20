@@ -122,7 +122,7 @@ export default function AddStockModal({ asset, suppliers = [], onClose }) {
       onClick={() => !isSaving && onClose()}
     >
       <div
-        className="bg-white rounded-4 shadow border w-100 overflow-hidden d-flex flex-column"
+        className="bg-white rounded-4 shadowp-sm border w-100 overflow-hidden d-flex flex-column"
         style={{ maxWidth: '620px', maxHeight: '90vh', borderColor: '#e2e8f0' }}
         onClick={(e) => e.stopPropagation()}
       >

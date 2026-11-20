@@ -1,8 +1,6 @@
-import { Suspense } from 'react'
 import { getSuppliersList } from '@/features/suppliers/services/suppliers.service'
 import SupplierTable from '@/features/suppliers/components/SupplierTable'
 import SupplierSearch from '@/features/suppliers/components/SupplierSearch'
-import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,9 +10,6 @@ export default async function SuppliersPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <Suspense fallback={null}>
-        <ToastQueryListener />
-      </Suspense>
 
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.02em' }}>

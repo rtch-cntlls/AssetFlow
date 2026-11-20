@@ -193,7 +193,7 @@ export async function getAvailableInventory() {
   const supabase = await createClient()
   const { data } = await supabase
     .from('inventory')
-    .select('id, name, asset_tag, quantity, unit')
+    .select('id, name, asset_tag, quantity, unit, room_location, condition_status')
     .eq('status', 'Available')
     .gt('quantity', 0)
     .order('name')
@@ -207,7 +207,7 @@ export async function getIssuanceDetails(id) {
     .select(`
       *,
       inventory:inventory_id(*),
-      issuer:issued_by(full_name, email)
+      issuer:issued_by(full_name)
     `)
     .eq('id', id)
     .single()

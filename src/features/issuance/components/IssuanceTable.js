@@ -4,10 +4,12 @@ import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, CheckCircle2, Edit3 } from 'lucide-react'
 import ReturnModal from '@/features/issuance/components/ReturnModal'
+import EditIssuanceModal from '@/features/issuance/components/EditIssuanceModal'
 
 export default function IssuanceTable({ items, totalPages, currentPage, searchParams, basePath = '/issuance' }) {
   const [openDropdownId, setOpenDropdownId] = useState(null)
   const [returnModalItem, setReturnModalItem] = useState(null)
+  const [editModalItem, setEditModalItem] = useState(null)
   const dropdownRef = useRef(null)
 
   useEffect(() => {
@@ -82,6 +84,14 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
         />
       )}
 
+      {editModalItem && (
+        <EditIssuanceModal
+          item={editModalItem}
+          basePath={basePath}
+          onClose={() => setEditModalItem(null)}
+        />
+      )}
+
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
           <table className="table align-middle mb-0">
@@ -93,7 +103,7 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                       Recipient & Dept {renderSortIcon('borrower_name')}
                     </Link>
                   </th>
-                  <th className="py-3 border-0 text-secondary" style={{ width: '22%' }}>Asset / Qty</th>
+                  <th className="py-3 border-0 text-secondary">Asset / Qty</th>
                   <th className="py-3 border-0">
                     <Link href={buildSortUrl('issue_date')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
                       Issue Date {renderSortIcon('issue_date')}
@@ -105,6 +115,7 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                     </Link>
                   </th>
                   <th className="py-3 px-4 border-0 text-secondary">Condition (Issued / Return)</th>
+                  <th className="py-3 text-end px-4 border-0 text-secondary"></th>
                 </tr>
               ) : (
                 <tr className="border-0">
@@ -140,11 +151,11 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
 
                   return isHistory ? (
                     <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-3 px-4 text-truncate">
+                      <td className="py-2 px-4 text-truncate">
                         <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
                         <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
                       </td>
-                      <td className="py-3 text-truncate">
+                      <td className="py-2 text-truncate">
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
@@ -157,21 +168,29 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 fw-semibold small text-dark text-truncate">
+                      <td className="py-2 fw-semibold small text-dark text-truncate">
                         {formatDateTime(item.issue_date)}
                       </td>
-                      <td className="py-3 fw-semibold small text-dark text-truncate">
+                      <td className="py-2 fw-semibold small text-dark text-truncate">
                         {formatDateTime(item.return_date)}
                       </td>
-                      <td className="py-3 px-4 text-truncate">
+                      <td className="py-2 px-4 text-truncate">
                         <span className="text-dark small fw-medium">
                           {item.condition_on_issue || 'N/A'} / {item.condition_on_return || 'N/A'}
                         </span>
                       </td>
+                      <td className="py-2 px-4 text-end">
+                        <Link
+                          href={`/issuance/${item.id}`}
+                          className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1"
+                        >
+                          View Details <i className="bi bi-arrow-right"></i>
+                        </Link>
+                      </td>
                     </tr>
                   ) : (
                     <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-3 px-4 text-truncate">
+                      <td className="py-2 px-4 text-truncate">
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
@@ -184,51 +203,53 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 text-truncate">
+                      <td className="py-2 text-truncate">
                         <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
                         <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
                       </td>
-                      <td className="py-3 fw-semibold small text-dark text-truncate" title={formatDateTime(item.issue_date)}>
+                      <td className="py-2 fw-semibold small text-dark text-truncate" title={formatDateTime(item.issue_date)}>
                         {formatDateTime(item.issue_date)}
                       </td>
-                      <td className="py-3 text-dark small fw-semibold text-truncate" title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
+                      <td className="py-2 text-dark small fw-semibold text-truncate" title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
                         {item.issuance_type === 'Assigned'
                           ? <span className="text-dark fst-italic">Permanent</span>
                           : formatDateTime(item.due_date)}
                       </td>
-                      <td className="py-3 text-truncate">
+                      <td className="py-2 text-truncate">
                         <span className="text-dark small fw-medium">
                           {item.condition_on_issue || 'Good'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-end">
+                      <td className="py-2 px-4 text-end">
                         <div className="d-flex align-items-center justify-content-end gap-2">
                           <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
-                            View Details <i className="bi bi-arrow-right"></i> 
+                            View Details <i className="bi bi-arrow-right"></i>
                           </Link>
 
                           <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
                             <button
                               type="button"
                               onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                              className="btn btn-sm border p-1 rounded-3 text-secondary d-flex align-items-center justify-content-center"
-                              style={{ width: '32px', height: '32px' }}
+                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
                             >
                               <MoreVertical size={18} />
                             </button>
 
                             {isDropdownOpen && (
-                              <div 
+                              <div
                                 className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
                                 style={{ width: '160px', top: '100%' }}
                               >
-                                <Link
-                                  href={`/issuance/${item.id}/edit`}
-                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
-                                  onClick={() => setOpenDropdownId(null)}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenDropdownId(null)
+                                    setEditModalItem(item)
+                                  }}
+                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
                                 >
                                   <Edit3 size={14} className="text-muted" /> Edit Issuance
-                                </Link>
+                                </button>
 
                                 {item.status !== 'Returned' && (
                                   <button
@@ -252,11 +273,11 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                 })
               ) : (
                 <tr>
-                  <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
-                     <img 
-                      src="./images/empty.svg" 
-                      alt="empty" 
-                      width={150} 
+                  <td colSpan={6} className="text-center py-5 text-muted border-0">
+                    <img
+                      src="./images/empty.svg"
+                      alt="empty"
+                      width={150}
                     />
                     <p className="mt-3 small">No issuance or assignment records found matching your criteria.</p>
                   </td>
