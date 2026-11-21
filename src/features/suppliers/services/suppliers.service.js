@@ -11,10 +11,15 @@ export async function getSuppliersList(searchParams) {
 
   let query = supabase
     .from('suppliers')
-    .select('id, name, contact_person, email, phone, address, is_active, created_at', { count: 'exact' })
+    .select(
+      'id, name, contact_person, email, phone, address, is_active, created_at, updated_at',
+      { count: 'exact' }
+    )
 
   if (search) {
-    query = query.or(`name.ilike.%${search}%,contact_person.ilike.%${search}%,email.ilike.%${search}%`)
+    query = query.or(
+      `name.ilike.%${search}%,contact_person.ilike.%${search}%,email.ilike.%${search}%`
+    )
   }
 
   const { data, count, error } = await query
@@ -35,33 +40,71 @@ export async function getSuppliersList(searchParams) {
 }
 
 export async function getSupplierDetails(id) {
+  const supplierId = Number(id)
+  if (!Number.isInteger(supplierId) || supplierId <= 0) {
+    return null
+  }
+
   const supabase = await createClient()
 
   const { data, error } = await supabase
     .from('suppliers')
     .select(`
       *,
-      procurement_logs(id, reference_number, total_cost, procurement_date),
-      stock_logs:inventory_stock_logs(
+      procurement_logs(
+        id,
+        reference_number,
+        total_cost,
+        procurement_date,
+        created_at
+      ),
+      inventory_stock_logs(
         id,
         movement_type,
         quantity_added,
         unit_price,
         fund_source,
         po_reference,
+        procurement_id,
+        purchase_date,
         received_at,
-        inventory:inventory(id, name, asset_tag, category, quantity, status, room_location)
+        created_at,
+        inventory:inventory_id(
+          id,
+          name,
+          asset_tag,
+          serial_number,
+          category,
+          quantity,
+          received_quantity,
+          unit,
+          price,
+          room_location,
+          status,
+          condition_status
+        )
       )
     `)
-    .eq('id', id)
-    .single()
+    .eq('id', supplierId)
+    .maybeSingle()
 
   if (error) {
+    console.error('Error fetching supplier details:', error.message)
     return null
   }
 
+  if (!data) {
+    return null
+  }
+
+  const sortedProcurementLogs = [...(data.procurement_logs || [])].sort((a, b) => {
+    const dateA = new Date(a.procurement_date || a.created_at || 0).getTime()
+    const dateB = new Date(b.procurement_date || b.created_at || 0).getTime()
+    return dateB - dateA
+  })
+
   const uniqueAssetsMap = new Map()
-  for (const log of data.stock_logs || []) {
+  for (const log of data.inventory_stock_logs || []) {
     if (log.inventory?.id && !uniqueAssetsMap.has(log.inventory.id)) {
       uniqueAssetsMap.set(log.inventory.id, log.inventory)
     }
@@ -69,6 +112,7 @@ export async function getSupplierDetails(id) {
 
   return {
     ...data,
+    procurement_logs: sortedProcurementLogs,
     inventory: Array.from(uniqueAssetsMap.values()),
   }
 }

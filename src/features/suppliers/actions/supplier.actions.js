@@ -33,7 +33,10 @@ export async function toggleSupplierStatusAction(id, currentStatus) {
 
   const { error } = await supabase
     .from('suppliers')
-    .update({ is_active: !currentStatus })
+    .update({
+      is_active: !currentStatus,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', id)
 
   if (error) {
@@ -41,4 +44,36 @@ export async function toggleSupplierStatusAction(id, currentStatus) {
   }
 
   revalidatePath('/suppliers')
+  revalidatePath(`/suppliers/${id}`)
+}
+
+export async function updateSupplierAction(id, payload) {
+  const supabase = await createClient()
+
+  const name = (payload?.name || '').trim()
+  if (!name) {
+    throw new Error('Supplier name is required.')
+  }
+
+  const updateData = {
+    name,
+    contact_person: (payload?.contact_person || '').trim() || null,
+    email: (payload?.email || '').trim() || null,
+    phone: (payload?.phone || '').trim() || null,
+    address: (payload?.address || '').trim() || null,
+    is_active: Boolean(payload?.is_active),
+    updated_at: new Date().toISOString(),
+  }
+
+  const { error } = await supabase
+    .from('suppliers')
+    .update(updateData)
+    .eq('id', id)
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  revalidatePath('/suppliers')
+  revalidatePath(`/suppliers/${id}`)
 }

@@ -106,31 +106,31 @@ export default async function DisposalDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="row g-4 pb-4 mb-5 border-bottom">
-        <div className="col-12 col-md-4">
+      <div className="row g-4 pb-4 mb-4 border-bottom">
+        <div className="col-12 col-md-3">
           <span
             className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.78rem', textTransform: 'uppercase' }}
+            style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
           >
             Disposed Asset Value
           </span>
           <div className="fw-bold fs-6 text-dark">{formatCurrency(disposedValue)}</div>
         </div>
 
-        <div className="col-12 col-md-4">
+        <div className="col-12 col-md-3">
           <span
             className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.78rem', textTransform: 'uppercase' }}
+            style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
           >
             Disposal Method
           </span>
           <div className="fw-bold fs-6 text-dark">{record.disposal_method || 'N/A'}</div>
         </div>
 
-        <div className="col-12 col-md-4">
+        <div className="col-12 col-md-3">
           <span
             className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.78rem', textTransform: 'uppercase' }}
+            style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
           >
             Remaining Registry Stock
           </span>
@@ -145,7 +145,7 @@ export default async function DisposalDetailPage({ params }) {
           <div className="mb-4">
             <span
               className="text-muted fw-semibold d-block mb-2"
-              style={{ fontSize: '0.78rem', textTransform: 'uppercase' }}
+              style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
             >
               Retirement Justification & Reason
             </span>
@@ -155,13 +155,6 @@ export default async function DisposalDetailPage({ params }) {
           </div>
 
           <div className="pt-4 border-top">
-            <span
-              className="text-muted fw-semibold d-block mb-3"
-              style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-            >
-              Ledger & Audit Timestamps
-            </span>
-
             <div className="row g-3 small">
               <div className="col-12 col-sm-6">
                 <div className="border-start border-2 border-dark ps-3">
@@ -189,7 +182,7 @@ export default async function DisposalDetailPage({ params }) {
 
           <div className="mt-4 pt-4 border-top">
             <span
-              className="text-dark fw-semibold d-block mb-1"
+              className="text-muted fw-semibold d-block mb-1"
               style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
             >
               Inventory Impact Summary
@@ -245,40 +238,11 @@ export default async function DisposalDetailPage({ params }) {
                   {record.inventory.category || 'Uncategorized'}
                 </dd>
 
-                <dt className="col-5 text-muted fw-normal">Location</dt>
-                <dd className="col-7 text-dark fw-semibold text-end mb-0">
-                  {record.inventory.room_location || 'Unassigned'}
-                </dd>
-
-                <dt className="col-5 text-muted fw-normal">Condition Status</dt>
-                <dd className="col-7 text-dark fw-semibold text-end mb-0">
-                  {record.inventory.condition_status || 'N/A'}
-                </dd>
-
-                <dt className="col-5 text-muted fw-normal">Inventory Status</dt>
-                <dd className="col-7 text-dark fw-semibold text-end mb-0">
-                  {record.inventory.status || 'N/A'}
-                </dd>
-
                 <dt className="col-5 text-muted fw-normal">Unit Price</dt>
                 <dd className="col-7 text-dark fw-semibold text-end mb-0">
                   {formatCurrency(unitPrice)}
                 </dd>
               </dl>
-
-              {record.inventory.description && (
-                <div className="mt-3 pt-3 border-top">
-                  <span
-                    className="text-muted fw-semibold d-block mb-1"
-                    style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                  >
-                    Asset Notes / Specs
-                  </span>
-                  <p className="text-muted small mb-0" style={{ lineHeight: '1.55' }}>
-                    {record.inventory.description}
-                  </p>
-                </div>
-              )}
             </>
           ) : (
             <p className="text-muted small mb-0">

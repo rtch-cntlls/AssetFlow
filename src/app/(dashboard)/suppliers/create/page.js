@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Building2, UserCheck, PhoneCall, MapPin, ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
@@ -40,164 +40,245 @@ export default async function CreateSupplierPage() {
     borderColor: '#cbd5e1',
     borderRadius: '6px',
     fontSize: '0.875rem',
-    padding: '0.55rem 0.75rem',
+    padding: '0.6rem 0.8rem',
   }
 
   return (
-    <div className="container-fluid px-0 pb-5 supplier-form-wrapper">
+    <div className="container-fluid px-0 pb-5">
       <Suspense fallback={null}>
         <ToastQueryListener />
       </Suspense>
 
-      <div className="mb-5">
-        <Link
-          href="/suppliers"
-          className="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 mb-3 back-link"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Suppliers</span>
-        </Link>
-        <h1 className="h3 fw-bold text-dark mb-1 page-title" style={{ letterSpacing: '-0.02em' }}>
+      <div className="pb-4 mb-5 border-bottom">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <Link
+            href="/suppliers"
+            className="text-decoration-none text-muted small d-inline-flex align-items-center gap-1"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Suppliers</span>
+          </Link>
+
+          <span className="text-muted small">NEW VENDOR ONBOARDING</span>
+        </div>
+
+        <h1 className="h4 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.025em' }}>
           Register Vendor Partner
         </h1>
         <p className="text-muted small mb-0">
-          Onboard a new supplier into AssetFlow procurement and school inventory stock records.
+          Onboard a verified supplier into AssetFlow procurement logs, purchase orders, and stock deliveries.
         </p>
       </div>
 
       <form action={createSupplierAction}>
-        <div className="row g-4 py-4 border-top">
-          <div className="col-12 col-md-4">
-            <h2 className="h6 fw-semibold text-dark mb-1">Vendor Identity</h2>
-            <p className="text-muted small mb-0 section-desc">
-              Official registered business name used across stock deliveries and purchase orders.
-            </p>
-          </div>
+        <div className="row g-5">
+          <div className="col-12 col-xl-8">
+            <div className="pb-4 mb-4 border-bottom">
+              <div className="d-flex align-items-center gap-2 mb-3">
+                <span
+                  className="text-dark fw-bold"
+                  style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                >
+                  Organization & Trade Identity
+                </span>
+              </div>
 
-          <div className="col-12 col-md-8">
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="form-label small fw-semibold text-dark mb-1">
-                  Company / Supplier Name <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="ABC Office Solutions Inc."
-                  className="form-control bg-white text-dark custom-input"
-                  style={inputStyle}
-                />
+              <div className="row g-3">
+                <div className="col-12">
+                  <label className="form-label small fw-semibold text-dark mb-1">
+                    Registered Company / Supplier Name <span className="text-danger">*</span>
+                  </label>
+                  <div className="position-relative">
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      placeholder="e.g., ABC Office Solutions Inc."
+                      className="form-control bg-white text-dark"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <div className="text-muted mt-1" style={{ fontSize: '0.75rem' }}>
+                    Appears on official purchase orders, inventory stock logs, and audit exports.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pb-4 mb-4 border-bottom">
+              <div className="d-flex align-items-center gap-2 mb-3">
+                <span
+                  className="text-dark fw-bold"
+                  style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                >
+                  Account Representative & Communications
+                </span>
+              </div>
+
+              <div className="row g-3">
+                <div className="col-12">
+                  <label className="form-label small fw-semibold text-dark mb-1">
+                    Contact Person / Account Manager
+                  </label>
+                  <input
+                    type="text"
+                    name="contact_person"
+                    placeholder="e.g., Juan Dela Cruz"
+                    className="form-control bg-white text-dark"
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div className="col-12 col-md-6">
+                  <label className="form-label small fw-semibold text-dark mb-1">
+                    Official Email Address
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="procurement@abcoffice.com"
+                    className="form-control bg-white text-dark"
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div className="col-12 col-md-6">
+                  <label className="form-label small fw-semibold text-dark mb-1">
+                    Direct Phone / Mobile Number
+                  </label>
+                  <input
+                    type="text"
+                    name="phone"
+                    placeholder="+63 912 345 6789"
+                    className="form-control bg-white text-dark"
+                    style={inputStyle}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="d-flex align-items-center gap-2 mb-3">
+                <span
+                  className="text-dark fw-bold"
+                  style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                >
+                  Dispatch & Billing Location
+                </span>
+              </div>
+
+              <div className="row g-3">
+                <div className="col-12">
+                  <label className="form-label small fw-semibold text-dark mb-1">
+                    Physical Business Address
+                  </label>
+                  <textarea
+                    name="address"
+                    rows="3"
+                    placeholder="Street, Barangay, City / Municipality, Province"
+                    className="form-control bg-white text-dark"
+                    style={inputStyle}
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="row g-4 py-4">
-          <div className="col-12 col-md-4">
-            <h2 className="h6 fw-semibold text-dark mb-1">Point of Contact</h2>
-            <p className="text-muted small mb-0 section-desc">
-              Account representative details and physical dispatch address.
-            </p>
-          </div>
+          <div className="col-12 col-xl-4">
+            <div className="ps-xl-4 border-xl-start">
+              <div className="pb-4 mb-4 border-bottom">
+                <span
+                  className="text-dark fw-bold d-block mb-3"
+                  style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                >
+                  Procurement Eligibility
+                </span>
 
-          <div className="col-12 col-md-8">
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="form-label small fw-semibold text-dark mb-1">
-                  Account Representative
-                </label>
-                <input
-                  type="text"
-                  name="contact_person"
-                  placeholder="Juan Dela Cruz"
-                  className="form-control bg-white text-dark custom-input"
-                  style={inputStyle}
-                />
+                <div className="form-check form-switch">
+                  <input
+                    type="checkbox"
+                    name="is_active"
+                    defaultChecked
+                    id="is_active"
+                    className="form-check-input"
+                    style={{ cursor: 'pointer' }}
+                  />
+                  <label
+                    htmlFor="is_active"
+                    className="form-check-label small fw-semibold text-dark"
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Active Vendor Partner
+                  </label>
+                </div>
+
+                <p className="text-muted small mt-2 mb-0" style={{ lineHeight: '1.55' }}>
+                  When active, this supplier is selectable during new asset intake, stock restocking, and PO logging.
+                </p>
               </div>
 
-              <div className="col-12 col-md-6">
-                <label className="form-label small fw-semibold text-dark mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="procurement@abcoffice.com"
-                  className="form-control bg-white text-dark custom-input"
-                  style={inputStyle}
-                />
+              <div className="pb-4 mb-4 border-bottom">
+                <span
+                  className="text-dark fw-bold d-block mb-3"
+                  style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+                >
+                  Onboarding Guidelines
+                </span>
+
+                <ul className="list-unstyled d-flex flex-column gap-3 small mb-0">
+                  <li className="d-flex align-items-center gap-2">
+                    <Building2 size={15} className="text-dark mt-1 flex-shrink-0" />
+                    <span className="text-muted" style={{ lineHeight: '1.5' }}>
+                      Use the vendor’s <strong className="text-dark">legal trade name</strong> to avoid duplicate entries across procurement reports.
+                    </span>
+                  </li>
+
+                  <li className="d-flex align-items-center gap-2">
+                    <UserCheck size={15} className="text-dark mt-1 flex-shrink-0" />
+                    <span className="text-muted" style={{ lineHeight: '1.5' }}>
+                      Assign a dedicated <strong className="text-dark">account representative</strong> for faster delivery and warranty follow-ups.
+                    </span>
+                  </li>
+
+                  <li className="d-flex align-items-center gap-2">
+                    <PhoneCall size={15} className="text-dark mt-1 flex-shrink-0" />
+                    <span className="text-muted" style={{ lineHeight: '1.5' }}>
+                      Include both <strong className="text-dark">email and phone</strong> details for purchase order dispatch.
+                    </span>
+                  </li>
+
+                  <li className="d-flex align-items-center gap-2">
+                    <MapPin size={15} className="text-dark mt-1 flex-shrink-0" />
+                    <span className="text-muted" style={{ lineHeight: '1.5' }}>
+                      Record the <strong className="text-dark">warehouse or office address</strong> for return-to-vendor logistics.
+                    </span>
+                  </li>
+
+                  <li className="d-flex align-items-center gap-2">
+                    <ShieldCheck size={15} className="text-dark mt-1 flex-shrink-0" />
+                    <span className="text-muted" style={{ lineHeight: '1.5' }}>
+                      Partner status can be toggled anytime from the supplier’s profile without affecting historical PO logs.
+                    </span>
+                  </li>
+                </ul>
               </div>
 
-              <div className="col-12 col-md-6">
-                <label className="form-label small fw-semibold text-dark mb-1">
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  name="phone"
-                  placeholder="+63 912 345 6789"
-                  className="form-control bg-white text-dark custom-input"
-                  style={inputStyle}
-                />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label small fw-semibold text-dark mb-1">
-                  Business Address
-                </label>
-                <textarea
-                  name="address"
-                  rows="2"
-                  placeholder="123 Business Rd, Cebu City"
-                  className="form-control bg-white text-dark custom-input"
-                  style={inputStyle}
-                />
+              <div className="d-flex flex-column gap-2">
+                <button
+                  type="submit"
+                  className="btn btn-dark w-100 py-2 fw-semibold rounded-3 small"
+                >
+                  Register Vendor Partner
+                </button>
+                <Link
+                  href="/suppliers"
+                  className="btn outline-none w-100 py-2 fw-semibold rounded-3 text-decoration-none small"
+                >
+                  Cancel
+                </Link>
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="row g-4 py-4">
-          <div className="col-12 col-md-4">
-            <h2 className="h6 fw-semibold text-dark mb-1">Procurement Status</h2>
-            <p className="text-muted small mb-0 section-desc">
-              Control whether this partner can receive new stock batches and purchase orders immediately.
-            </p>
-          </div>
-
-          <div className="col-12 col-md-8 d-flex align-items-center">
-            <div className="form-check">
-              <input
-                type="checkbox"
-                name="is_active"
-                defaultChecked
-                id="is_active"
-                className="form-check-input custom-checkbox"
-              />
-              <label htmlFor="is_active" className="form-check-label small fw-medium text-dark">
-                Active Vendor Partner
-              </label>
-              <div className="text-muted small checkbox-subtext">
-                Available for selection when registering assets, adding stock, or logging procurement.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="d-flex justify-content-end align-items-center gap-3 pt-4 mt-2 border-top">
-          <Link
-            href="/suppliers"
-            className="btn outline-none px-4 py-2 fw-semibold rounded-3 text-decoration-none small"
-          >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            className="btn btn-primary px-4 py-2 fw-semibold rounded-3 small"
-          >
-            Save Supplier
-          </button>
         </div>
       </form>
     </div>

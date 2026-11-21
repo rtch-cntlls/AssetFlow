@@ -6,10 +6,12 @@ import { MoreVertical, Edit3, Power, ArrowUpDown, ArrowUp, ArrowDown } from 'luc
 import { toggleSupplierStatusAction } from '@/features/suppliers/actions/supplier.actions'
 import { useToast } from '@/components/ui/ToastProvider'
 import { CustomConfirmModal } from '@/components/ui/CustomConfirmModal'
+import EditSupplierModal from '@/features/suppliers/components/EditSupplierModal'
 
 export default function SupplierTable({ items, totalPages, currentPage, searchParams }) {
   const { toast } = useToast()
   const [openDropdownId, setOpenDropdownId] = useState(null)
+  const [editingSupplier, setEditingSupplier] = useState(null)
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, currentStatus: null, name: '' })
   const dropdownRef = useRef(null)
 
@@ -97,10 +99,16 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
         onCancel={() => setConfirmModal({ isOpen: false, id: null, currentStatus: null, name: '' })}
       />
 
+      <EditSupplierModal
+        isOpen={Boolean(editingSupplier)}
+        supplier={editingSupplier}
+        onClose={() => setEditingSupplier(null)}
+      />
+
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
           <table className="table align-middle mb-0">
-            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.82rem' }}>
               <tr className="border-0">
                 <th className="py-3 px-4 border-0">
                   <Link href={buildSortUrl('name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
@@ -145,7 +153,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                       <td className="py-2 text-dark fw-semibold small">{formatDate(item.created_at)}</td>
                       <td className="py-2">
                         <span
-                          className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'primary' : 'danger'} border-0 px-3`}
+                          className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'dark' : 'dark'} border-0 px-3`}
                           style={{ fontSize: '0.8rem' }}
                         >
                           {item.is_active ? 'Active' : 'Inactive'}
@@ -164,8 +172,8 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                             <button
                               type="button"
                               onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
-                            >
+                               className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
+                             >
                               <MoreVertical size={18} />
                             </button>
 
@@ -174,13 +182,16 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                                 className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
                                 style={{ width: '160px', top: '100%' }}
                               >
-                                <Link
-                                  href={`/suppliers/${item.id}/edit`}
-                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark text-decoration-none"
-                                  onClick={() => setOpenDropdownId(null)}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenDropdownId(null)
+                                    setEditingSupplier(item)
+                                  }}
+                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
                                 >
                                   <Edit3 size={14} className="text-muted" /> Edit Supplier
-                                </Link>
+                                </button>
 
                                 <button
                                   type="button"

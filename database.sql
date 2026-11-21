@@ -140,6 +140,30 @@ CREATE TABLE public.disposal_log (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
+
+CREATE TABLE IF NOT EXISTS public.security_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL DEFAULT 'Sign In',
+    ip_address TEXT NULL,
+    user_agent TEXT NULL,
+    status TEXT NOT NULL DEFAULT 'Success',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT TIMEZONE('utc'::text, NOW())
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_logs_user ON public.security_logs(user_id);
+
+ALTER TABLE public.security_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can read their own security logs"
+ON public.security_logs FOR SELECT TO authenticated
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert their own security logs"
+ON public.security_logs FOR INSERT TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+
 -- ==========================================
 -- 9. INDEXES
 -- ==========================================
@@ -152,6 +176,7 @@ CREATE INDEX idx_issuance_inventory_id ON public.issuance(inventory_id);
 CREATE INDEX idx_maintenance_inventory_id ON public.maintenance(inventory_id);
 CREATE INDEX idx_disposal_log_inventory_id ON public.disposal_log(inventory_id);
 CREATE INDEX IF NOT EXISTS idx_issuance_issued_by ON public.issuance(issued_by);
+
 
 -- ==========================================
 -- 10. UPDATED_AT TRIGGER FUNCTION
