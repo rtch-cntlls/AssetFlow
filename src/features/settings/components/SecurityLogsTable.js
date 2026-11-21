@@ -11,73 +11,92 @@ export default function SecurityLogsTable({ logs }) {
     return ua.slice(0, 35)
   }
 
+  const formatTimestamp = (dateString) => {
+    if (!dateString) return 'N/A'
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(dateString))
+    } catch {
+      return dateString
+    }
+  }
+
+  const list = Array.isArray(logs) ? logs : []
+
   return (
-    <div className="card border-0 rounded-4 overflow-hidden bg-white shadow-sm">
-      <div className="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+    <section>
+      <div className="d-flex justify-content-between align-items-baseline mb-3">
         <div>
-          <h6 className="fw-bold text-dark mb-0">Recent Login & Security Activity</h6>
-          <span className="text-muted" style={{ fontSize: '12px' }}>
-            Audit trail of sign-ins, credential changes, and session events
+          <span
+            className="text-muted fw-semibold d-block"
+            style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
+          >
+            Account Access Audit
           </span>
+          <h2 className="h6 fw-bold text-dark mb-0 mt-0.5">Recent Security Activity</h2>
         </div>
+        <span className="text-muted small">
+          {list.length} {list.length === 1 ? 'event' : 'events'}
+        </span>
       </div>
 
       <div className="table-responsive">
-        <table className="table align-middle mb-0">
+        <table className="table align-middle mb-0 small">
           <thead
             className="table-light text-uppercase text-muted border-0"
-            style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}
+            style={{ fontSize: '0.82rem' }}
           >
-            <tr className="border-0">
-              <th className="py-3 px-4 border-0 text-secondary">Event</th>
-              <th className="py-3 border-0 text-secondary">Device / Client</th>
-              <th className="py-3 border-0 text-secondary">Source / IP Address</th>
-              <th className="py-3 border-0 text-secondary">Status</th>
-              <th className="py-3 text-end px-4 border-0 text-secondary">Timestamp</th>
+            <tr className="border-bottom">
+              <th className="py-2 ps-3 fw-semibold">Event</th>
+              <th className="py-2 fw-semibold">Device</th>
+              <th className="py-2 fw-semibold">Source / IP</th>
+              <th className="py-2 fw-semibold">Status</th>
+              <th className="py-2 pe-3 text-end fw-semibold">Timestamp</th>
             </tr>
           </thead>
           <tbody>
-            {logs && logs.length > 0 ? (
-              logs.map((log, index) => (
-                <tr key={log.id} className={index === logs.length - 1 ? 'border-0' : ''}>
-                  <td className="py-3 px-4 fw-semibold text-dark small">{log.event_type}</td>
-                  <td className="py-3 text-secondary small">
-                    <span className="d-inline-flex align-items-center gap-2">
-                      <Monitor size={14} className="text-muted" />
-                      <span>{formatUserAgent(log.user_agent)}</span>
-                    </span>
-                  </td>
-                  <td className="py-3 text-secondary small font-monospace" style={{ fontSize: '12px' }}>
-                    {log.ip_address || 'N/A'}
-                  </td>
-                  <td className="py-3">
-                    <span
-                      className={`badge bg-${
-                        log.status === 'Failed' ? 'danger' : 'success'
-                      }-subtle text-${
-                        log.status === 'Failed' ? 'danger' : 'success'
-                      } border-0`}
-                    >
-                      {log.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-end text-secondary small">
-                    {log.created_at
-                      ? new Date(log.created_at).toLocaleString([], {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })
-                      : 'N/A'}
-                  </td>
-                </tr>
-              ))
+            {list.length > 0 ? (
+              list.map((log) => {
+                const isFailed = log.status === 'Failed'
+                return (
+                  <tr
+                    key={log.id}
+                    className={`border-bottom ${isFailed ? 'table-danger bg-opacity-25' : ''}`}
+                  >
+                    <td className="py-2 ps-3 fw-semibold text-dark">{log.event_type}</td>
+                    <td className="py-2 text-dark fw-semibold">
+                      <span className="d-inline-flex align-items-center gap-2">
+                        <Monitor size={14} className="text-dark" />
+                        <span>{formatUserAgent(log.user_agent)}</span>
+                      </span>
+                    </td>
+                    <td className="py-2 text-dark fw-semibold" style={{ fontSize: '0.8rem' }}>
+                      {log.ip_address || 'N/A'}
+                    </td>
+                    <td className="py-2">
+                      <span
+                        className={`badge bg-${
+                          isFailed ? 'danger' : 'success'
+                        }-subtle text-${isFailed ? 'danger' : 'success'} border-0`}
+                      >
+                        {log.status}
+                      </span>
+                    </td>
+                    <td className="py-2 pe-3 text-end text-dark fw-semibold">
+                      {formatTimestamp(log.created_at)}
+                    </td>
+                  </tr>
+                )
+              })
             ) : (
               <tr>
-                <td colSpan="5" className="text-center py-5 text-muted border-0">
-                  <ShieldAlert size={30} className="mb-2 text-secondary opacity-50" />
+                <td colSpan="5" className="text-center py-4 text-muted border-0">
+                  <ShieldAlert size={26} className="mb-2 text-secondary opacity-50" />
                   <p className="mb-0 small">No recent security events recorded.</p>
                 </td>
               </tr>
@@ -85,6 +104,6 @@ export default function SecurityLogsTable({ logs }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   )
 }
