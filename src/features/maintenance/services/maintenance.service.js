@@ -75,6 +75,26 @@ export async function getMaintenanceList(searchParams, view = 'active') {
   }
 }
 
+export async function getMaintenanceSummaryStats() {
+  const supabase = await createClient()
+
+  const [{ count: activeCount }, { count: historyCount }] = await Promise.all([
+    supabase
+      .from('maintenance')
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_STATUSES),
+    supabase
+      .from('maintenance')
+      .select('id', { count: 'exact', head: true })
+      .in('status', HISTORY_STATUSES),
+  ])
+
+  return {
+    activeCount: activeCount || 0,
+    historyCount: historyCount || 0,
+  }
+}
+
 export async function getInventoryForMaintenance() {
   const supabase = await createClient()
   const { data } = await supabase

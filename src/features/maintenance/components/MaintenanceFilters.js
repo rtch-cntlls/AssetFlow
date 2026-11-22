@@ -4,20 +4,17 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Search, Download, FileSpreadsheet, FileText } from 'lucide-react'
 import DateFilterPicker from '@/components/ui/DateFilterPicker'
-import FilterSelect from '@/components/ui/FilterSelect'
 import { exportMaintenanceDataAction } from '@/features/maintenance/actions/maintenance.actions'
-
-const MAINTENANCE_STATUSES = [
-  'Pending',
-  'Pending Inspection',
-  'In Progress',
-  'Repaired',
-  'Condemned',
-]
 
 export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
   const router = useRouter()
   const pathname = usePathname()
+
+  const resolvedScope = pathname?.startsWith('/maintenance/history')
+    ? 'history'
+    : pathname === '/maintenance'
+    ? 'active'
+    : scope
 
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
   const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
@@ -53,11 +50,6 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
     updateUrlParams('search', query)
   }
 
-  const handleStatusChange = (status) => {
-    setSelectedStatus(status)
-    updateUrlParams('status', status)
-  }
-
   const handleDateChange = (dateStr) => {
     setSelectedDate(dateStr)
     updateUrlParams('date', dateStr)
@@ -79,16 +71,18 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
     }
   }
 
+  const getActiveFilters = () => ({
+    search: searchQuery,
+    status: selectedStatus,
+    date: selectedDate,
+    scope: resolvedScope,
+  })
+
   const handleExportCSV = async () => {
     setIsExporting(true)
     setIsExportOpen(false)
     try {
-      const items = await exportMaintenanceDataAction({
-        search: searchQuery,
-        status: selectedStatus,
-        date: selectedDate,
-        scope,
-      })
+      const items = await exportMaintenanceDataAction(getActiveFilters())
 
       const headers = [
         'Asset Name',
@@ -139,7 +133,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
       const link = document.createElement('a')
       const dateStr = new Date().toISOString().split('T')[0]
       link.href = url
-      link.setAttribute('download', `AssetFlow_maintenance_${scope}_${dateStr}.csv`)
+      link.setAttribute('download', `AssetFlow_maintenance_${resolvedScope}_${dateStr}.csv`)
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -153,12 +147,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
     setIsExporting(true)
     setIsExportOpen(false)
     try {
-      const items = await exportMaintenanceDataAction({
-        search: searchQuery,
-        status: selectedStatus,
-        date: selectedDate,
-        scope,
-      })
+      const items = await exportMaintenanceDataAction(getActiveFilters())
 
       const printWindow = window.open('', '_blank')
       if (!printWindow) return
@@ -170,7 +159,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
       }).format(new Date())
 
       const reportTitle =
-        scope === 'history'
+        resolvedScope === 'history'
           ? 'Maintenance & Repair History Report'
           : 'Active Maintenance & Repairs Report'
 
@@ -265,14 +254,6 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
         </div>
 
         <div className="d-flex align-items-center gap-2">
-          <FilterSelect
-            value={selectedStatus}
-            onChange={handleStatusChange}
-            options={MAINTENANCE_STATUSES}
-            placeholder="All Statuses"
-            minWidth="160px"
-          />
-
           <DateFilterPicker
             value={selectedDate}
             onChange={handleDateChange}

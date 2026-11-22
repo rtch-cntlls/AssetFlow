@@ -1,11 +1,39 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/utils/client-ip'
 import { getInventoryForMaintenance } from '@/features/maintenance/services/maintenance.service'
 import MaintenanceForm from '@/features/maintenance/components/MaintenanceForm'
 import MaintenanceNav from '@/features/maintenance/components/MaintenanceNav'
+import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
+
+async function logMaintenanceSecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write maintenance security log:', error.message)
+  }
+}
 
 export default async function CreateMaintenancePage() {
   const inventoryItems = await getInventoryForMaintenance()
@@ -22,23 +50,45 @@ export default async function CreateMaintenancePage() {
     const nowIso = new Date().toISOString()
 
     if (!inventoryId) {
-      throw new Error('Please select an asset to log for maintenance.')
+      await logMaintenanceSecurityEvent(supabase, 'Maintenance Log Attempt (Missing Asset)', 'Failed')
+      redirect(
+        `/maintenance/create?toast=error&msg=${encodeURIComponent(
+          'Please select an asset to log for maintenance.'
+        )}`
+      )
     }
 
     const { data: invItem, error: invFetchError } = await supabase
       .from('inventory')
-      .select('id, quantity, status')
+      .select('id, name, asset_tag, unit, quantity, status')
       .eq('id', inventoryId)
       .single()
 
     if (invFetchError || !invItem) {
-      throw new Error('Selected inventory asset could not be found.')
+      await logMaintenanceSecurityEvent(supabase, `Maintenance Log Attempt #${inventoryId}`, 'Failed')
+      redirect(
+        `/maintenance/create?toast=error&msg=${encodeURIComponent(
+          'Selected inventory asset could not be found.'
+        )}`
+      )
     }
+
+    const assetLabel = invItem.asset_tag
+      ? `${invItem.asset_tag} (${invItem.name})`
+      : invItem.name || `Asset #${invItem.id}`
+    const unitLabel = invItem.unit || 'pcs'
 
     const currentQty = Number(invItem.quantity || 0)
     if (!isResolved && qtyUnderRepair > currentQty) {
-      throw new Error(
-        `Cannot log ${qtyUnderRepair} item(s) under repair. Only ${currentQty} available in stock.`
+      await logMaintenanceSecurityEvent(
+        supabase,
+        `Maintenance Log Over-Stock for ${assetLabel} (${qtyUnderRepair}/${currentQty})`,
+        'Failed'
+      )
+      redirect(
+        `/maintenance/create?toast=error&msg=${encodeURIComponent(
+          `Cannot log ${qtyUnderRepair} item(s) under repair. Only ${currentQty} available in stock.`
+        )}`
       )
     }
 
@@ -59,7 +109,12 @@ export default async function CreateMaintenancePage() {
 
     if (error) {
       console.error('Maintenance insert error:', error.message)
-      throw new Error(error.message)
+      await logMaintenanceSecurityEvent(
+        supabase,
+        `Maintenance Log for ${assetLabel} (${status})`,
+        'Failed'
+      )
+      redirect(`/maintenance/create?toast=error&msg=${encodeURIComponent(error.message)}`)
     }
 
     if (!isResolved) {
@@ -76,18 +131,35 @@ export default async function CreateMaintenancePage() {
 
       if (updateError) {
         console.error('Inventory maintenance update error:', updateError.message)
-        throw new Error(updateError.message)
+        await logMaintenanceSecurityEvent(
+          supabase,
+          `Inventory Stock Sync for Maintenance (${assetLabel})`,
+          'Failed'
+        )
+        redirect(`/maintenance/create?toast=error&msg=${encodeURIComponent(updateError.message)}`)
       }
     }
+
+    await logMaintenanceSecurityEvent(
+      supabase,
+      `Logged Maintenance (${status}) for ${qtyUnderRepair} ${unitLabel} of ${assetLabel}`,
+      'Success'
+    )
 
     revalidatePath('/maintenance')
     revalidatePath('/maintenance/history')
     revalidatePath('/inventory')
-    redirect('/maintenance')
+
+    const successMsg = `Logged ${qtyUnderRepair} ${unitLabel} of ${assetLabel} under maintenance (${status}).`
+    redirect(`/maintenance?toast=updated&msg=${encodeURIComponent(successMsg)}`)
   }
 
   return (
     <div className="container-fluid px-0">
+      <Suspense fallback={null}>
+        <ToastQueryListener />
+      </Suspense>
+
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Log Equipment Maintenance</h1>
         <p className="text-muted small mb-0">

@@ -3,23 +3,42 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { processRepairAction } from '@/features/maintenance/actions/maintenance.actions'
+import { useToast } from '@/components/ui/ToastProvider'
 
 export default function RepairModal({ item, basePath = '/maintenance', onClose }) {
+  const { toast } = useToast()
   const [repairCost, setRepairCost] = useState(item.repair_cost ?? '')
   const [repairAction, setRepairAction] = useState(item.repair_action ?? '')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
+
+  const assetName = item.inventory?.name || 'Asset'
+  const assetTag = item.inventory?.asset_tag || 'No Tag'
 
   const handleSubmit = async (formData) => {
     setIsSubmitting(true)
-    setErrorMsg('')
     try {
       await processRepairAction(formData)
+      toast({
+        type: 'success',
+        title: 'Repair Completed',
+        message: `Marked ${assetName} (${assetTag}) as repaired and restored stock.`,
+      })
+      onClose?.()
     } catch (err) {
       if (err?.digest?.startsWith('NEXT_REDIRECT')) {
+        toast({
+          type: 'success',
+          title: 'Repair Completed',
+          message: `Marked ${assetName} (${assetTag}) as repaired and restored stock.`,
+        })
         throw err
       }
-      setErrorMsg(err?.message || 'Failed to complete repair.')
+
+      toast({
+        type: 'error',
+        title: 'Repair Failed',
+        message: err?.message || 'Failed to complete repair.',
+      })
       setIsSubmitting(false)
     }
   }
@@ -43,14 +62,8 @@ export default function RepairModal({ item, basePath = '/maintenance', onClose }
         </div>
 
         <p className="text-muted small mb-3">
-          Finalizing repair for <strong>{item.inventory?.name || 'Asset'}</strong> ({item.inventory?.asset_tag || 'No Tag'}).
+          Finalizing repair for <strong>{assetName}</strong> ({assetTag}).
         </p>
-
-        {errorMsg && (
-          <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
-            {errorMsg}
-          </div>
-        )}
 
         <form action={handleSubmit}>
           <input type="hidden" name="maintenance_id" value={item.id} />

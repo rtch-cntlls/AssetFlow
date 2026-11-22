@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, PlayCircle, CheckCircle2, Trash2 } from 'lucide-react'
-import RepairModal from '@/features/maintenance/components/RepairModal'
-import DisposalModal from '@/features/maintenance/components/DisposalModal'
+import RepairModal from '@/features/maintenance/components/modal/RepairModal'
+import DisposalModal from '@/features/maintenance/components/modal/DisposalModal'
 import { setInRepairAction } from '@/features/maintenance/actions/maintenance.actions'
 
 export default function MaintenanceTable({ items, totalPages, currentPage, searchParams, basePath = '/maintenance' }) {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { processDisposalFromMaintenanceAction } from '@/features/maintenance/actions/maintenance.actions'
+import { useToast } from '@/components/ui/ToastProvider'
 
 const DISPOSAL_METHODS = [
   { label: 'Scrapped', desc: 'Material recovery' },
@@ -12,22 +13,45 @@ const DISPOSAL_METHODS = [
 ]
 
 export default function DisposalModal({ item, basePath = '/maintenance', onClose }) {
+  const { toast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [disposalMethod, setDisposalMethod] = useState('Scrapped')
-  const [errorMsg, setErrorMsg] = useState('')
 
   const maxQty = Math.max(1, Number(item.quantity_under_repair || 1))
+  const assetName = item.inventory?.name || 'Unknown Asset'
+  const assetTag = item.inventory?.asset_tag || 'No Tag'
 
   const handleSubmit = async (formData) => {
     setIsSubmitting(true)
-    setErrorMsg('')
+    const disposedQty = Math.min(
+      Math.max(1, parseInt(formData.get('quantity') || String(maxQty), 10) || maxQty),
+      maxQty
+    )
+    const method = formData.get('disposal_method') || disposalMethod
+
     try {
       await processDisposalFromMaintenanceAction(formData)
+      toast({
+        type: 'warning',
+        title: 'Asset Disposed',
+        message: `Condemned ${disposedQty} unit(s) of ${assetName} (${assetTag}) via ${method}.`,
+      })
+      onClose?.()
     } catch (err) {
       if (err?.digest?.startsWith('NEXT_REDIRECT')) {
+        toast({
+          type: 'warning',
+          title: 'Asset Disposed',
+          message: `Condemned ${disposedQty} unit(s) of ${assetName} (${assetTag}) via ${method}.`,
+        })
         throw err
       }
-      setErrorMsg(err?.message || 'Failed to log disposal.')
+
+      toast({
+        type: 'error',
+        title: 'Disposal Failed',
+        message: err?.message || 'Failed to log disposal.',
+      })
       setIsSubmitting(false)
     }
   }
@@ -57,17 +81,11 @@ export default function DisposalModal({ item, basePath = '/maintenance', onClose
           />
         </div>
 
-        {errorMsg && (
-          <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
-            {errorMsg}
-          </div>
-        )}
-
         <form action={handleSubmit}>
           <input type="hidden" name="maintenance_id" value={item.id} />
           <input type="hidden" name="inventory_id" value={item.inventory_id || item.inventory?.id || ''} />
           <input type="hidden" name="base_path" value={basePath} />
-          <input type="hidden" name="asset_name" value={item.inventory?.name || 'Unknown Asset'} />
+          <input type="hidden" name="asset_name" value={assetName} />
           <input type="hidden" name="disposal_method" value={disposalMethod} />
 
           {maxQty <= 1 ? (
@@ -96,11 +114,11 @@ export default function DisposalModal({ item, basePath = '/maintenance', onClose
                 Target Asset
               </div>
               <div className="fw-semibold text-dark small text-truncate">
-                {item.inventory?.name || 'Unknown Asset'} {maxQty > 1 && `(Under Repair: ${maxQty})`}
+                {assetName} {maxQty > 1 && `(Under Repair: ${maxQty})`}
               </div>
             </div>
             <span className="badge bg-white text-secondary border font-monospace fw-medium px-2 py-1">
-              {item.inventory?.asset_tag || 'No Tag'}
+              {assetTag}
             </span>
           </div>
 
