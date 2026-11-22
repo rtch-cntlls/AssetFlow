@@ -1,24 +1,21 @@
 'use client'
 
-import { useActionState } from 'react'
-import { CheckCircle2, AlertCircle, LogOut } from 'lucide-react'
+import { useState, useTransition } from 'react'
 import {
-  updateAdminProfileAction,
-  updatePasswordAction,
-  signOutOtherSessionsAction,
-} from '@/features/settings/actions/settings.actions'
-
-const initialState = { error: null, success: null }
+  Edit3,
+  KeyRound,
+  LogOut,
+} from 'lucide-react'
+import { signOutOtherSessionsAction } from '@/features/settings/actions/settings.actions'
+import EditAdminProfileModal from '@/features/settings/components/EditAdminProfileModal'
+import ChangePasswordModal from '@/features/settings/components/ChangePasswordModal'
+import { useToast } from '@/components/ui/ToastProvider'
 
 export default function ProfileSecurityForms({ user, profile }) {
-  const [profileState, profileFormAction, isProfilePending] = useActionState(
-    updateAdminProfileAction,
-    initialState
-  )
-  const [passwordState, passwordFormAction, isPasswordPending] = useActionState(
-    updatePasswordAction,
-    initialState
-  )
+  const { toast } = useToast()
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
+  const [isSigningOut, startSignOutTransition] = useTransition()
 
   const formatRoleLabel = (role) => {
     if (!role) return 'Staff'
@@ -28,205 +25,188 @@ export default function ProfileSecurityForms({ user, profile }) {
       .join(' ')
   }
 
-  const inputStyle = {
-    borderColor: '#cbd5e1',
-    borderRadius: '6px',
-    fontSize: '0.875rem',
-    padding: '0.55rem 0.75rem',
+  const handleSignOutOthers = () => {
+    startSignOutTransition(async () => {
+      try {
+        await signOutOtherSessionsAction()
+        toast({
+          type: 'success',
+          title: 'Sessions Revoked',
+          message: 'Signed out of all other active sessions.',
+        })
+      } catch (err) {
+        toast({
+          type: 'error',
+          title: 'Session Action Failed',
+          message: err?.message || 'Unable to sign out other sessions.',
+        })
+      }
+    })
   }
 
+  const profileRows = [
+    {
+      label: 'Full Name',
+      value: profile?.full_name || 'Not set',
+      strong: true,
+    },
+    {
+      label: 'Email Address',
+      value: user?.email || 'N/A',
+      breakText: true,
+    },
+    {
+      label: 'Assigned Role',
+      value: formatRoleLabel(profile?.role),
+      badge: true,
+    },
+    {
+      label: 'Department / Office',
+      value: profile?.department || 'Not assigned',
+    },
+  ]
+
   return (
-    <div className="row g-5">
-      <div className="col-12 col-xl-6">
-        <div className="pb-3 mb-3 border-bottom">
-          <span
-            className="text-muted fw-semibold d-block"
-            style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-          >
-            Identity & Office Assignment
-          </span>
-          <h2 className="h6 fw-bold text-dark mb-0 mt-0.5">Profile Information</h2>
-          <p className="text-muted small mb-0 mt-1">
-            Displayed on issuance records, maintenance logs, and administrative actions.
-          </p>
-        </div>
-
-        {profileState?.error && (
-          <div className="alert alert-danger py-2 px-3 small rounded-3 border-0 d-flex align-items-center gap-2 mb-3">
-            <AlertCircle size={15} className="flex-shrink-0" />
-            <span>{profileState.error}</span>
-          </div>
-        )}
-
-        {profileState?.success && (
-          <div className="alert alert-success py-2 px-3 small rounded-3 border-0 d-flex align-items-center gap-2 mb-3">
-            <CheckCircle2 size={15} className="flex-shrink-0" />
-            <span>{profileState.success}</span>
-          </div>
-        )}
-
-        <form action={profileFormAction}>
-          <div className="row g-3">
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Full Name <span className="text-danger">*</span>
-              </label>
-              <input
-                type="text"
-                name="full_name"
-                defaultValue={profile?.full_name || ''}
-                placeholder="e.g., Juan Dela Cruz"
-                className="form-control bg-white text-dark"
-                style={inputStyle}
-                required
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Department / Office
-              </label>
-              <input
-                type="text"
-                name="department"
-                defaultValue={profile?.department || ''}
-                placeholder="e.g., Property & Supply Office"
-                className="form-control bg-white text-dark"
-                style={inputStyle}
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Account Email
-              </label>
-              <input
-                type="text"
-                value={user?.email || 'N/A'}
-                disabled
-                className="form-control bg-light text-muted"
-                style={inputStyle}
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Assigned Role
-              </label>
-              <input
-                type="text"
-                value={formatRoleLabel(profile?.role)}
-                disabled
-                className="form-control bg-light text-muted"
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div className="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-            <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-              Updated:{' '}
-              {profile?.updated_at
-                ? new Intl.DateTimeFormat('en-PH', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  }).format(new Date(profile.updated_at))
-                : 'Not recorded'}
-            </span>
-            <button
-              type="submit"
-              disabled={isProfilePending}
-              className="btn btn-dark btn-sm px-4 py-2 fw-semibold rounded-3"
-            >
-              {isProfilePending ? 'Saving...' : 'Save Profile'}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div className="col-12 col-xl-6">
-        <div className="pb-3 mb-3 border-bottom">
-          <span
-            className="text-muted fw-semibold d-block"
-            style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-          >
-            Credentials & Active Sessions
-          </span>
-          <h2 className="h6 fw-bold text-dark mb-0 mt-0.5">Password & Session Control</h2>
-          <p className="text-muted small mb-0 mt-1">
-            Use a strong password of at least 8 characters and revoke other active sessions when needed.
-          </p>
-        </div>
-
-        {passwordState?.error && (
-          <div className="alert alert-danger py-2 px-3 small rounded-3 border-0 d-flex align-items-center gap-2 mb-3">
-            <AlertCircle size={15} className="flex-shrink-0" />
-            <span>{passwordState.error}</span>
-          </div>
-        )}
-
-        {passwordState?.success && (
-          <div className="alert alert-success py-2 px-3 small rounded-3 border-0 d-flex align-items-center gap-2 mb-3">
-            <CheckCircle2 size={15} className="flex-shrink-0" />
-            <span>{passwordState.success}</span>
-          </div>
-        )}
-
-        <form action={passwordFormAction}>
-          <div className="row g-3">
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                New Password <span className="text-danger">*</span>
-              </label>
-              <input
-                type="password"
-                name="new_password"
-                required
-                minLength={8}
-                placeholder="At least 8 characters"
-                className="form-control bg-white text-dark"
-                style={inputStyle}
-              />
-            </div>
-
-            <div className="col-12 col-sm-6">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Confirm Password <span className="text-danger">*</span>
-              </label>
-              <input
-                type="password"
-                name="confirm_password"
-                required
-                minLength={8}
-                placeholder="Re-enter password"
-                className="form-control bg-white text-dark"
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
-            <form action={signOutOtherSessionsAction} className="m-0">
-              <button
-                type="submit"
-                className="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold rounded-3 d-inline-flex align-items-center gap-1.5"
+    <>
+      <div className="row g-5">
+        <div className="col-12 col-xl-7">
+          <div className="d-flex justify-content-between align-items-end pb-3 mb-2 border-bottom">
+            <div>
+              <span
+                className="text-muted fw-semibold d-block"
+                style={{ fontSize: '0.68rem', textTransform: 'uppercase' }}
               >
-                <LogOut size={13} />
-                <span>Sign out other sessions</span>
-              </button>
-            </form>
+                Identity & Office Assignment
+              </span>
+              <h2 className="h6 text-uppercase fw-bold text-dark mb-0 mt-1">Administrator Profile</h2>
+            </div>
 
             <button
-              type="submit"
-              disabled={isPasswordPending}
-              className="btn btn-dark btn-sm px-4 py-2 fw-semibold rounded-3"
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="btn btn-dark btn-sm px-3 py-1 fw-semibold rounded-3 d-inline-flex align-items-center gap-1"
+              style={{ fontSize: '0.8rem' }}
             >
-              {isPasswordPending ? 'Updating...' : 'Update Password'}
+              <Edit3 size={13} />
+              <span>Edit Profile</span>
             </button>
           </div>
-        </form>
+
+          <div className="divide-y">
+            {profileRows.map((row, idx) => {
+              const isLast = idx === profileRows.length - 1
+              return (
+                <div
+                  key={row.label}
+                  className={`d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 py-3 ${
+                    isLast ? '' : 'border-bottom'
+                  }`}
+                >
+                  <div className="d-flex align-items-center gap-2 text-muted small">
+                    <span>{row.label}</span>
+                  </div>
+
+                  <div className={`small text-sm-end ${row.breakText ? 'text-break' : ''}`}>
+                    {row.badge ? (
+                      <span
+                        className="rounded-pill fw-semibold d-inline-block"
+                        style={{
+                          fontSize: '0.74rem',
+                          backgroundColor: '#f8fafc',
+                          color: '#0f172a',
+                          border: '1px solid #cbd5e1',
+                          padding: '0.18rem 0.65rem',
+                        }}
+                      >
+                        {row.value}
+                      </span>
+                    ) : (
+                      <span
+                        className={
+                          row.strong
+                            ? 'fw-semibold text-dark'
+                            : row.muted
+                              ? 'text-muted'
+                              : 'fw-medium text-dark'
+                        }
+                      >
+                        {row.value}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="col-12 col-xl-5">
+          <div className="ps-xl-4 border-xl-start">
+            <div className="pb-3 mb-2 border-bottom">
+              <span
+                className="text-muted fw-semibold d-block"
+                style={{ fontSize: '0.68rem', textTransform: 'uppercase' }}
+              >
+                Access & Session Hygiene
+              </span>
+              <h2 className="h6 text-uppercase fw-bold text-dark mb-0 mt-1">Security Controls</h2>
+            </div>
+
+            <div className="d-flex flex-column">
+              <div className="d-flex justify-content-between align-items-start gap-3 py-3 border-bottom">
+                <div>
+                  <div className="fw-semibold text-dark small mb-0.5">Account Password</div>
+                  <p className="text-muted mb-0" style={{ fontSize: '0.78rem', lineHeight: '1.5' }}>
+                    Rotate your credentials periodically. Requires at least 8 characters.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordModalOpen(true)}
+                  className="btn btn-outline-dark btn-sm px-3 py-1 fw-semibold rounded-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
+                  style={{ fontSize: '0.78rem' }}
+                >
+                  <KeyRound size={13} />
+                  <span>Change</span>
+                </button>
+              </div>
+
+              <div className="d-flex justify-content-between align-items-start gap-3 py-3">
+                <div>
+                  <div className="fw-semibold text-dark small mb-0.5">Other Active Sessions</div>
+                  <p className="text-muted mb-0" style={{ fontSize: '0.78rem', lineHeight: '1.5' }}>
+                    Revoke sign-ins across other browsers or shared school workstations while keeping this session active.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isSigningOut}
+                  onClick={handleSignOutOthers}
+                  className="btn btn-outline-secondary btn-sm px-3 py-1 fw-semibold rounded-3 d-inline-flex align-items-center gap-1 flex-shrink-0"
+                  style={{ fontSize: '0.78rem' }}
+                >
+                  <LogOut size={13} />
+                  <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <EditAdminProfileModal
+        isOpen={isEditModalOpen}
+        user={user}
+        profile={profile}
+        onClose={() => setIsEditModalOpen(false)}
+      />
+
+      <ChangePasswordModal
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
+      />
+    </>
   )
 }

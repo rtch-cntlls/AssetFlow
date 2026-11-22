@@ -39,12 +39,6 @@ export default async function SettingsPage() {
   const failedCount = failedLogs.length
   const latestFailedLog = failedLogs[0] || null
 
-  const uniqueSources = new Set(
-    logs
-      .map((l) => l.ip_address)
-      .filter((ip) => ip && ip !== 'N/A')
-  )
-
   const initials = (data.profile?.full_name || data.user?.email || 'A')
     .split(' ')
     .filter(Boolean)
@@ -59,7 +53,7 @@ export default async function SettingsPage() {
         <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4">
           <div className="d-flex align-items-center gap-3">
             <div
-              className="rounded-3 bg-dark text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+              className="rounded-pill bg-dark text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
               style={{ width: '48px', height: '48px', fontSize: '0.95rem' }}
             >
               {initials}
@@ -89,25 +83,6 @@ export default async function SettingsPage() {
             </div>
           </div>
         </div>
-
-        <p className="text-muted small mt-3 mb-0" style={{ lineHeight: '1.55' }}>
-          {failedCount > 0 ? (
-            <>
-              Attention: <strong className="text-danger">{failedCount}</strong> failed security{' '}
-              {failedCount === 1 ? 'event was' : 'events were'} recorded in recent activity
-              {latestFailedLog?.created_at
-                ? ` (latest on ${formatDate(latestFailedLog.created_at)})`
-                : ''}
-              . Review the audit log below and rotate your password if unauthorized access is suspected.
-            </>
-          ) : (
-            <>
-              Account credentials and recent access events show no failed attempts across{' '}
-              <strong className="text-dark">{logs.length}</strong> logged{' '}
-              {logs.length === 1 ? 'event' : 'events'}.
-            </>
-          )}
-        </p>
       </div>
 
       <ProfileSecurityForms user={data.user} profile={data.profile} />

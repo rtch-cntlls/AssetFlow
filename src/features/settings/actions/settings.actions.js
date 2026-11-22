@@ -3,10 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/features/settings/utils/client-ip'
 
 async function recordSecurityEvent(supabase, userId, eventType, status = 'Success') {
   const headerList = await headers()
-  const ip = headerList.get('x-forwarded-for')?.split(',')[0]?.trim() || 'Unknown IP'
+  const ip = await getClientIpAddress()
   const userAgent = headerList.get('user-agent') || 'Unknown Browser'
 
   await supabase.from('security_logs').insert({
