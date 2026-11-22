@@ -1,8 +1,10 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { getClientIpAddress } from '@/utils/client-ip'
 
 const CONDITION_TO_INVENTORY = {
   New: 'New',
@@ -13,12 +15,50 @@ const CONDITION_TO_INVENTORY = {
   Damaged: 'Damaged',
 }
 
+function toManilaDateKey(isoString) {
+  if (!isoString) return ''
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Manila',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(isoString))
+  } catch {
+    return String(isoString).slice(0, 10)
+  }
+}
+
+async function logIssuanceActionSecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write issuance security log:', error.message)
+  }
+}
+
 export async function exportIssuanceDataAction(filters) {
   const supabase = await createClient()
-  const search = filters?.search || ''
-  const date = filters?.date || ''
-  const type = filters?.type || ''
-  const condition = filters?.condition || ''
+  const search = (filters?.search || '').trim()
+  const date = (filters?.date || '').trim()
+  const type = (filters?.type || '').trim()
+  const condition = (filters?.condition || '').trim()
   const view = filters?.view || 'borrowed'
 
   let query = supabase
@@ -37,8 +77,7 @@ export async function exportIssuanceDataAction(filters) {
       condition_on_return,
       remarks,
       created_at,
-      inventory:inventory_id(name, asset_tag, unit, category),
-      issuer:issued_by(full_name, email)
+      inventory:inventory_id(name, asset_tag, unit, category)
     `)
 
   if (view === 'borrowed') {
@@ -63,35 +102,51 @@ export async function exportIssuanceDataAction(filters) {
   }
 
   if (date) {
-    const startOfDay = `${date}T00:00:00.000Z`
-    const endOfDay = `${date}T23:59:59.999Z`
-    const dateField = view === 'history' ? 'return_date' : 'issue_date'
-    query = query.gte(dateField, startOfDay).lte(dateField, endOfDay)
+    const baseDate = new Date(`${date}T00:00:00.000Z`)
+    if (!Number.isNaN(baseDate.getTime())) {
+      const prevDay = new Date(baseDate.getTime() - 24 * 60 * 60 * 1000).toISOString()
+      const nextDay = new Date(baseDate.getTime() + 48 * 60 * 60 * 1000).toISOString()
+      const dateField = view === 'history' ? 'return_date' : 'issue_date'
+      query = query.gte(dateField, prevDay).lte(dateField, nextDay)
+    }
   }
 
   const orderByField = view === 'history' ? 'return_date' : 'created_at'
   const { data, error } = await query.order(orderByField, { ascending: false })
 
   if (error) {
-    console.error('Error fetching issuance for export:', error.message)
+    console.error('Error fetching issuance for export:', error.message, error.details)
     return []
   }
 
-  return data || []
+  let rows = data || []
+
+  if (date) {
+    const dateField = view === 'history' ? 'return_date' : 'issue_date'
+    rows = rows.filter((row) => toManilaDateKey(row[dateField]) === date)
+  }
+
+  return rows
 }
 
 export async function markAsReturnedAction(id, basePath = '/issuance') {
   const supabase = await createClient()
 
-  const { data: record } = await supabase
+  const { data: record, error: recordError } = await supabase
     .from('issuance')
-    .select('inventory_id, quantity_issued, issuance_type')
+    .select('inventory_id, quantity_issued, issuance_type, borrower_name')
     .eq('id', id)
     .single()
 
-  if (!record) return
+  if (recordError || !record) {
+    await logIssuanceActionSecurityEvent(supabase, `Quick Return Issuance #${id}`, 'Failed')
+    return
+  }
 
-  await supabase
+  const qty = Number(record.quantity_issued || 1)
+  const borrowerLabel = record.borrower_name || 'Recipient'
+
+  const { error: returnError } = await supabase
     .from('issuance')
     .update({
       status: 'Returned',
@@ -101,6 +156,15 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
     })
     .eq('id', id)
 
+  if (returnError) {
+    await logIssuanceActionSecurityEvent(
+      supabase,
+      `Marked Issuance #${id} (${borrowerLabel}) as Returned`,
+      'Failed'
+    )
+    return
+  }
+
   if (record.inventory_id && record.issuance_type === 'Borrowed') {
     const { data: inv } = await supabase
       .from('inventory')
@@ -109,7 +173,7 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
       .single()
 
     if (inv) {
-      const restoredQty = Number(inv.quantity) + Number(record.quantity_issued || 1)
+      const restoredQty = Number(inv.quantity) + qty
       await supabase
         .from('inventory')
         .update({
@@ -120,6 +184,12 @@ export async function markAsReturnedAction(id, basePath = '/issuance') {
         .eq('id', record.inventory_id)
     }
   }
+
+  await logIssuanceActionSecurityEvent(
+    supabase,
+    `Returned ${qty} unit(s) from ${borrowerLabel}`,
+    'Success'
+  )
 
   revalidatePath('/issuance')
   revalidatePath('/issuance/assigned')
@@ -143,11 +213,13 @@ export async function processReturnAction(formData) {
     .single()
 
   if (recordError || !record) {
+    await logIssuanceActionSecurityEvent(supabase, `Process Return #${issuanceId}`, 'Failed')
     throw new Error('Issuance record not found.')
   }
 
   const totalIssued = Number(record.quantity_issued || 1)
   const clampedAffectedQty = Math.min(affectedQty, totalIssued)
+  const borrowerLabel = record.borrower_name || 'Recipient'
   const nowIso = new Date().toISOString()
 
   const { error: updateIssuanceError } = await supabase
@@ -161,6 +233,11 @@ export async function processReturnAction(formData) {
     .eq('id', issuanceId)
 
   if (updateIssuanceError) {
+    await logIssuanceActionSecurityEvent(
+      supabase,
+      `Process Return for ${borrowerLabel} (${conditionOnReturn})`,
+      'Failed'
+    )
     throw new Error(updateIssuanceError.message)
   }
 
@@ -184,6 +261,11 @@ export async function processReturnAction(formData) {
 
     if (maintenanceError) {
       console.error('Maintenance insert error:', maintenanceError.message)
+      await logIssuanceActionSecurityEvent(
+        supabase,
+        `Maintenance Log from Return (${borrowerLabel})`,
+        'Failed'
+      )
       throw new Error(`Failed to log maintenance record: ${maintenanceError.message}`)
     }
   }
@@ -231,10 +313,21 @@ export async function processReturnAction(formData) {
 
       if (invUpdateError) {
         console.error('Inventory update error:', invUpdateError.message)
+        await logIssuanceActionSecurityEvent(
+          supabase,
+          `Inventory Sync on Return (${borrowerLabel})`,
+          'Failed'
+        )
         throw new Error(invUpdateError.message)
       }
     }
   }
+
+  await logIssuanceActionSecurityEvent(
+    supabase,
+    `Processed Return from ${borrowerLabel} (${clampedAffectedQty}/${totalIssued} • ${conditionOnReturn})`,
+    'Success'
+  )
 
   revalidatePath('/issuance')
   revalidatePath('/issuance/assigned')
@@ -255,14 +348,17 @@ export async function updateIssuanceAction(formData) {
   const dueDateRaw = formData.get('due_date')
 
   if (!issuanceId) {
+    await logIssuanceActionSecurityEvent(supabase, 'Update Issuance (Missing ID)', 'Failed')
     throw new Error('Issuance record ID is missing.')
   }
 
   if (!borrowerName) {
+    await logIssuanceActionSecurityEvent(supabase, `Update Issuance #${issuanceId}`, 'Failed')
     throw new Error('Borrower name is required.')
   }
 
   if (!Number.isFinite(newQty) || newQty < 1) {
+    await logIssuanceActionSecurityEvent(supabase, `Update Issuance #${issuanceId}`, 'Failed')
     throw new Error('Quantity to issue must be at least 1.')
   }
 
@@ -273,6 +369,7 @@ export async function updateIssuanceAction(formData) {
     .single()
 
   if (fetchError || !existing) {
+    await logIssuanceActionSecurityEvent(supabase, `Update Issuance #${issuanceId}`, 'Failed')
     throw new Error('Issuance record not found.')
   }
 
@@ -287,6 +384,7 @@ export async function updateIssuanceAction(formData) {
       .single()
 
     if (invError || !inv) {
+      await logIssuanceActionSecurityEvent(supabase, `Update Issuance (${borrowerName})`, 'Failed')
       throw new Error('Linked inventory item not found.')
     }
 
@@ -294,6 +392,11 @@ export async function updateIssuanceAction(formData) {
     const updatedStock = currentStock - qtyDelta
 
     if (updatedStock < 0) {
+      await logIssuanceActionSecurityEvent(
+        supabase,
+        `Update Issuance Qty for ${borrowerName} (${newQty} requested)`,
+        'Failed'
+      )
       throw new Error(
         `Cannot increase quantity by ${qtyDelta}. Only ${currentStock} additional unit(s) available in stock.`
       )
@@ -309,6 +412,7 @@ export async function updateIssuanceAction(formData) {
       .eq('id', existing.inventory_id)
 
     if (invUpdateError) {
+      await logIssuanceActionSecurityEvent(supabase, `Update Issuance (${borrowerName})`, 'Failed')
       throw new Error(invUpdateError.message)
     }
   }
@@ -332,8 +436,15 @@ export async function updateIssuanceAction(formData) {
     .eq('id', issuanceId)
 
   if (updateError) {
+    await logIssuanceActionSecurityEvent(supabase, `Updated Issuance for ${borrowerName}`, 'Failed')
     throw new Error(updateError.message)
   }
+
+  await logIssuanceActionSecurityEvent(
+    supabase,
+    `Updated Issuance for ${borrowerName} (Qty: ${newQty})`,
+    'Success'
+  )
 
   revalidatePath('/issuance')
   revalidatePath('/issuance/assigned')

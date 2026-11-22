@@ -1,12 +1,36 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/utils/client-ip'
 import { getAvailableInventory, getIssuanceSummaryStats } from '@/features/issuance/services/issuance.service'
 import IssuanceForm from '@/features/issuance/components/IssuanceForm'
 import IssuanceNav from '@/features/issuance/components/IssuanceNav'
+import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
 
 const VALID_INVENTORY_CONDITIONS = ['New', 'Good', 'Fair', 'Repair Needed', 'Damaged']
+
+async function logIssuanceSecurityEvent(supabase, userId, eventType, status = 'Success') {
+  if (!userId) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: userId,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write issuance security log:', error.message)
+  }
+}
 
 export default async function CreateIssuancePage() {
   const [inventoryItems, stats] = await Promise.all([
@@ -32,6 +56,8 @@ export default async function CreateIssuancePage() {
     }
 
     const inventoryId = formData.get('inventory_id')
+    const borrowerName = String(formData.get('borrower_name') || '').trim()
+    const department = String(formData.get('department') || '').trim() || null
     const issuanceType = formData.get('issuance_type') === 'Assigned' ? 'Assigned' : 'Borrowed'
     const quantityIssued = parseInt(formData.get('quantity_issued') || '1', 10)
     const dueDate = formData.get('due_date')
@@ -39,38 +65,64 @@ export default async function CreateIssuancePage() {
     const remarks = String(formData.get('remarks') || '').trim() || null
 
     if (!inventoryId) {
-      throw new Error('Please select an asset to issue.')
+      await logIssuanceSecurityEvent(supabase, user?.id, 'Asset Issuance Attempt (Missing Asset)', 'Failed')
+      redirect(`/issuance/create?toast=error&msg=${encodeURIComponent('Please select an asset to issue.')}`)
     }
 
     if (!Number.isFinite(quantityIssued) || quantityIssued < 1) {
-      throw new Error('Quantity to issue must be at least 1.')
+      await logIssuanceSecurityEvent(supabase, user?.id, 'Asset Issuance Attempt (Invalid Qty)', 'Failed')
+      redirect(`/issuance/create?toast=error&msg=${encodeURIComponent('Quantity to issue must be at least 1.')}`)
     }
 
     const { data: asset, error: assetError } = await supabase
       .from('inventory')
-      .select('id, quantity, status, condition_status')
+      .select('id, name, asset_tag, unit, quantity, status, condition_status')
       .eq('id', inventoryId)
       .single()
 
     if (assetError || !asset) {
       console.error('Inventory item not found:', assetError?.message)
-      throw new Error('Selected asset could not be found.')
+      await logIssuanceSecurityEvent(supabase, user?.id, `Asset Issuance Attempt #${inventoryId}`, 'Failed')
+      redirect(`/issuance/create?toast=error&msg=${encodeURIComponent('Selected asset could not be found.')}`)
     }
 
+    const assetLabel = asset.asset_tag ? `${asset.asset_tag} (${asset.name})` : asset.name || `Asset #${asset.id}`
+    const unitLabel = asset.unit || 'pcs'
+
     if (asset.status !== 'Available') {
-      throw new Error(`Cannot issue asset because its status is "${asset.status}".`)
+      await logIssuanceSecurityEvent(
+        supabase,
+        user?.id,
+        `Issuance Attempt for ${assetLabel} (${asset.status})`,
+        'Failed'
+      )
+      redirect(
+        `/issuance/create?toast=error&msg=${encodeURIComponent(
+          `Cannot issue asset because its status is "${asset.status}".`
+        )}`
+      )
     }
 
     const currentQty = Number(asset.quantity)
     if (quantityIssued > currentQty) {
-      throw new Error(`Cannot issue ${quantityIssued} items. Only ${currentQty} available in stock.`)
+      await logIssuanceSecurityEvent(
+        supabase,
+        user?.id,
+        `Over-Stock Issuance Attempt for ${assetLabel} (${quantityIssued}/${currentQty})`,
+        'Failed'
+      )
+      redirect(
+        `/issuance/create?toast=error&msg=${encodeURIComponent(
+          `Cannot issue ${quantityIssued} items. Only ${currentQty} available in stock.`
+        )}`
+      )
     }
 
     const rawData = {
       inventory_id: inventoryId,
       issued_by: validIssuerId,
-      borrower_name: String(formData.get('borrower_name') || '').trim(),
-      department: String(formData.get('department') || '').trim() || null,
+      borrower_name: borrowerName,
+      department,
       issuance_type: issuanceType,
       quantity_issued: quantityIssued,
       status: issuanceType === 'Assigned' ? 'Assigned' : 'Issued',
@@ -86,7 +138,13 @@ export default async function CreateIssuancePage() {
 
     if (insertError) {
       console.error('Issuance insert error:', insertError.message)
-      throw new Error(insertError.message)
+      await logIssuanceSecurityEvent(
+        supabase,
+        user?.id,
+        `${issuanceType} ${assetLabel} to ${borrowerName || 'Recipient'}`,
+        'Failed'
+      )
+      redirect(`/issuance/create?toast=error&msg=${encodeURIComponent(insertError.message)}`)
     }
 
     const remainingQty = Math.max(0, currentQty - quantityIssued)
@@ -107,14 +165,34 @@ export default async function CreateIssuancePage() {
 
     if (updateError) {
       console.error('Inventory stock update error:', updateError.message)
-      throw new Error(updateError.message)
+      await logIssuanceSecurityEvent(
+        supabase,
+        user?.id,
+        `Stock Deduction for ${assetLabel} (${issuanceType})`,
+        'Failed'
+      )
+      redirect(`/issuance/create?toast=error&msg=${encodeURIComponent(updateError.message)}`)
     }
 
-    redirect(issuanceType === 'Assigned' ? '/issuance/assigned' : '/issuance')
+    const actionVerb = issuanceType === 'Assigned' ? 'Assigned' : 'Issued'
+    await logIssuanceSecurityEvent(
+      supabase,
+      user?.id,
+      `${actionVerb} ${quantityIssued} ${unitLabel} of ${assetLabel} to ${borrowerName || 'Recipient'}`,
+      'Success'
+    )
+
+    const targetPath = issuanceType === 'Assigned' ? '/issuance/assigned' : '/issuance'
+    const successMsg = `${actionVerb} ${quantityIssued} ${unitLabel} of ${assetLabel} to ${borrowerName || 'recipient'}.`
+    redirect(`${targetPath}?toast=updated&msg=${encodeURIComponent(successMsg)}`)
   }
 
   return (
     <div className="container-fluid px-0">
+      <Suspense fallback={null}>
+        <ToastQueryListener />
+      </Suspense>
+
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">New Asset Issuance & Assignment</h1>
         <p className="text-muted small mb-0">

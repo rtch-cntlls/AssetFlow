@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { updateIssuanceAction } from '@/features/issuance/actions/issuance.actions'
+import { useToast } from '@/components/ui/ToastProvider'
 
 function toDateInputValue(isoString) {
   if (!isoString) return ''
@@ -14,12 +15,12 @@ function toDateInputValue(isoString) {
 }
 
 export default function EditIssuanceModal({ item, basePath = '/issuance', onClose }) {
+  const { toast } = useToast()
   const [borrowerName, setBorrowerName] = useState('')
   const [department, setDepartment] = useState('')
   const [quantityIssued, setQuantityIssued] = useState(1)
   const [dueDate, setDueDate] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     if (!item) return
@@ -27,7 +28,6 @@ export default function EditIssuanceModal({ item, basePath = '/issuance', onClos
     setDepartment(item.department || '')
     setQuantityIssued(item.quantity_issued || 1)
     setDueDate(toDateInputValue(item.due_date))
-    setErrorMsg('')
   }, [item])
 
   useEffect(() => {
@@ -48,14 +48,29 @@ export default function EditIssuanceModal({ item, basePath = '/issuance', onClos
 
   const handleSubmit = async (formData) => {
     setIsSubmitting(true)
-    setErrorMsg('')
     try {
       await updateIssuanceAction(formData)
+      toast({
+        type: 'success',
+        title: 'Issuance Updated',
+        message: `Updated issuance record for ${borrowerName.trim() || item.borrower_name}.`,
+      })
+      onClose()
     } catch (err) {
       if (err?.digest?.startsWith('NEXT_REDIRECT')) {
+        toast({
+          type: 'success',
+          title: 'Issuance Updated',
+          message: `Updated issuance record for ${borrowerName.trim() || item.borrower_name}.`,
+        })
         throw err
       }
-      setErrorMsg(err?.message || 'Failed to update issuance record.')
+
+      toast({
+        type: 'error',
+        title: 'Update Failed',
+        message: err?.message || 'Failed to update issuance record.',
+      })
       setIsSubmitting(false)
     }
   }
@@ -108,12 +123,6 @@ export default function EditIssuanceModal({ item, basePath = '/issuance', onClos
         <form action={handleSubmit} className="p-4">
           <input type="hidden" name="issuance_id" value={item.id} />
           <input type="hidden" name="base_path" value={basePath} />
-
-          {errorMsg && (
-            <div className="alert alert-danger py-2 px-3 small rounded-3 mb-3">
-              {errorMsg}
-            </div>
-          )}
 
           <div className="row g-3">
             <div className="col-12">

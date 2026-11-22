@@ -4,15 +4,19 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Search, Download, FileSpreadsheet, FileText } from 'lucide-react'
 import DateFilterPicker from '@/components/ui/DateFilterPicker'
-import FilterSelect from '@/components/ui/FilterSelect'
 import { exportIssuanceDataAction } from '@/features/issuance/actions/issuance.actions'
-
-const ISSUANCE_TYPE_OPTIONS = ['Borrowed', 'Assigned']
-const CONDITION_OPTIONS = ['New', 'Good', 'Fair', 'Needs Repair', 'Damaged', 'Lost']
 
 export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
   const router = useRouter()
   const pathname = usePathname()
+
+  const resolvedView = pathname?.startsWith('/issuance/assigned')
+    ? 'assigned'
+    : pathname?.startsWith('/issuance/history')
+    ? 'history'
+    : pathname === '/issuance'
+    ? 'borrowed'
+    : view
 
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
   const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
@@ -54,16 +58,6 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
     updateUrlParam('date', dateStr)
   }
 
-  const handleTypeChange = (type) => {
-    setSelectedType(type)
-    updateUrlParam('type', type)
-  }
-
-  const handleConditionChange = (condition) => {
-    setSelectedCondition(condition)
-    updateUrlParam('condition', condition)
-  }
-
   const formatDateString = (dateString, includeTime = true) => {
     if (!dateString) return 'N/A'
     try {
@@ -95,17 +89,19 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
     URL.revokeObjectURL(url)
   }
 
+  const getActiveFilters = () => ({
+    search: searchQuery,
+    date: selectedDate,
+    type: resolvedView === 'history' ? selectedType : '',
+    condition: selectedCondition,
+    view: resolvedView,
+  })
+
   const handleExportCSV = async () => {
     setIsExporting(true)
     setIsExportOpen(false)
     try {
-      const items = await exportIssuanceDataAction({
-        search: searchQuery,
-        date: selectedDate,
-        type: view === 'history' ? selectedType : '',
-        condition: selectedCondition,
-        view,
-      })
+      const items = await exportIssuanceDataAction(getActiveFilters())
 
       const headers = [
         'Asset Name',
@@ -152,7 +148,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
       const dateStr = new Date().toISOString().split('T')[0]
-      triggerDownload(blob, `AssetFlow_${view}_report_${dateStr}.csv`)
+      triggerDownload(blob, `AssetFlow_${resolvedView}_report_${dateStr}.csv`)
     } finally {
       setIsExporting(false)
     }
@@ -162,13 +158,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
     setIsExporting(true)
     setIsExportOpen(false)
     try {
-      const items = await exportIssuanceDataAction({
-        search: searchQuery,
-        date: selectedDate,
-        type: view === 'history' ? selectedType : '',
-        condition: selectedCondition,
-        view,
-      })
+      const items = await exportIssuanceDataAction(getActiveFilters())
 
       const printWindow = window.open('', '_blank')
       if (!printWindow) return
@@ -180,9 +170,9 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
       }).format(new Date())
 
       const reportTitle =
-        view === 'assigned'
+        resolvedView === 'assigned'
           ? 'Permanent Asset Assignments Report'
-          : view === 'history'
+          : resolvedView === 'history'
           ? 'Issuance & Return History Report'
           : 'Active Borrowed Assets Report'
 
@@ -203,7 +193,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
             <td>${formatDateString(item.issue_date)}</td>
             <td>
               ${
-                view === 'history'
+                resolvedView === 'history'
                   ? formatDateString(item.return_date)
                   : item.issuance_type === 'Assigned'
                   ? 'Permanent'
@@ -212,7 +202,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
             </td>
             <td>
               ${
-                view === 'history'
+                resolvedView === 'history'
                   ? `${item.condition_on_issue || 'N/A'} → ${item.condition_on_return || 'N/A'}`
                   : item.condition_on_issue || 'Good'
               }
@@ -253,7 +243,7 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
                   <th>Type</th>
                   <th style="text-align: right;">Qty</th>
                   <th>Issue Date</th>
-                  <th>${view === 'history' ? 'Returned Date' : 'Due Date'}</th>
+                  <th>${resolvedView === 'history' ? 'Returned Date' : 'Due Date'}</th>
                   <th>Condition</th>
                 </tr>
               </thead>
@@ -299,28 +289,10 @@ export default function IssuanceFilters({ searchParams, view = 'borrowed' }) {
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          {view === 'history' && (
-            <FilterSelect
-              value={selectedType}
-              onChange={handleTypeChange}
-              options={ISSUANCE_TYPE_OPTIONS}
-              placeholder="All Types"
-              minWidth="140px"
-            />
-          )}
-
-          <FilterSelect
-            value={selectedCondition}
-            onChange={handleConditionChange}
-            options={CONDITION_OPTIONS}
-            placeholder={view === 'history' ? 'All Return Conditions' : 'All Conditions'}
-            minWidth="165px"
-          />
-
           <DateFilterPicker
             value={selectedDate}
             onChange={handleDateChange}
-            placeholder={view === 'history' ? 'Filter by return date' : 'Filter by issue date'}
+            placeholder={resolvedView === 'history' ? 'Filter by return date' : 'Filter by issue date'}
           />
 
           <div className="position-relative" ref={exportDropdownRef}>

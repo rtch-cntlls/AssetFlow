@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, CheckCircle2, Edit3 } from 'lucide-react'
-import ReturnModal from '@/features/issuance/components/ReturnModal'
-import EditIssuanceModal from '@/features/issuance/components/EditIssuanceModal'
+import ReturnModal from '@/features/issuance/components/modal/ReturnModal'
+import EditIssuanceModal from '@/features/issuance/components/modal/EditIssuanceModal'
 
 export default function IssuanceTable({ items, totalPages, currentPage, searchParams, basePath = '/issuance' }) {
   const [openDropdownId, setOpenDropdownId] = useState(null)

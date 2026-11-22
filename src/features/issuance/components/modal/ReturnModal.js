@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { processReturnAction } from '@/features/issuance/actions/issuance.actions'
+import { useToast } from '@/components/ui/ToastProvider'
 
 export default function ReturnModal({ item, basePath, onClose }) {
+  const { toast } = useToast()
   const [condition, setCondition] = useState('Good')
   const [returnQty, setReturnQty] = useState(item.quantity_issued || 1)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -50,10 +52,55 @@ export default function ReturnModal({ item, basePath, onClose }) {
 
   const activeOption = conditionOptions.find((opt) => opt.value === condition) || conditionOptions[0]
 
+  const handleReturnSubmit = async (formData) => {
+    setIsSubmitting(true)
+    try {
+      await processReturnAction(formData)
+      if (isIssueCondition) {
+        toast({
+          type: 'warning',
+          title: 'Return Logged with Condition',
+          message: `Recorded ${effectiveQty} ${unitLabel} as ${condition} for ${item.borrower_name}.`,
+        })
+      } else {
+        toast({
+          type: 'success',
+          title: 'Asset Returned',
+          message: `Checked in ${effectiveQty} ${unitLabel} from ${item.borrower_name} (${condition}).`,
+        })
+      }
+      onClose?.()
+    } catch (err) {
+      if (err?.digest?.startsWith('NEXT_REDIRECT')) {
+        if (isIssueCondition) {
+          toast({
+            type: 'warning',
+            title: 'Return Logged with Condition',
+            message: `Recorded ${effectiveQty} ${unitLabel} as ${condition} for ${item.borrower_name}.`,
+          })
+        } else {
+          toast({
+            type: 'success',
+            title: 'Asset Returned',
+            message: `Checked in ${effectiveQty} ${unitLabel} from ${item.borrower_name} (${condition}).`,
+          })
+        }
+        throw err
+      }
+
+      toast({
+        type: 'error',
+        title: 'Return Failed',
+        message: err?.message || 'Unable to process asset return.',
+      })
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <div
       className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-       style={{ backgroundColor: 'rgba(15, 23, 42, 0.45)', zIndex: 1060 }}
+      style={{ backgroundColor: 'rgba(15, 23, 42, 0.45)', zIndex: 1060 }}
       role="dialog"
       aria-modal="true"
     >
@@ -79,16 +126,16 @@ export default function ReturnModal({ item, basePath, onClose }) {
               Verify item condition and quantity for <strong className="text-dark">{item.borrower_name}</strong>
             </p>
           </div>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              aria-label="Close modal"
-              className="btn btn-light btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center"
-              style={{ width: '30px', height: '30px' }}
-            >
-              <X size={16} />
-            </button>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            aria-label="Close modal"
+            className="btn btn-light btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center"
+            style={{ width: '30px', height: '30px' }}
+          >
+            <X size={16} />
+          </button>
         </div>
 
         <div className="px-4 py-3" style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
@@ -115,17 +162,7 @@ export default function ReturnModal({ item, basePath, onClose }) {
           </div>
         </div>
 
-        <form
-          action={async (formData) => {
-            setIsSubmitting(true)
-            try {
-              await processReturnAction(formData)
-            } finally {
-              setIsSubmitting(false)
-            }
-          }}
-          className="p-4"
-        >
+        <form action={handleReturnSubmit} className="p-4">
           <input type="hidden" name="issuance_id" value={item.id} />
           <input type="hidden" name="base_path" value={basePath} />
           <input type="hidden" name="condition_on_return" value={condition} />
@@ -182,7 +219,7 @@ export default function ReturnModal({ item, basePath, onClose }) {
                     ? '#065f46'
                     : '#334155',
                 border: '1px solid rgba(15, 23, 42, 0.08)',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
             >
               {activeOption.detail}
