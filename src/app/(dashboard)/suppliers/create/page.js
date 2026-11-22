@@ -1,11 +1,37 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { ArrowLeft, Building2, UserCheck, PhoneCall, MapPin, ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/features/settings/utils/client-ip'
 import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
+
+async function logSupplierSecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write supplier security log:', error.message)
+  }
+}
 
 export default async function CreateSupplierPage() {
   async function createSupplierAction(formData) {
@@ -14,6 +40,7 @@ export default async function CreateSupplierPage() {
 
     const name = (formData.get('name') || '').trim()
     if (!name) {
+      await logSupplierSecurityEvent(supabase, 'Supplier Registration Attempt', 'Failed')
       redirect(`/suppliers/create?toast=error&msg=${encodeURIComponent('Supplier name is required.')}`)
     }
 
@@ -30,8 +57,11 @@ export default async function CreateSupplierPage() {
 
     if (error) {
       console.error('Insert error:', error.message)
+      await logSupplierSecurityEvent(supabase, `Register Supplier (${name})`, 'Failed')
       redirect(`/suppliers?toast=error&msg=${encodeURIComponent(error.message)}`)
     }
+
+    await logSupplierSecurityEvent(supabase, `Registered Supplier: ${name}`, 'Success')
 
     redirect(`/suppliers?toast=created&msg=${encodeURIComponent(`Registered ${name} as a vendor partner.`)}`)
   }
