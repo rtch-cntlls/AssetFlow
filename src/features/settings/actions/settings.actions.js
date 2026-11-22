@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getClientIpAddress } from '@/features/settings/utils/client-ip'
+import { getClientIpAddress } from '@/utils/client-ip'
 
 async function recordSecurityEvent(supabase, userId, eventType, status = 'Success') {
   const headerList = await headers()

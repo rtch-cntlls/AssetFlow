@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import Link from 'next/link'
 import { ArrowLeft, Building2, UserCheck, PhoneCall, MapPin, ShieldCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { getClientIpAddress } from '@/features/settings/utils/client-ip'
+import { getClientIpAddress } from '@/utils/client-ip'
 import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'

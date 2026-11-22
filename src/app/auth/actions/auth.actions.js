@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getClientIpAddress } from '@/features/settings/utils/client-ip'
+import { getClientIpAddress } from '@/utils/client-ip'
 
 async function logAuthSecurityEvent(supabase, userId, eventType, status) {
   if (!userId) return

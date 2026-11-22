@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, ArrowUp, ArrowDown, MoreVertical, Pencil, PlusCircle } from 'lucide-react'
-import EditAssetModal from '@/features/inventory/components/EditAssetModal'
-import AddStockModal from '@/features/inventory/components/AddStockModal'
+import EditAssetModal from '@/features/inventory/components/modal/EditAssetModal'
+import AddStockModal from '@/features/inventory/components/modal/AddStockModal'
 
 export default function InventoryTable({ items, suppliers = [], totalPages, currentPage, searchParams }) {
   const [openMenuId, setOpenMenuId] = useState(null)

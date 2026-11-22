@@ -1,9 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Pencil, PlusCircle } from 'lucide-react'
-import EditAssetModal from '@/features/inventory/components/EditAssetModal'
-import AddStockModal from '@/features/inventory/components/AddStockModal'
+import EditAssetModal from '@/features/inventory/components/modal/EditAssetModal'
+import AddStockModal from '@/features/inventory/components/modal/AddStockModal'
 
 export default function AssetDetailActions({ asset, suppliers = [] }) {
   const [isEditOpen, setIsEditOpen] = useState(false)
@@ -28,9 +27,8 @@ export default function AssetDetailActions({ asset, suppliers = [] }) {
         <button
           type="button"
           onClick={() => setIsAddStockOpen(true)}
-          className="btn btn-dark btn-sm px-3 py-2 fw-semibold rounded-3 d-inline-flex align-items-center gap-1"
+          className="btn btn-primary btn-sm px-3 py-2 fw-semibold rounded-3 d-inline-flex align-items-center gap-1"
         >
-          <PlusCircle size={15} />
           <span>Add Stock</span>
         </button>
 
@@ -40,7 +38,6 @@ export default function AssetDetailActions({ asset, suppliers = [] }) {
           className="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold rounded-3 d-inline-flex align-items-center gap-1 text-dark"
           style={{ borderColor: '#cbd5e1' }}
         >
-          <Pencil size={15} />
           <span>Edit Details</span>
         </button>
       </div>

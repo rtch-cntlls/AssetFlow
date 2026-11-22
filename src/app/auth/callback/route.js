@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getClientIpAddress } from '@/features/settings/utils/client-ip'
+import { getClientIpAddress } from '@/utils/client-ip'
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url)

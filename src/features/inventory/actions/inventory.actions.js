@@ -1,7 +1,33 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { getClientIpAddress } from '@/utils/client-ip'
+
+async function logInventoryActionSecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write inventory security log:', error.message)
+  }
+}
 
 export async function exportInventoryDataAction(filters) {
   const supabase = await createClient()
@@ -58,18 +84,24 @@ export async function updateInventoryAssetAction(formData) {
 
   const id = formData.get('id')
   if (!id) {
+    await logInventoryActionSecurityEvent(supabase, 'Edit Inventory Asset (Missing ID)', 'Failed')
     return { error: 'Missing asset identifier.' }
   }
 
   const { data: existingItem, error: fetchError } = await supabase
     .from('inventory')
-    .select('id, quantity, received_quantity, price, room_location, condition_status')
+    .select('id, name, asset_tag, quantity, received_quantity, price, room_location, condition_status')
     .eq('id', id)
     .single()
 
   if (fetchError || !existingItem) {
+    await logInventoryActionSecurityEvent(supabase, `Edit Inventory Asset #${id}`, 'Failed')
     return { error: fetchError?.message || 'Inventory item not found.' }
   }
+
+  const assetLabel = existingItem.asset_tag
+    ? `${existingItem.asset_tag} (${formData.get('name') || existingItem.name})`
+    : formData.get('name') || `Asset #${id}`
 
   const quantity = parseInt(formData.get('quantity') || '0', 10)
   const receivedQuantity = parseInt(formData.get('received_quantity') || String(quantity), 10)
@@ -103,6 +135,7 @@ export async function updateInventoryAssetAction(formData) {
 
   if (error) {
     console.error('Inventory update error:', error.message)
+    await logInventoryActionSecurityEvent(supabase, `Edited Asset ${assetLabel}`, 'Failed')
     return { error: error.message }
   }
 
@@ -130,6 +163,8 @@ export async function updateInventoryAssetAction(formData) {
     }
   }
 
+  await logInventoryActionSecurityEvent(supabase, `Edited Asset ${assetLabel}`, 'Success')
+
   revalidatePath('/inventory')
   revalidatePath(`/inventory/${id}`)
   return { success: true }
@@ -151,22 +186,30 @@ export async function addInventoryStockAction(formData) {
   const supplierId = supplierIdRaw ? parseInt(supplierIdRaw, 10) : null
 
   if (!id) {
+    await logInventoryActionSecurityEvent(supabase, 'Add Inventory Stock (Missing ID)', 'Failed')
     return { error: 'Missing asset identifier.' }
   }
 
   if (Number.isNaN(addedQty) || addedQty <= 0) {
+    await logInventoryActionSecurityEvent(supabase, `Add Inventory Stock #${id}`, 'Failed')
     return { error: 'Please enter a valid quantity greater than 0.' }
   }
 
   const { data: currentItem, error: fetchError } = await supabase
     .from('inventory')
-    .select('id, name, asset_tag, quantity, received_quantity, price, status, room_location, condition_status')
+    .select('id, name, asset_tag, unit, quantity, received_quantity, price, status, room_location, condition_status')
     .eq('id', id)
     .single()
 
   if (fetchError || !currentItem) {
+    await logInventoryActionSecurityEvent(supabase, `Add Inventory Stock #${id}`, 'Failed')
     return { error: fetchError?.message || 'Inventory item not found.' }
   }
+
+  const assetLabel = currentItem.asset_tag
+    ? `${currentItem.asset_tag} (${currentItem.name})`
+    : currentItem.name || `Asset #${id}`
+  const unitLabel = currentItem.unit || 'pcs'
 
   const prevQty = Number(currentItem.quantity || 0)
   const prevReceived = Number(currentItem.received_quantity || 0)
@@ -204,6 +247,11 @@ export async function addInventoryStockAction(formData) {
 
   if (updateError) {
     console.error('Add stock update error:', updateError.message)
+    await logInventoryActionSecurityEvent(
+      supabase,
+      `Added +${addedQty} ${unitLabel} Stock to ${assetLabel}`,
+      'Failed'
+    )
     return { error: updateError.message }
   }
 
@@ -229,6 +277,12 @@ export async function addInventoryStockAction(formData) {
   if (logError) {
     console.warn('Stock movement log skipped:', logError.message)
   }
+
+  await logInventoryActionSecurityEvent(
+    supabase,
+    `Added +${addedQty} ${unitLabel} Stock to ${assetLabel}`,
+    'Success'
+  )
 
   revalidatePath('/inventory')
   revalidatePath(`/inventory/${id}`)

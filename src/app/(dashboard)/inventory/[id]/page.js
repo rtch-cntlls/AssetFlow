@@ -2,7 +2,10 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { getAssetDetails, getSuppliersList } from '@/features/inventory/services/inventory.service'
-import AssetDetailActions from '@/features/inventory/components/AssetDetailActions'
+import AssetDetailActions from '@/features/inventory/components/modal/AssetDetailActions'
+import AssetStockLogsTable from '@/features/inventory/components/details/AssetStockLogsTable'
+import AssetIssuanceLogsTable from '@/features/inventory/components/details/AssetIssuanceLogsTable'
+import AssetMaintenanceLogsTable from '@/features/inventory/components/details/AssetMaintenanceLogsTable'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,11 +63,6 @@ export default async function AssetDetailPage({ params }) {
   const activePurchaseDate =
     latestBatch.purchase_date || initialBatch.purchase_date || asset.purchase_date || null
 
-  const totalBatchSpend = stockLogs.reduce(
-    (sum, log) => sum + Number(log.quantity_added || 0) * Number(log.unit_price || 0),
-    0
-  )
-
   const issuances = asset.issuances || []
   const maintenanceLogs = asset.maintenance_logs || []
   const totalMaintenanceSpend = maintenanceLogs.reduce(
@@ -111,40 +109,37 @@ export default async function AssetDetailPage({ params }) {
           </p>
         </div>
 
-        <div className="d-flex flex-column align-items-lg-end gap-3">
+        <div className="d-flex flex-wrap align-items-center gap-4">
+          <div>
+            <span
+              className="d-block text-muted fw-semibold"
+              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
+            >
+              Availability Status
+            </span>
+            <span className="fw-bold text-dark small">{asset.status || 'Unknown'}</span>
+          </div>
 
-          <div className="d-flex flex-wrap align-items-center gap-4">
-            <div>
-              <span
-                className="d-block text-muted fw-semibold"
-                style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-              >
-                Availability Status
-              </span>
-              <span className="fw-bold text-dark small">{asset.status || 'Unknown'}</span>
-            </div>
+          <div className="border-start ps-4">
+            <span
+              className="d-block text-muted fw-semibold"
+              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
+            >
+              Physical Condition
+            </span>
+            <span className="fw-bold text-dark small">{asset.condition_status || 'Standard'}</span>
+          </div>
 
-            <div className="border-start ps-4">
-              <span
-                className="d-block text-muted fw-semibold"
-                style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-              >
-                Physical Condition
-              </span>
-              <span className="fw-bold text-dark small">{asset.condition_status || 'Standard'}</span>
-            </div>
-
-            <div className="border-start ps-4">
-              <span
-                className="d-block text-muted fw-semibold"
-                style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-              >
-                Current Stock
-              </span>
-              <span className="fw-bold text-dark small">
-                {quantity} {unitLabel}
-              </span>
-            </div>
+          <div className="border-start ps-4">
+            <span
+              className="d-block text-muted fw-semibold"
+              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
+            >
+              Current Stock
+            </span>
+            <span className="fw-bold text-dark small">
+              {quantity} {unitLabel}
+            </span>
           </div>
         </div>
       </div>
@@ -152,9 +147,7 @@ export default async function AssetDetailPage({ params }) {
       <div className="mb-5">
         <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-1 mb-3">
           <div>
-            <h2
-              className="h6 fw-bold text-dark text-uppercase mb-1"
-            >
+            <h2 className="h6 fw-bold text-dark text-uppercase mb-1">
               Stock Valuation & Procurement Details
             </h2>
             <p className="text-muted small mb-0">
@@ -207,9 +200,7 @@ export default async function AssetDetailPage({ params }) {
 
           <div className="col-6 col-md-4 col-lg-3 py-3 pe-3 border-end">
             <span className="d-block text-muted small mb-1">Serial Number</span>
-            <span className="fw-semibold text-dark small">
-              {asset.serial_number || 'N/A'}
-            </span>
+            <span className="fw-semibold text-dark small">{asset.serial_number || 'N/A'}</span>
           </div>
 
           <div className="col-6 col-md-4 col-lg-3 py-3 px-3 border-end">
@@ -255,230 +246,15 @@ export default async function AssetDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="mb-5">
-        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-1 mb-2">
-          <div>
-            <h2
-              className="h6 fw-bold text-dark text-uppercase mb-1"
-            >
-              Stock Movement & Batch Arrival Log
-            </h2>
-            <p className="text-muted small mb-0">
-              Chronological record of initial registration, restock deliveries, unit prices, and batch-level suppliers.
-            </p>
-          </div>
-          <span className="text-muted small">
-            {stockLogs.length} {stockLogs.length === 1 ? 'batch' : 'batches'} • Total procurement:{' '}
-            <strong className="text-dark">{formatCurrency(totalBatchSpend, 2)}</strong>
-          </span>
-        </div>
-
-        {stockLogs.length > 0 ? (
-          <div className="table-responsive mt-3">
-            <table className="table align-middle mb-0 small">
-              <thead
-                className="table-light text-uppercase text-muted border-0"
-                style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
-              >
-                <tr>
-                  <th className="py-2 px-2 border-0">Movement & Arrival Date</th>
-                  <th className="py-2 border-0">Batch Qty</th>
-                  <th className="py-2 border-0">Stock Level</th>
-                  <th className="py-2 border-0">Unit Cost & Fund</th>
-                  <th className="py-2 border-0">Room & Condition</th>
-                  <th className="py-2 border-0">Supplier / PO</th>
-                  <th className="py-2 text-end px-2 border-0">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stockLogs.map((log, idx) => {
-                  const isLatestRestock = idx === 0 && log.movement_type === 'Restock'
-                  return (
-                    <tr key={log.id} className="border-bottom">
-                      <td className="py-2 px-2">
-                        <div className="d-flex align-items-center gap-2">
-                          <span className="fw-semibold text-dark">{log.movement_type}</span>
-                          {isLatestRestock && (
-                            <span
-                              className="badge bg-dark-subtle text-dark fw-semibold"
-                              style={{ fontSize: '0.65rem' }}
-                            >
-                              New Arrival
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-muted d-block">
-                          Received {formatDate(log.received_at || log.created_at, true)}
-                        </span>
-                      </td>
-                      <td className="py-2 fw-semibold text-dark">
-                        +{log.quantity_added} {unitLabel}
-                      </td>
-                      <td className="py-2 text-muted">
-                        {log.previous_quantity} →{' '}
-                        <strong className="text-dark">
-                          {log.new_quantity} {unitLabel}
-                        </strong>
-                      </td>
-                      <td className="py-2">
-                        <div className="fw-semibold text-dark">
-                          {formatCurrency(log.unit_price, 2)}
-                        </div>
-                        <span className="text-muted">
-                          {log.fund_source || 'MOOE'}
-                        </span>
-                      </td>
-                      <td className="py-2">
-                        <div className="text-dark fw-medium">
-                          {log.room_location || asset.room_location || 'N/A'}
-                        </div>
-                        <span className="text-muted">
-                          {log.condition_status || asset.condition_status}
-                        </span>
-                      </td>
-                      <td className="py-2">
-                        <div className="text-dark fw-medium">
-                          {log.supplier?.name || 'No supplier'}
-                        </div>
-                        <span className="text-muted">
-                          {log.po_reference || 'No PO ref'}
-                        </span>
-                      </td>
-                      <td className="py-2 px-2 text-end text-muted" style={{ maxWidth: '200px' }}>
-                        {log.notes || '—'}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="py-4 mt-3 border-top border-bottom">
-            <p className="text-dark fw-medium small mb-1">No stock movements logged yet</p>
-            <p className="text-muted small mb-0">
-              Initial registrations and restock batches for this asset will appear here.
-            </p>
-          </div>
-        )}
-      </div>
+      <AssetStockLogsTable logs={stockLogs} asset={asset} unitLabel={unitLabel} />
 
       <div className="row g-5">
         <div className="col-12 col-lg-6">
-          <div className="d-flex justify-content-between align-items-baseline mb-2">
-            <h2
-              className="h6 fw-bold text-dark text-uppercase mb-0"
-            >
-              Issuance & Assignment Log
-            </h2>
-            <span className="text-muted small">
-              {issuances.length} {issuances.length === 1 ? 'record' : 'records'}
-            </span>
-          </div>
-          <p className="text-muted small mb-3">
-            Who borrowed or received this item and when it was issued.
-          </p>
-
-          {issuances.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table align-middle mb-0 small">
-                <thead
-                  className="table-light text-uppercase text-muted border-0"
-                  style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
-                >
-                  <tr>
-                    <th className="py-2 px-2 border-0">Recipient & Department</th>
-                    <th className="py-2 border-0">Type & Qty</th>
-                    <th className="py-2 border-0">Issued</th>
-                    <th className="py-2 text-end px-2 border-0">Condition</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {issuances.map((iss) => (
-                    <tr key={iss.id} className="border-bottom">
-                      <td className="py-2 px-2">
-                        <div className="fw-semibold text-dark">{iss.borrower_name || 'Unknown'}</div>
-                        <span className="text-muted">
-                          {iss.department || 'No department'}
-                        </span>
-                      </td>
-                      <td className="py-2 text-muted">
-                        <span className="text-dark fw-medium">{iss.issuance_type || 'Standard'}</span>
-                        <span className="d-block">
-                          {iss.quantity_issued || 1} {unitLabel}
-                        </span>
-                      </td>
-                      <td className="py-2 text-dark fw-semibold">{formatDate(iss.issue_date)}</td>
-                      <td className="py-2 px-2 text-end fw-semibold text-dark">{iss.condition_on_issue}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="py-4 border-top border-bottom">
-              <p className="text-dark fw-medium small mb-1">No issuances recorded yet</p>
-              <p className="text-muted small mb-0">
-                Borrowed and assigned units for this asset will appear here once issued.
-              </p>
-            </div>
-          )}
+          <AssetIssuanceLogsTable issuances={issuances} unitLabel={unitLabel} />
         </div>
 
         <div className="col-12 col-lg-6">
-          <div className="d-flex justify-content-between align-items-baseline mb-2">
-            <h2
-              className="h6 fw-bold text-dark text-uppercase mb-0"
-            >
-              Maintenance & Repair History
-            </h2>
-            <span className="text-muted small">
-              {maintenanceLogs.length} {maintenanceLogs.length === 1 ? 'log' : 'logs'}
-            </span>
-          </div>
-          <p className="text-muted small mb-3">
-            Reported issues, servicing progress, and repair costs tied to this item.
-          </p>
-
-          {maintenanceLogs.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table align-middle mb-0 small">
-                <thead
-                  className="table-light text-uppercase text-muted border-0"
-                  style={{ fontSize: '0.85rem', textTransform: 'uppercase', }}
-                >
-                  <tr>
-                    <th className="py-2 px-2 border-0">Issue & Units</th>
-                    <th className="py-2 border-0">Stage</th>
-                    <th className="py-2 text-end px-2 border-0">Cost</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {maintenanceLogs.map((m) => (
-                    <tr key={m.id} className="border-bottom">
-                      <td className="py-2 px-2">
-                        <div className="fw-semibold text-dark">{m.issue_description}</div>
-                        <span className="text-muted">
-                          {m.quantity_under_repair || 1} {unitLabel} • Logged {formatDate(m.created_at)}
-                        </span>
-                      </td>
-                      <td className="py-2 text-muted fw-medium">{m.status}</td>
-                      <td className="py-2 px-2 text-end fw-semibold text-dark">
-                        {formatCurrency(m.repair_cost, 2)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="py-4 border-top border-bottom">
-              <p className="text-dark fw-medium small mb-1">No maintenance logs found</p>
-              <p className="text-muted small mb-0">
-                Inspections, repairs, and condemnations logged for this asset will be listed here.
-              </p>
-            </div>
-          )}
+          <AssetMaintenanceLogsTable logs={maintenanceLogs} unitLabel={unitLabel} />
         </div>
       </div>
     </div>

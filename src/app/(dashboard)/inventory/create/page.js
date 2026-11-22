@@ -1,12 +1,38 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/utils/client-ip'
 import { getSuppliersList, getProcurementLogsList } from '@/features/inventory/services/inventory.service'
 import InventoryForm from '@/features/inventory/components/InventoryForm'
 import InventoryNav from '@/features/inventory/components/InventoryNav'
 import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
+
+async function logInventorySecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write inventory security log:', error.message)
+  }
+}
 
 export default async function CreateInventoryPage() {
   const [suppliers, procurementLogs] = await Promise.all([
@@ -21,6 +47,7 @@ export default async function CreateInventoryPage() {
     const randomAssetCode = Math.floor(10000 + Math.random() * 90000)
     const generatedAssetTag = `AT-${new Date().getFullYear()}-${randomAssetCode}`
 
+    const assetName = (formData.get('name') || '').toString().trim()
     const quantity = Math.max(1, parseInt(formData.get('quantity') || '1', 10) || 1)
     const price = Math.max(0, parseFloat(formData.get('price') || '0') || 0)
     const supplierId = formData.get('supplier_id') ? parseInt(formData.get('supplier_id'), 10) : null
@@ -59,7 +86,7 @@ export default async function CreateInventoryPage() {
     const rawData = {
       asset_tag: generatedAssetTag,
       serial_number: formData.get('serial_number') || null,
-      name: formData.get('name'),
+      name: assetName,
       category: formData.get('category'),
       description: formData.get('description') || null,
       quantity,
@@ -79,6 +106,11 @@ export default async function CreateInventoryPage() {
 
     if (error) {
       console.error('Insert error:', error.message)
+      await logInventorySecurityEvent(
+        supabase,
+        `Asset Registration (${assetName || generatedAssetTag})`,
+        'Failed'
+      )
       redirect(`/inventory?toast=error&msg=${encodeURIComponent(error.message)}`)
     }
 
@@ -109,6 +141,12 @@ export default async function CreateInventoryPage() {
         console.warn('Initial stock log error:', stockLogError.message)
       }
     }
+
+    await logInventorySecurityEvent(
+      supabase,
+      `Registered Asset ${generatedAssetTag}${assetName ? ` (${assetName})` : ''}`,
+      'Success'
+    )
 
     redirect(`/inventory?toast=created&tag=${encodeURIComponent(generatedAssetTag)}`)
   }
