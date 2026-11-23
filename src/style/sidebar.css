@@ -124,7 +124,6 @@
   width: 32px;
   height: 32px;
   font-size: 0.7rem;
-  background: linear-gradient(135deg, #0284c7, #0369a1);
 }
 
 .sidebar-logout {
@@ -191,7 +190,6 @@
   width: 28px;
   height: 28px;
   font-size: 0.65rem;
-  background-color: #0284c7;
 }
 
 .header-chevron {

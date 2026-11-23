@@ -176,9 +176,9 @@ export async function addInventoryStockAction(formData) {
   const id = formData.get('id')
   const addedQty = parseInt(formData.get('quantity_added') || '0', 10)
   const unitPriceRaw = formData.get('unit_price')
-  const poReference = formData.get('po_reference') || null
-  const notes = formData.get('notes') || null
-  const roomLocation = formData.get('room_location') || null
+  const poReferenceInput = (formData.get('po_reference') || '').toString().trim()
+  const notes = (formData.get('notes') || '').toString().trim() || null
+  const roomLocation = (formData.get('room_location') || '').toString().trim() || null
   const purchaseDateRaw = formData.get('purchase_date')
   const conditionStatus = formData.get('condition_status') || null
   const fundSource = formData.get('fund_source') || null
@@ -255,6 +255,36 @@ export async function addInventoryStockAction(formData) {
     return { error: updateError.message }
   }
 
+  const batchTotalCost = Number((addedQty * effectivePrice).toFixed(2))
+  const uniqueSuffix = `${Date.now()}-${Math.floor(Math.random() * 1000)}`
+  const cleanTag = (currentItem.asset_tag || 'ITEM').replace(/\s+/g, '-')
+  const referenceNumber = poReferenceInput
+    ? `${poReferenceInput}-${uniqueSuffix}`
+    : `PO-${cleanTag}-${uniqueSuffix}`
+
+  let procurementId = null
+
+  const { data: insertedProc, error: procInsertError } = await supabase
+    .from('procurement_logs')
+    .insert([
+      {
+        reference_number: referenceNumber,
+        supplier_id: supplierId,
+        total_cost: batchTotalCost,
+        procurement_date: effectivePurchaseDate,
+      },
+    ])
+    .select('id')
+    .single()
+
+  if (procInsertError) {
+    console.warn('Procurement log insert skipped:', procInsertError.message)
+  } else {
+    procurementId = insertedProc?.id ?? null
+  }
+
+  const nowIso = new Date().toISOString()
+
   const { error: logError } = await supabase.from('inventory_stock_logs').insert([
     {
       inventory_id: id,
@@ -264,13 +294,15 @@ export async function addInventoryStockAction(formData) {
       new_quantity: nextQty,
       unit_price: effectivePrice,
       fund_source: effectiveFundSource,
-      po_reference: poReference,
+      po_reference: poReferenceInput || referenceNumber,
+      procurement_id: procurementId,
       supplier_id: supplierId,
       room_location: effectiveRoom,
       condition_status: effectiveCondition,
       purchase_date: effectivePurchaseDate,
       notes,
-      received_at: new Date().toISOString(),
+      received_at: nowIso,
+      created_at: nowIso,
     },
   ])
 
@@ -286,5 +318,6 @@ export async function addInventoryStockAction(formData) {
 
   revalidatePath('/inventory')
   revalidatePath(`/inventory/${id}`)
+  revalidatePath('/dashboard')
   return { success: true, newQuantity: nextQty }
 }

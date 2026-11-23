@@ -44,9 +44,9 @@
 }
 
 .auth-submit-btn {
-  background-color: #1b95ff;
+  background-color: #0050ab;
   color: #ffffff;
-  border: 1px solid #1b95ff;
+  border: 1px solid #0050ab;
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -55,8 +55,8 @@
 }
 
 .auth-submit-btn:hover:not(:disabled) {
-  background-color: #1482e6;
-  border-color: #1482e6;
+  background-color: #0050ab;
+  border-color: #0050ab;
   color: #ffffff;
 }
 

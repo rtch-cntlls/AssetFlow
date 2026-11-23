@@ -1,8 +1,8 @@
 :root {
-  --bs-primary: #0284c7;
-  --bs-primary-rgb: 2, 132, 199;
+  --bs-primary: #0050ab;
+  --bs-primary-rgb: 0, 80, 171;
   --bs-link-color: #0284c7;
-  --bs-link-hover-color: #0369a1;
+  --bs-link-hover-color: #0050ab;
 }
 
 .btn-primary {
@@ -10,8 +10,8 @@
   --bs-btn-border-color: #0284c7;
   --bs-btn-hover-bg: #0050ab;
   --bs-btn-hover-border-color: #0369a1;
-  --bs-btn-active-bg: #075985;
-  --bs-btn-active-border-color: #075985;
+  --bs-btn-active-bg: #0050ab;
+  --bs-btn-active-border-color: #0050ab;
   --bs-btn-disabled-bg: #0284c7;
   --bs-btn-disabled-border-color: #0284c7;
   --bs-btn-focus-shadow-rgb: 2, 132, 199;

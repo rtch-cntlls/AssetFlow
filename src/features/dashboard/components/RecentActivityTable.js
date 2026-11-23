@@ -91,7 +91,12 @@ export default function RecentActivityTable({ activities = [] }) {
             ) : (
               <tr>
                 <td colSpan={4} className="text-center py-4 text-muted small border-0">
-                  No recent records created yet.
+                   <img
+                    src="./images/empty.svg"
+                    alt="empty"
+                    width={150}
+                  />
+                  <p>No recent records created yet.</p>
                 </td>
               </tr>
             )}

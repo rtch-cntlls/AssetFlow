@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 const ACTIVE_ISSUANCE_STATUSES = ['Issued', 'Overdue']
 const ACTIVE_MAINTENANCE_STATUSES = ['Pending', 'Pending Inspection', 'In Progress']
 
-function buildMonthlyInventorySeries(items, monthsCount = 6) {
+function buildMonthlyInventorySeries(stockLogs = [], monthsCount = 6) {
   const now = new Date()
   const manilaParts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Manila',
@@ -38,14 +38,15 @@ function buildMonthlyInventorySeries(items, monthsCount = 6) {
     bucketMap.set(key, entry)
   }
 
-  for (const item of items) {
-    if (!item.created_at) continue
+  for (const log of stockLogs) {
+    const dateValue = log.purchase_date || log.received_at || log.created_at
+    if (!dateValue) continue
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Manila',
         year: 'numeric',
         month: 'numeric',
-      }).formatToParts(new Date(item.created_at))
+      }).formatToParts(new Date(dateValue))
 
       const y = parts.find((p) => p.type === 'year')?.value
       const m = parts.find((p) => p.type === 'month')?.value
@@ -55,14 +56,34 @@ function buildMonthlyInventorySeries(items, monthsCount = 6) {
       const bucket = bucketMap.get(key)
       if (bucket) {
         bucket.records += 1
-        bucket.quantity += Number(item.received_quantity ?? item.quantity ?? 1) || 0
+        bucket.quantity += Number(log.quantity_added) || 0
       }
     } catch {
-      
     }
   }
 
   return buckets
+}
+
+function buildSupplierProcurementSeries(procurementRows = []) {
+  const map = new Map()
+
+  for (const row of procurementRows) {
+    const supplierName = row.supplier?.name?.trim() || 'Unassigned Supplier'
+    const amount = Number(row.total_cost) || 0
+    const existing = map.get(supplierName) || {
+      supplier: supplierName,
+      amount: 0,
+      orders: 0,
+    }
+    existing.amount += amount
+    existing.orders += 1
+    map.set(supplierName, existing)
+  }
+
+  return Array.from(map.values())
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 6)
 }
 
 export async function getDashboardStats() {
@@ -96,8 +117,6 @@ export async function getDashboardStats() {
   const issuedStatusCount = activeInventory.filter((i) => i.status === 'Issued').length
   const maintenanceStatusCount = activeInventory.filter((i) => i.status === 'Maintenance').length
 
-  const monthlyInventory = buildMonthlyInventorySeries(items, 6)
-
   const [
     issuanceRes,
     maintenanceRes,
@@ -108,6 +127,8 @@ export async function getDashboardStats() {
     activeIssuanceQtyRows,
     activeMaintenanceQtyRows,
     disposalQtyRows,
+    procurementRowsRes,
+    stockLogsRes,
   ] = await Promise.all([
     supabase
       .from('issuance')
@@ -150,7 +171,17 @@ export async function getDashboardStats() {
     supabase
       .from('disposal_log')
       .select('quantity_disposed'),
+
+    supabase
+      .from('procurement_logs')
+      .select('id, total_cost, supplier:supplier_id(name)'),
+
+    supabase
+      .from('inventory_stock_logs')
+      .select('id, quantity_added, purchase_date, received_at, created_at'),
   ])
+
+  const monthlyInventory = buildMonthlyInventorySeries(stockLogsRes.data || [], 6)
 
   const issuedQty = (activeIssuanceQtyRows.data || []).reduce(
     (sum, row) => sum + (Number(row.quantity_issued) || 0),
@@ -164,6 +195,8 @@ export async function getDashboardStats() {
     (sum, row) => sum + (Number(row.quantity_disposed) || 0),
     0
   )
+
+  const supplierProcurement = buildSupplierProcurementSeries(procurementRowsRes.data || [])
 
   const [
     recentInventoryRows,
@@ -280,6 +313,7 @@ export async function getDashboardStats() {
       disposed: disposedQty,
     },
     monthlyInventory,
+    supplierProcurement,
     recentInventory: activeInventory.slice(0, 5),
     recentActivities: formattedActivities,
   }

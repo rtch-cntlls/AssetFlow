@@ -103,7 +103,7 @@ export default function MonthlyInventoryChart({ data = [] }) {
           <button
             type="button"
             onClick={() => setMetric('records')}
-            className={`btn btn-sm border-0 rounded-2 px-2.5 py-1 fw-semibold ${
+            className={`btn btn-sm border-0 rounded-2 px-2 py-1 fw-semibold ${
               metric === 'records' ? 'btn-primary text-white' : 'bg-transparent text-secondary'
             }`}
             style={{ fontSize: '0.75rem' }}
@@ -113,7 +113,7 @@ export default function MonthlyInventoryChart({ data = [] }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-3 shadow-sm p-3 flex-grow-1 d-flex flex-column justify-content-between">
+      <div className="bg-white border border-light rounded-4 shadow-sm p-3 flex-grow-1 d-flex flex-column justify-content-between">
         <div ref={containerRef} className="w-100 flex-grow-1" style={{ minHeight: '185px' }}>
           <svg
             width={width}

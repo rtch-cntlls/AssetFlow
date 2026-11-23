@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -18,7 +18,7 @@ import {
 export default function Sidebar({ isCollapsed }) {
   const pathname = usePathname()
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -32,9 +32,11 @@ export default function Sidebar({ isCollapsed }) {
   })
 
   useEffect(() => {
+    let isMounted = true
+
     async function fetchSidebarData() {
       const [
-        { data: { user } },
+        { data: { user: authUser } },
         { count: supCount },
         { count: invCount },
         { count: issCount },
@@ -49,6 +51,8 @@ export default function Sidebar({ isCollapsed }) {
         supabase.from('disposal_log').select('*', { count: 'exact', head: true }),
       ])
 
+      if (!isMounted) return
+
       setCounts({
         suppliers: supCount || 0,
         inventory: invCount || 0,
@@ -57,21 +61,25 @@ export default function Sidebar({ isCollapsed }) {
         disposal: dispCount || 0,
       })
 
-      if (user) {
-        setUser(user)
+      if (authUser) {
+        setUser(authUser)
         const { data: profileData } = await supabase
           .from('profiles')
-          .select('full_name, role, email')
-          .eq('id', user.id)
-          .single()
+          .select('full_name, role, department')
+          .eq('id', authUser.id)
+          .maybeSingle()
 
-        if (profileData) {
+        if (isMounted && profileData) {
           setProfile(profileData)
         }
       }
     }
 
     fetchSidebarData()
+
+    return () => {
+      isMounted = false
+    }
   }, [supabase])
 
   const navGroups = [
@@ -106,19 +114,26 @@ export default function Sidebar({ isCollapsed }) {
     router.refresh()
   }
 
-  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Administrator'
-  const displayEmail = profile?.email || user?.email || 'admin@school.edu'
+  const displayName =
+    profile?.full_name?.trim() ||
+    user?.user_metadata?.full_name?.trim() ||
+    user?.user_metadata?.name?.trim() ||
+    user?.email?.split('@')[0] ||
+    'Administrator'
+
+  const displayEmail = user?.email || 'admin@school.edu'
 
   const getInitials = (name) => {
-    if (!name) return 'AD'
-    const parts = name.trim().split(' ')
+    const cleaned = (name || '').trim()
+    if (!cleaned) return 'AD'
+    const parts = cleaned.split(/\s+/)
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
     }
-    return name.substring(0, 2).toUpperCase()
+    return cleaned.substring(0, 2).toUpperCase()
   }
 
-  const initials = getInitials(profile?.full_name || user?.email)
+  const initials = getInitials(displayName)
 
   return (
     <aside
@@ -200,7 +215,7 @@ export default function Sidebar({ isCollapsed }) {
         </div>
         <div className="sidebar-label flex-grow-1 text-truncate lh-sm">
           <div className="fw-semibold text-dark small text-truncate">{displayName}</div>
-          <div className="sidebar-xs text-muted text-truncate" style={{ fontSize: '11px' }}>{displayEmail}</div>
+          <div className="sidebar-xs text-muted text-truncate" style={{ fontSize: '0.8rem' }}>{displayEmail}</div>
         </div>
         <button
           type="button"

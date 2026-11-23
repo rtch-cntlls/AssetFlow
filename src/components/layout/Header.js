@@ -1,15 +1,15 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Bell, LogOut, Settings, ChevronDown } from 'lucide-react'
+import { LogOut, Settings, ChevronDown } from 'lucide-react'
 import Breadcrumb from './Breadcrumb'
 
 export default function Header({ toggleSidebar }) {
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [user, setUser] = useState(null)
@@ -17,19 +17,22 @@ export default function Header({ toggleSidebar }) {
   const dropdownRef = useRef(null)
 
   useEffect(() => {
-    async function fetchUserData() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        setUser(user)
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('full_name, role, email')
-          .eq('id', user.id)
-          .single()
+    let isMounted = true
 
-        if (profileData) {
-          setProfile(profileData)
-        }
+    async function fetchUserData() {
+      const { data: { user: authUser } } = await supabase.auth.getUser()
+      if (!isMounted || !authUser) return
+
+      setUser(authUser)
+
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('full_name, role, department')
+        .eq('id', authUser.id)
+        .maybeSingle()
+
+      if (isMounted && profileData) {
+        setProfile(profileData)
       }
     }
 
@@ -43,9 +46,12 @@ export default function Header({ toggleSidebar }) {
     function handleEscape(event) {
       if (event.key === 'Escape') setDropdownOpen(false)
     }
+
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleEscape)
+
     return () => {
+      isMounted = false
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleEscape)
     }
@@ -57,19 +63,40 @@ export default function Header({ toggleSidebar }) {
     router.refresh()
   }
 
-  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Administrator'
-  const displayEmail = profile?.email || user?.email || 'admin@school.edu'
-  
+  const resolvedName =
+    profile?.full_name?.trim() ||
+    user?.user_metadata?.full_name?.trim() ||
+    user?.user_metadata?.name?.trim() ||
+    user?.email?.split('@')[0] ||
+    'Administrator'
+
+  const displayEmail = user?.email || 'admin@school.edu'
+
   const getInitials = (name) => {
-    if (!name) return 'AD'
-    const parts = name.trim().split(' ')
+    const cleaned = (name || '').trim()
+    if (!cleaned) return 'AD'
+    const parts = cleaned.split(/\s+/)
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
     }
-    return name.substring(0, 2).toUpperCase()
+    return cleaned.substring(0, 2).toUpperCase()
   }
 
-  const initials = getInitials(profile?.full_name || user?.email)
+  const initials = getInitials(resolvedName)
+
+  const formattedDate = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat('en-PH', {
+        timeZone: 'Asia/Manila',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date())
+    } catch {
+      return new Date().toLocaleDateString()
+    }
+  }, [])
 
   return (
     <header className="header-root sticky-top d-flex align-items-center justify-content-between bg-white border-bottom px-4">
@@ -88,17 +115,13 @@ export default function Header({ toggleSidebar }) {
       </div>
 
       <div className="d-flex align-items-center gap-2">
-        <button
-          type="button"
-          className="header-icon-btn btn d-flex align-items-center justify-content-center position-relative p-0 rounded-2"
-          title="Notifications"
-          aria-label="Notifications"
+        <div
+          className="text-dark small fw-semibold"
+          style={{ fontSize: '0.88rem', fontVariantNumeric: 'tabular-nums' }}
+          title="Current Date"
         >
-          <Bell size={18} />
-          <span className="header-notify-dot position-absolute rounded-circle">
-            <span className="visually-hidden">New alerts</span>
-          </span>
-        </button>
+          <span>{formattedDate}</span>
+        </div>
 
         <div className="vr header-vr mx-1" />
 
@@ -114,7 +137,7 @@ export default function Header({ toggleSidebar }) {
               {initials}
             </span>
             <span className="small fw-medium text-dark d-none d-md-inline text-truncate" style={{ maxWidth: '140px' }}>
-              {displayName}
+              {resolvedName}
             </span>
             <ChevronDown size={14} className={`header-chevron text-muted ${dropdownOpen ? 'is-open' : ''}`} />
           </button>
@@ -122,8 +145,8 @@ export default function Header({ toggleSidebar }) {
           {dropdownOpen && (
             <ul className="header-menu dropdown-menu dropdown-menu-end show py-1">
               <li className="px-3 py-2">
-                <div className="fw-semibold text-dark small text-truncate">{displayName}</div>
-                <div className="header-menu-email text-muted text-truncate" style={{ fontSize: '11px' }}>{displayEmail}</div>
+                <div className="fw-semibold text-dark small text-truncate">{resolvedName}</div>
+                <div className="header-menu-email text-muted text-truncate" style={{ fontSize: '0.8rem' }}>{displayEmail}</div>
               </li>
               <li><hr className="dropdown-divider my-1" /></li>
               <li>

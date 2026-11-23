@@ -111,10 +111,10 @@ export function ToastProvider({ children }) {
             <div
               key={item.id}
               role="alert"
-              className="bg-white rounded-3 shadow-sm border p-3 d-flex align-items-start gap-3"
+              className="bg-white rounded-3 shadow-sm border border-3 border-secondary p-3 d-flex align-items-start gap-3"
               style={{
                 borderColor: '#e2e8f0',
-                borderLeft: `3px solid ${config.accentBorder}`,
+                border: `3px solid ${config.accentBorder}`,
                 pointerEvents: 'auto',
               }}
             >

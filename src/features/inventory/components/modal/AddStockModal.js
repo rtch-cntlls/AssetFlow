@@ -30,15 +30,11 @@ export default function AddStockModal({ asset, suppliers = [], onClose }) {
     setQuantityAdded(1)
     setUnitPrice(asset.price ?? '0.00')
     setRoomLocation(asset.room_location || '')
-    setPurchaseDate(
-      asset.purchase_date
-        ? new Date(asset.purchase_date).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0]
-    )
+    setPurchaseDate(new Date().toISOString().split('T')[0])
     setConditionStatus(asset.condition_status || 'New')
     setFundSource(asset.fund_source || 'MOOE')
     setSupplierId(asset.supplier_id ? String(asset.supplier_id) : '')
-    setPoReference(asset.po_reference || '')
+    setPoReference('')
     setNotes('')
   }, [asset])
 
