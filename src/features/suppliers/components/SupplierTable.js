@@ -107,7 +107,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0">
+          <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.82rem' }}>
               <tr className="border-0">
                 <th className="py-3 px-4 border-0">
@@ -138,20 +138,22 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
               {items && items.length > 0 ? (
                 items.map((item, index) => {
                   const isDropdownOpen = openDropdownId === item.id
+                  const isLastRow = index === items.length - 1
+                  const cellBorderClass = isLastRow ? 'border-0' : 'border-bottom border-light-subtle'
 
                   return (
-                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : 'border-bottom border-secondary-subtle'}>
-                      <td className="py-2 px-4">
+                    <tr key={item.id}>
+                      <td className={`py-2 px-4 ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark">{item.name}</div>
                         <span className="text-dark small">{item.address || 'No address provided'}</span>
                       </td>
-                      <td className="py-2 text-dark fw-semibold small">{item.contact_person || 'N/A'}</td>
-                      <td className="py-2 small">
+                      <td className={`py-2 text-dark fw-semibold small ${cellBorderClass}`}>{item.contact_person || 'N/A'}</td>
+                      <td className={`py-2 small ${cellBorderClass}`}>
                         <div className="text-dark fw-semibold">{item.email || 'N/A'}</div>
                         <span className="text-muted">{item.phone || 'N/A'}</span>
                       </td>
-                      <td className="py-2 text-dark fw-semibold small">{formatDate(item.created_at)}</td>
-                      <td className="py-2">
+                      <td className={`py-2 text-dark fw-semibold small ${cellBorderClass}`}>{formatDate(item.created_at)}</td>
+                      <td className={`py-2 ${cellBorderClass}`}>
                         <span
                           className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'dark' : 'dark'} border-0 px-3`}
                           style={{ fontSize: '0.8rem' }}
@@ -159,7 +161,7 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                           {item.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="py-2 px-4 text-end position-relative">
+                      <td className={`py-2 px-4 text-end position-relative ${cellBorderClass}`}>
                         <div className="d-flex align-items-center justify-content-end gap-2">
                           <Link
                             href={`/suppliers/${item.id}`}
@@ -172,8 +174,8 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                             <button
                               type="button"
                               onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                               className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
-                             >
+                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
+                            >
                               <MoreVertical size={18} />
                             </button>
 

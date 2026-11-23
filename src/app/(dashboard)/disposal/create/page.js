@@ -1,11 +1,39 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getClientIpAddress } from '@/utils/client-ip'
 import { getEligibleAssetsForDisposal } from '@/features/disposal/services/disposal.service'
 import DisposalForm from '@/features/disposal/components/DisposalForm'
 import DisposalNav from '@/features/disposal/components/DisposalNav'
+import ToastQueryListener from '@/components/ui/ToastQueryListener'
 
 export const dynamic = 'force-dynamic'
+
+async function logDisposalSecurityEvent(supabase, eventType, status = 'Success') {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user?.id) return
+
+  const headerList = await headers()
+  const ip = await getClientIpAddress()
+  const userAgent = headerList.get('user-agent') || 'Unknown Browser'
+
+  const { error } = await supabase.from('security_logs').insert({
+    user_id: user.id,
+    event_type: eventType,
+    ip_address: ip,
+    user_agent: userAgent,
+    status,
+  })
+
+  if (error) {
+    console.error('Failed to write disposal security log:', error.message)
+  }
+}
 
 export default async function CreateDisposalPage() {
   const { inventoryItems, condemnedRecords } = await getEligibleAssetsForDisposal()
@@ -14,7 +42,11 @@ export default async function CreateDisposalPage() {
     'use server'
     const supabase = await createClient()
 
-    const inventoryId = formData.get('inventory_id')
+    const rawInventoryId = formData.get('inventory_id')
+    const inventoryId =
+      rawInventoryId && /^\d+$/.test(String(rawInventoryId))
+        ? Number(rawInventoryId)
+        : rawInventoryId
     const disposalDateRaw = formData.get('authorized_date')
     const quantityDisposed = Math.max(1, parseInt(formData.get('quantity') || '1', 10))
     const disposalMethod = String(formData.get('disposal_method') || 'Scrapped').trim()
@@ -22,18 +54,33 @@ export default async function CreateDisposalPage() {
     const nowIso = new Date().toISOString()
 
     if (!inventoryId) {
-      throw new Error('Please select an inventory asset to dispose.')
+      await logDisposalSecurityEvent(supabase, 'Asset Disposal Attempt (Missing Asset)', 'Failed')
+      redirect(
+        `/disposal/create?toast=error&msg=${encodeURIComponent(
+          'Please select an inventory asset to dispose.'
+        )}`
+      )
     }
 
     const { data: invItem, error: invFetchError } = await supabase
       .from('inventory')
-      .select('id, quantity, status')
+      .select('id, name, asset_tag, unit, quantity, status')
       .eq('id', inventoryId)
       .single()
 
     if (invFetchError || !invItem) {
-      throw new Error('Selected inventory item not found.')
+      await logDisposalSecurityEvent(supabase, `Asset Disposal Attempt #${inventoryId}`, 'Failed')
+      redirect(
+        `/disposal/create?toast=error&msg=${encodeURIComponent(
+          'Selected inventory item not found.'
+        )}`
+      )
     }
+
+    const assetLabel = invItem.asset_tag
+      ? `${invItem.asset_tag} (${invItem.name})`
+      : invItem.name || `Asset #${invItem.id}`
+    const unitLabel = invItem.unit || 'pcs'
 
     const currentQty = Number(invItem.quantity || 0)
     const finalQty = currentQty > 0 ? Math.min(quantityDisposed, currentQty) : quantityDisposed
@@ -52,11 +99,16 @@ export default async function CreateDisposalPage() {
 
     if (error) {
       console.error('Disposal insert error:', error.message)
-      throw new Error(error.message)
+      await logDisposalSecurityEvent(
+        supabase,
+        `Disposed ${finalQty} ${unitLabel} of ${assetLabel} (${disposalMethod})`,
+        'Failed'
+      )
+      redirect(`/disposal/create?toast=error&msg=${encodeURIComponent(error.message)}`)
     }
 
     const newQty = Math.max(0, currentQty - finalQty)
-    await supabase
+    const { error: invUpdateError } = await supabase
       .from('inventory')
       .update({
         quantity: newQty,
@@ -65,13 +117,35 @@ export default async function CreateDisposalPage() {
       })
       .eq('id', inventoryId)
 
+    if (invUpdateError) {
+      console.error('Inventory disposal update error:', invUpdateError.message)
+      await logDisposalSecurityEvent(
+        supabase,
+        `Inventory Sync for Disposed ${assetLabel}`,
+        'Failed'
+      )
+      redirect(`/disposal/create?toast=error&msg=${encodeURIComponent(invUpdateError.message)}`)
+    }
+
+    await logDisposalSecurityEvent(
+      supabase,
+      `Disposed ${finalQty} ${unitLabel} of ${assetLabel} via ${disposalMethod}`,
+      'Success'
+    )
+
     revalidatePath('/disposal')
     revalidatePath('/inventory')
-    redirect('/disposal')
+
+    const successMsg = `Logged disposal of ${finalQty} ${unitLabel} of ${assetLabel} via ${disposalMethod}.`
+    redirect(`/disposal?toast=updated&msg=${encodeURIComponent(successMsg)}`)
   }
 
   return (
     <div className="container-fluid px-0">
+      <Suspense fallback={null}>
+        <ToastQueryListener />
+      </Suspense>
+
       <div className="mb-4">
         <h1 className="h4 fw-bold text-dark mb-1">Decommission & Log Asset Disposal</h1>
         <p className="text-muted small mb-0">

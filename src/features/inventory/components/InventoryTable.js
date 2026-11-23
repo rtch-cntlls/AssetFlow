@@ -92,7 +92,7 @@ export default function InventoryTable({ items, suppliers = [], totalPages, curr
   return (
     <div ref={menuContainerRef} className="card border-0 rounded-3 overflow-visible bg-white">
       <div className="table-responsive overflow-visible">
-        <table className="table align-middle mb-0">
+        <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
             <tr className="border-0">
               <th className="py-3 px-4 border-0">
@@ -124,27 +124,29 @@ export default function InventoryTable({ items, suppliers = [], totalPages, curr
             {items && items.length > 0 ? (
               items.map((item, index) => {
                 const isMenuOpen = openMenuId === item.id
+                const isLastRow = index === items.length - 1
+                const cellBorderClass = isLastRow ? 'border-0' : 'border-bottom border-light-subtle'
 
                 return (
-                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                    <td className="py-2 px-4">
+                  <tr key={item.id}>
+                    <td className={`py-2 px-4 ${cellBorderClass}`}>
                       <div className="fw-semibold text-dark">{item.name}</div>
                       <span className="text-secondary small">
                         {item.asset_tag}
                       </span>
                     </td>
-                    <td className="py-2 fw-semibold text-dark">{item.room_location}</td>
-                    <td className="py-2 fw-semibold text-dark">
+                    <td className={`py-2 fw-semibold text-dark ${cellBorderClass}`}>{item.room_location}</td>
+                    <td className={`py-2 fw-semibold text-dark ${cellBorderClass}`}>
                       {item.quantity} {item.unit}
                     </td>
-                    <td className="py-2 small">
+                    <td className={`py-2 small ${cellBorderClass}`}>
                       <div className="fw-semibold text-dark">{formatCurrency(item.price * item.received_quantity)}</div>
                       <span className="text-muted small">{formatCurrency(item.price)} each</span>
                     </td>
-                    <td className="py-2 text-dark fw-semibold small">
+                    <td className={`py-2 text-dark fw-semibold small ${cellBorderClass}`}>
                       {formatDate(item.created_at)}
                     </td>
-                    <td className="py-2">
+                    <td className={`py-2 ${cellBorderClass}`}>
                       <span
                         className={`badge bg-${
                           item.status === 'Available' ? 'primary' : item.status === 'Issued' ? 'secondary' : item.status === 'Maintenance' ? 'warning' : 'danger'
@@ -155,7 +157,7 @@ export default function InventoryTable({ items, suppliers = [], totalPages, curr
                         {item.status}
                       </span>
                     </td>
-                    <td className="py-2 px-4 text-end">
+                    <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                       <div className="d-inline-flex align-items-center justify-content-end gap-1 position-relative">
                         <Link
                           href={`/inventory/${item.id}`}
@@ -210,7 +212,7 @@ export default function InventoryTable({ items, suppliers = [], totalPages, curr
               })
             ) : (
               <tr>
-                <td colSpan="8" className="text-center py-5 text-muted border-0">
+                <td colSpan="7" className="text-center py-5 text-muted border-0">
                   <img
                     src="./images/empty.svg"
                     alt="empty"

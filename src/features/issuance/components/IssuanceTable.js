@@ -94,13 +94,13 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0">
+          <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               {isHistory ? (
                 <tr className="border-0">
                   <th className="py-3 px-4 border-0">
                     <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                      Recipient & Dept {renderSortIcon('borrower_name')}
+                      Recipient &amp; Dept {renderSortIcon('borrower_name')}
                     </Link>
                   </th>
                   <th className="py-3 border-0 text-secondary">Asset / Qty</th>
@@ -122,7 +122,7 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                   <th className="py-3 px-4 border-0 text-secondary">Asset / Qty</th>
                   <th className="py-3 border-0">
                     <Link href={buildSortUrl('borrower_name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
-                      Recipient & Dept {renderSortIcon('borrower_name')}
+                      Recipient &amp; Dept {renderSortIcon('borrower_name')}
                     </Link>
                   </th>
                   <th className="py-3 border-0">
@@ -148,14 +148,16 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
               {items && items.length > 0 ? (
                 items.map((item, index) => {
                   const isDropdownOpen = openDropdownId === item.id
+                  const isLastRow = index === items.length - 1
+                  const cellBorderClass = isLastRow ? 'border-0' : 'border-bottom border-light-subtle'
 
                   return isHistory ? (
-                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-2 px-4 text-truncate">
+                    <tr key={item.id}>
+                      <td className={`py-2 px-4 text-truncate ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
                         <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
                       </td>
-                      <td className="py-2 text-truncate">
+                      <td className={`py-2 text-truncate ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
@@ -168,18 +170,18 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                           </span>
                         </div>
                       </td>
-                      <td className="py-2 fw-semibold small text-dark text-truncate">
+                      <td className={`py-2 fw-semibold small text-dark text-truncate ${cellBorderClass}`}>
                         {formatDateTime(item.issue_date)}
                       </td>
-                      <td className="py-2 fw-semibold small text-dark text-truncate">
+                      <td className={`py-2 fw-semibold small text-dark text-truncate ${cellBorderClass}`}>
                         {formatDateTime(item.return_date)}
                       </td>
-                      <td className="py-2 px-4 text-truncate">
+                      <td className={`py-2 px-4 text-truncate ${cellBorderClass}`}>
                         <span className="text-dark small fw-medium">
                           {item.condition_on_issue || 'N/A'} / {item.condition_on_return || 'N/A'}
                         </span>
                       </td>
-                      <td className="py-2 px-4 text-end">
+                      <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                         <Link
                           href={`/issuance/${item.id}`}
                           className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1"
@@ -189,8 +191,8 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                       </td>
                     </tr>
                   ) : (
-                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-2 px-4 text-truncate">
+                    <tr key={item.id}>
+                      <td className={`py-2 px-4 text-truncate ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
@@ -203,24 +205,24 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                           </span>
                         </div>
                       </td>
-                      <td className="py-2 text-truncate">
+                      <td className={`py-2 text-truncate ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark text-truncate" title={item.borrower_name}>{item.borrower_name}</div>
                         <span className="text-dark small text-truncate d-block" title={item.department}>{item.department}</span>
                       </td>
-                      <td className="py-2 fw-semibold small text-dark text-truncate" title={formatDateTime(item.issue_date)}>
+                      <td className={`py-2 fw-semibold small text-dark text-truncate ${cellBorderClass}`} title={formatDateTime(item.issue_date)}>
                         {formatDateTime(item.issue_date)}
                       </td>
-                      <td className="py-2 text-dark small fw-semibold text-truncate" title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
+                      <td className={`py-2 text-dark small fw-semibold text-truncate ${cellBorderClass}`} title={item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}>
                         {item.issuance_type === 'Assigned'
                           ? <span className="text-dark fst-italic">Permanent</span>
                           : formatDateTime(item.due_date)}
                       </td>
-                      <td className="py-2 text-truncate">
+                      <td className={`py-2 text-truncate ${cellBorderClass}`}>
                         <span className="text-dark small fw-medium">
                           {item.condition_on_issue || 'Good'}
                         </span>
                       </td>
-                      <td className="py-2 px-4 text-end">
+                      <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                         <div className="d-flex align-items-center justify-content-end gap-2">
                           <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
                             View Details <i className="bi bi-arrow-right"></i>

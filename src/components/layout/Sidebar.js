@@ -126,11 +126,11 @@ export default function Sidebar({ isCollapsed }) {
         isCollapsed ? 'is-collapsed' : ''
       }`}
     >
-      <Link href="/dashboard" className="sidebar-brand d-flex align-items-center gap-3 text-decoration-none">
-        <img src="/images/logo.png" alt="AssetFlow Logo" width={32} height={25} className="sidebar-logo flex-shrink-0" />
+      <Link href="/dashboard" className="sidebar-brand d-flex align-items-center gap-2 text-decoration-none">
+        <img src="/images/logo.png" alt="AssetFlow Logo" width={45} height={30} className="sidebar-logo flex-shrink-0" />
         <span className="sidebar-label d-flex flex-column lh-1">
-          <span className="sidebar-brand-name fw-bold fs-6 text-dark">
-            Asset<span className="sidebar-accent">Flow</span>
+          <span className="sidebar-brand-name text-uppercase fw-bold fs-5 text-dark">
+            Asset<span className="text-primary">Flow</span>
           </span>
           <span className="sidebar-xs text-muted fw-medium mt-1">Admin Panel</span>
         </span>

@@ -69,7 +69,7 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
   return (
     <div className="bg-white rounded-3 overflow-visible">
       <div className="table-responsive overflow-visible">
-        <table className="table align-middle mb-0">
+        <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
           <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
             <tr className="border-0">
               <th className="py-3 px-4 border-0">
@@ -112,10 +112,12 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
                   item.appraisal_value !== undefined
                     ? item.appraisal_value
                     : qtyDisposed * Number(item.inventory?.price || 0)
+                const isLastRow = index === items.length - 1
+                const cellBorderClass = isLastRow ? 'border-0' : 'border-bottom border-light-subtle'
 
                 return (
-                  <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                    <td className="py-2 px-4 text-truncate">
+                  <tr key={item.id}>
+                    <td className={`py-2 px-4 text-truncate ${cellBorderClass}`}>
                       <div className="fw-semibold text-dark text-truncate" title={assetName}>
                         {assetName}
                       </div>
@@ -123,25 +125,26 @@ export default function DisposalTable({ items, totalPages, currentPage, searchPa
                         {item.inventory?.asset_tag || 'No Tag'} | Qty: {qtyDisposed} {unitLabel}
                       </div>
                     </td>
-                    <td className="py-2 text-truncate">
+                    <td className={`py-2 text-truncate ${cellBorderClass}`}>
                       <span className={`badge bg-${badgeColor}-subtle text-${badgeColor} border-0`}>
                         {item.disposal_method}
                       </span>
                     </td>
-                    <td className="py-2 text-secondary small text-truncate" title={reasonText}>
+                    <td className={`py-2 text-secondary small text-truncate ${cellBorderClass}`} title={reasonText}>
                       {reasonText}
                     </td>
-                    <td className="py-2 px-3 text-end fw-semibold small text-dark text-truncate">
+                    <td className={`py-2 px-3 text-end fw-semibold small text-dark text-truncate ${cellBorderClass}`}>
                       {formatCurrency(totalVal)}
                     </td>
-                    <td className="py-2 text-secondary small text-truncate">
+                    <td className={`py-2 text-secondary small text-truncate ${cellBorderClass}`}>
                       {formatDateTime(item.disposal_date || item.authorized_date || item.created_at)}
                     </td>
-                    <td className="py-2 px-4 text-end">
+                    <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                       <Link
                         href={`/disposal/${item.id}`}
-                         className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
-                            View Details <i className="bi bi-arrow-right"></i>
+                        className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1"
+                      >
+                        View Details <i className="bi bi-arrow-right"></i>
                       </Link>
                     </td>
                   </tr>

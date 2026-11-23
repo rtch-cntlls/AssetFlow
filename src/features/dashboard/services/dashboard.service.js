@@ -1,5 +1,70 @@
 import { createClient } from '@/lib/supabase/server'
 
+const ACTIVE_ISSUANCE_STATUSES = ['Issued', 'Overdue']
+const ACTIVE_MAINTENANCE_STATUSES = ['Pending', 'Pending Inspection', 'In Progress']
+
+function buildMonthlyInventorySeries(items, monthsCount = 6) {
+  const now = new Date()
+  const manilaParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: 'numeric',
+  }).formatToParts(now)
+
+  const currentYear = Number(manilaParts.find((p) => p.type === 'year')?.value || now.getFullYear())
+  const currentMonth = Number(manilaParts.find((p) => p.type === 'month')?.value || now.getMonth() + 1)
+
+  const buckets = []
+  const bucketMap = new Map()
+
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const date = new Date(Date.UTC(currentYear, currentMonth - 1 - i, 1))
+    const year = date.getUTCFullYear()
+    const month = date.getUTCMonth() + 1
+    const key = `${year}-${String(month).padStart(2, '0')}`
+    const label = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      year: '2-digit',
+      timeZone: 'UTC',
+    }).format(date)
+
+    const entry = {
+      key,
+      label,
+      records: 0,
+      quantity: 0,
+    }
+    buckets.push(entry)
+    bucketMap.set(key, entry)
+  }
+
+  for (const item of items) {
+    if (!item.created_at) continue
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Manila',
+        year: 'numeric',
+        month: 'numeric',
+      }).formatToParts(new Date(item.created_at))
+
+      const y = parts.find((p) => p.type === 'year')?.value
+      const m = parts.find((p) => p.type === 'month')?.value
+      if (!y || !m) continue
+
+      const key = `${y}-${String(m).padStart(2, '0')}`
+      const bucket = bucketMap.get(key)
+      if (bucket) {
+        bucket.records += 1
+        bucket.quantity += Number(item.received_quantity ?? item.quantity ?? 1) || 0
+      }
+    } catch {
+      
+    }
+  }
+
+  return buckets
+}
+
 export async function getDashboardStats() {
   const supabase = await createClient()
 
@@ -9,28 +74,29 @@ export async function getDashboardStats() {
 
   const { data: inventoryItems } = await supabase
     .from('inventory')
-    .select('id, name, asset_tag, category, quantity, unit, price, status, fund_source, created_at')
+    .select('id, name, asset_tag, category, quantity, received_quantity, unit, price, status, created_at')
     .order('created_at', { ascending: false })
 
   const items = inventoryItems || []
 
-  const totalAssets = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
-  const totalValuation = items.reduce(
-    (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.price) || 0),
+  const activeInventory = items.filter((i) => i.status !== 'Disposed')
+  const totalAssetRecords = activeInventory.length
+
+  const totalValuation = activeInventory.reduce(
+    (sum, item) => sum + (Number(item.received_quantity) || 0) * (Number(item.price) || 0),
     0
   )
 
-  const availableCount = items
-    .filter((i) => i.status === 'Available')
-    .reduce((sum, i) => sum + (Number(i.quantity) || 0), 0)
+  const inStockQty = activeInventory.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0),
+    0
+  )
 
-  const issuedStatusCount = items
-    .filter((i) => i.status === 'Issued')
-    .reduce((sum, i) => sum + (Number(i.quantity) || 0), 0)
+  const availableCount = activeInventory.filter((i) => i.status === 'Available').length
+  const issuedStatusCount = activeInventory.filter((i) => i.status === 'Issued').length
+  const maintenanceStatusCount = activeInventory.filter((i) => i.status === 'Maintenance').length
 
-  const maintenanceStatusCount = items
-    .filter((i) => i.status === 'Maintenance')
-    .reduce((sum, i) => sum + (Number(i.quantity) || 0), 0)
+  const monthlyInventory = buildMonthlyInventorySeries(items, 6)
 
   const [
     issuanceRes,
@@ -39,84 +105,159 @@ export async function getDashboardStats() {
     prevIssuanceRes,
     prevMaintenanceRes,
     prevDisposalRes,
+    activeIssuanceQtyRows,
+    activeMaintenanceQtyRows,
+    disposalQtyRows,
   ] = await Promise.all([
     supabase
       .from('issuance')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['Issued', 'Overdue']),
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_ISSUANCE_STATUSES),
     supabase
       .from('maintenance')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['Pending Inspection', 'In Progress']),
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_MAINTENANCE_STATUSES),
     supabase
       .from('disposal_log')
-      .select('*', { count: 'exact', head: true }),
+      .select('id', { count: 'exact', head: true }),
 
     supabase
       .from('issuance')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['Issued', 'Overdue'])
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_ISSUANCE_STATUSES)
       .gte('created_at', sixtyDaysAgo)
       .lt('created_at', thirtyDaysAgo),
     supabase
       .from('maintenance')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['Pending Inspection', 'In Progress'])
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_MAINTENANCE_STATUSES)
       .gte('created_at', sixtyDaysAgo)
       .lt('created_at', thirtyDaysAgo),
     supabase
       .from('disposal_log')
-      .select('*', { count: 'exact', head: true })
-      .gte('authorized_date', sixtyDaysAgo)
-      .lt('authorized_date', thirtyDaysAgo),
+      .select('id', { count: 'exact', head: true })
+      .gte('disposal_date', sixtyDaysAgo)
+      .lt('disposal_date', thirtyDaysAgo),
+
+    supabase
+      .from('issuance')
+      .select('quantity_issued')
+      .in('status', ACTIVE_ISSUANCE_STATUSES),
+    supabase
+      .from('maintenance')
+      .select('quantity_under_repair')
+      .in('status', ACTIVE_MAINTENANCE_STATUSES),
+    supabase
+      .from('disposal_log')
+      .select('quantity_disposed'),
   ])
 
-  const [recentIssuances, recentMaintenance, recentDisposals] = await Promise.all([
+  const issuedQty = (activeIssuanceQtyRows.data || []).reduce(
+    (sum, row) => sum + (Number(row.quantity_issued) || 0),
+    0
+  )
+  const maintenanceQty = (activeMaintenanceQtyRows.data || []).reduce(
+    (sum, row) => sum + (Number(row.quantity_under_repair) || 0),
+    0
+  )
+  const disposedQty = (disposalQtyRows.data || []).reduce(
+    (sum, row) => sum + (Number(row.quantity_disposed) || 0),
+    0
+  )
+
+  const [
+    recentInventoryRows,
+    recentSupplierRows,
+    recentIssuanceRows,
+    recentMaintenanceRows,
+    recentDisposalRows,
+  ] = await Promise.all([
+    supabase
+      .from('inventory')
+      .select('id, name, asset_tag, category, received_quantity, unit, created_at')
+      .order('created_at', { ascending: false })
+      .limit(4),
+    supabase
+      .from('suppliers')
+      .select('id, name, contact_person, created_at')
+      .order('created_at', { ascending: false })
+      .limit(4),
     supabase
       .from('issuance')
-      .select('id, borrower_name, department, status, created_at, inventory(name, asset_tag)')
+      .select('id, borrower_name, department, issuance_type, quantity_issued, created_at, inventory:inventory_id(name, asset_tag, unit)')
       .order('created_at', { ascending: false })
-      .limit(3),
+      .limit(4),
     supabase
       .from('maintenance')
-      .select('id, issue_description, status, created_at, inventory(name, asset_tag)')
+      .select('id, issue_description, quantity_under_repair, status, created_at, inventory:inventory_id(name, asset_tag, unit)')
       .order('created_at', { ascending: false })
-      .limit(3),
+      .limit(4),
     supabase
       .from('disposal_log')
-      .select('id, asset_name, disposal_method, authorized_date')
-      .order('authorized_date', { ascending: false })
-      .limit(3),
+      .select('id, quantity_disposed, disposal_method, created_at, inventory:inventory_id(name, asset_tag, unit)')
+      .order('created_at', { ascending: false })
+      .limit(4),
   ])
 
   const formattedActivities = [
-    ...(recentIssuances.data || []).map((item) => ({
-      id: `iss-${item.id}`,
-      description: `${item.inventory?.name || 'Asset'} (${item.inventory?.asset_tag || 'N/A'}) issued to ${item.borrower_name} (${item.department})`,
-      action_type: item.status,
-      badge_color: item.status === 'Overdue' ? 'danger' : 'primary',
+    ...(recentInventoryRows.data || []).map((item) => ({
+      id: `inv-${item.id}`,
+      module: 'Inventory',
+      summary: `Added ${item.name} (${item.asset_tag})`,
+      detail: `${item.category} · ${item.received_quantity ?? 1} ${item.unit || 'pcs'}`,
+      href: `/inventory/${item.id}`,
       created_at: item.created_at,
     })),
-    ...(recentMaintenance.data || []).map((item) => ({
-      id: `mnt-${item.id}`,
-      description: `${item.inventory?.name || 'Asset'}: ${item.issue_description}`,
-      action_type: item.status,
-      badge_color: 'warning',
+    ...(recentSupplierRows.data || []).map((item) => ({
+      id: `sup-${item.id}`,
+      module: 'Supplier',
+      summary: `Registered supplier ${item.name}`,
+      detail: item.contact_person ? `Contact: ${item.contact_person}` : 'Vendor directory',
+      href: `/suppliers/${item.id}`,
       created_at: item.created_at,
     })),
-    ...(recentDisposals.data || []).map((item) => ({
-      id: `dsp-${item.id}`,
-      description: `${item.asset_name} marked for disposal (${item.disposal_method})`,
-      action_type: 'Disposed',
-      badge_color: 'danger',
-      created_at: item.authorized_date,
-    })),
+    ...(recentIssuanceRows.data || []).map((item) => {
+      const assetName = item.inventory?.name || 'Asset'
+      const unitLabel = item.inventory?.unit || 'pcs'
+      return {
+        id: `iss-${item.id}`,
+        module: 'Issuance',
+        summary: `${item.issuance_type || 'Issued'} ${item.quantity_issued || 1} ${unitLabel} of ${assetName}`,
+        detail: `To ${item.borrower_name}${item.department ? ` (${item.department})` : ''}`,
+        href: '/issuance',
+        created_at: item.created_at,
+      }
+    }),
+    ...(recentMaintenanceRows.data || []).map((item) => {
+      const assetName = item.inventory?.name || 'Asset'
+      const unitLabel = item.inventory?.unit || 'pcs'
+      return {
+        id: `mnt-${item.id}`,
+        module: 'Maintenance',
+        summary: `Logged repair for ${assetName} (${item.quantity_under_repair || 1} ${unitLabel})`,
+        detail: item.issue_description,
+        href: `/maintenance/${item.id}`,
+        created_at: item.created_at,
+      }
+    }),
+    ...(recentDisposalRows.data || []).map((item) => {
+      const assetName = item.inventory?.name || 'Asset'
+      const unitLabel = item.inventory?.unit || 'pcs'
+      return {
+        id: `dsp-${item.id}`,
+        module: 'Disposal',
+        summary: `Disposed ${item.quantity_disposed || 1} ${unitLabel} of ${assetName}`,
+        detail: `Method: ${item.disposal_method}`,
+        href: '/disposal',
+        created_at: item.created_at,
+      }
+    }),
   ]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 6)
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+    .slice(0, 5)
 
   return {
-    totalInventory: totalAssets,
+    totalInventory: totalAssetRecords,
     totalValuation,
     activeIssuances: issuanceRes.count || 0,
     pendingMaintenance: maintenanceRes.count || 0,
@@ -130,9 +271,16 @@ export async function getDashboardStats() {
       available: availableCount,
       issued: issuedStatusCount,
       maintenance: maintenanceStatusCount,
-      total: totalAssets || 1,
+      total: totalAssetRecords || 1,
     },
-    recentInventory: items.slice(0, 5),
+    quantityBreakdown: {
+      inStock: inStockQty,
+      issued: issuedQty,
+      maintenance: maintenanceQty,
+      disposed: disposedQty,
+    },
+    monthlyInventory,
+    recentInventory: activeInventory.slice(0, 5),
     recentActivities: formattedActivities,
   }
 }

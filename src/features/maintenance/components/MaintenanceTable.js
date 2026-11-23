@@ -106,7 +106,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
         <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0">
+          <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
             <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
               <tr className="border-0">
                 <th className="py-3 px-4 border-0">
@@ -160,10 +160,12 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                 items.map((item, index) => {
                   const isDropdownOpen = openDropdownId === item.id
                   const isPending = item.status === 'Pending' || item.status === 'Pending Inspection'
+                  const isLastRow = index === items.length - 1
+                  const cellBorderClass = isLastRow ? 'border-0' : 'border-bottom border-light-subtle'
 
                   return (
-                    <tr key={item.id} className={index === items.length - 1 ? 'border-0' : ''}>
-                      <td className="py-2 px-4 text-truncate">
+                    <tr key={item.id}>
+                      <td className={`py-2 px-4 text-truncate ${cellBorderClass}`}>
                         <div className="fw-semibold text-dark text-truncate" title={item.inventory?.name || 'Unknown Asset'}>
                           {item.inventory?.name || 'Unknown Asset'}
                         </div>
@@ -171,22 +173,22 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                           {item.inventory?.asset_tag || 'No Tag'} | Qty: {item.quantity_under_repair} {item.inventory?.unit || 'pcs'}
                         </div>
                       </td>
-                      <td className="py-2 text-dark fw-semibold small text-truncate" title={item.issue_description}>
+                      <td className={`py-2 text-dark fw-semibold small text-truncate ${cellBorderClass}`} title={item.issue_description}>
                         {item.issue_description}
                       </td>
-                      <td className="py-2 px-3 text-end fw-semibold text-dark text-truncate">
+                      <td className={`py-2 px-3 text-end fw-semibold text-dark text-truncate ${cellBorderClass}`}>
                         {formatCurrency(item.repair_cost)}
                       </td>
 
                       {isHistory ? (
                         <>
-                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                          <td className={`py-2 fw-semibold text-dark small text-truncate ${cellBorderClass}`}>
                             {formatDateTime(item.reported_date || item.created_at)}
                           </td>
-                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                          <td className={`py-2 fw-semibold text-dark small text-truncate ${cellBorderClass}`}>
                             {formatDateTime(item.resolved_date)}
                           </td>
-                          <td className="py-2 px-4 text-end">
+                          <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                             <Link href={`/maintenance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
                               View Details <i className="bi bi-arrow-right"></i>
                             </Link>
@@ -194,15 +196,15 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                         </>
                       ) : (
                         <>
-                          <td className="py-2 text-truncate">
+                          <td className={`py-2 text-truncate ${cellBorderClass}`}>
                             <span className={`badge ${getStatusBadgeClasses(item.status)} border-0`}>
                               {item.status}
                             </span>
                           </td>
-                          <td className="py-2 fw-semibold text-dark small text-truncate">
+                          <td className={`py-2 fw-semibold text-dark small text-truncate ${cellBorderClass}`}>
                             {formatDateTime(item.reported_date || item.created_at)}
                           </td>
-                          <td className="py-2 px-4 text-end">
+                          <td className={`py-2 px-4 text-end ${cellBorderClass}`}>
                             <div className="d-flex align-items-center justify-content-end gap-2">
                               <Link href={`/maintenance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
                                 View Details <i className="bi bi-arrow-right"></i>
@@ -273,7 +275,7 @@ export default function MaintenanceTable({ items, totalPages, currentPage, searc
                 })
               ) : (
                 <tr>
-                  <td colSpan={isHistory ? 5 : 6} className="text-center py-5 text-muted border-0">
+                  <td colSpan={6} className="text-center py-5 text-muted border-0">
                     <img
                       src="./images/empty.svg"
                       alt="empty"
