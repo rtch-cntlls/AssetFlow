@@ -22,3 +22,171 @@
 .checkbox-subtext {
   font-size: 0.78rem;
 } 
+
+.suppliers-page-header {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .suppliers-page-header {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.suppliers-page-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .suppliers-page-title {
+    font-size: 1.5rem;
+  }
+}
+
+.suppliers-page-subtitle {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .suppliers-page-subtitle {
+    font-size: 0.875rem;
+  }
+}
+
+.supplier-search-wrap {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .supplier-search-wrap {
+    width: 500px;
+    max-width: 100%;
+  }
+}
+
+.supplier-search-pill {
+  height: 42px;
+  border-color: #cbd5e1;
+}
+
+.supplier-search-input {
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.supplier-action-btn {
+  min-height: 38px;
+  font-size: 0.825rem;
+}
+
+.supplier-export-menu {
+  width: 185px;
+  border-color: #e2e8f0;
+}
+
+.supplier-table {
+  border-collapse: collapse;
+}
+
+.supplier-table-head {
+  font-size: 0.82rem;
+}
+
+.supplier-status-badge {
+  font-size: 0.8rem;
+}
+
+.supplier-action-menu {
+  width: 160px;
+  top: 100%;
+}
+
+.supplier-mobile-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #ffffff;
+}
+
+.supplier-mobile-meta {
+  font-size: 0.8rem;
+}
+
+.supplier-detail-title {
+  letter-spacing: -0.025em;
+}
+
+.supplier-detail-kpi-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 768px) {
+  .supplier-detail-kpi-label {
+    font-size: 0.76rem;
+  }
+}
+
+.supplier-detail-kpi-value {
+  font-size: 1.05rem;
+}
+
+@media (min-width: 768px) {
+  .supplier-detail-kpi-value {
+    font-size: 1.25rem;
+  }
+}
+
+.supplier-detail-divider-vr {
+  height: 34px;
+}
+
+.supplier-detail-section-heading {
+  font-size: 0.88rem;
+  text-transform: uppercase;
+}
+
+.supplier-detail-dl {
+  row-gap: 0.7rem;
+}
+
+.supplier-detail-subkicker {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+
+.supplier-detail-address {
+  line-height: 1.55;
+}
+
+.supplier-detail-notes-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.supplier-detail-notes-copy {
+  line-height: 1.6;
+}
+
+.supplier-detail-ledger-kicker {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.supplier-detail-table-head {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.supplier-detail-item-meta {
+  font-size: 0.8rem;
+}
+
+.supplier-detail-page-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.625rem;
+}

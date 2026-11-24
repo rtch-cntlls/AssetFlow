@@ -256,12 +256,9 @@ export default function DisposalFilters({ searchParams }) {
 
   return (
     <div className="mb-4">
-      <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div style={{ width: '500px', maxWidth: '100%' }}>
-          <div
-            className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-            style={{ height: '42px' }}
-          >
+      <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+        <div className="disposal-search-wrap">
+          <div className="disposal-search-pill d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm">
             <span className="text-muted d-flex align-items-center me-2">
               <Search size={16} />
             </span>
@@ -270,13 +267,12 @@ export default function DisposalFilters({ searchParams }) {
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search by asset name, tag, or reason..."
-              className="w-100 bg-transparent border-0 shadow-none text-dark"
-              style={{ fontSize: '0.875rem', outline: 'none' }}
+              className="disposal-search-input w-100 bg-transparent border-0 shadow-none text-dark"
             />
           </div>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap justify-content-between justify-content-md-end">
           <FilterSelect
             value={selectedMethod}
             onChange={handleMethodChange}
@@ -295,18 +291,14 @@ export default function DisposalFilters({ searchParams }) {
               type="button"
               disabled={isExporting}
               onClick={() => setIsExportOpen(!isExportOpen)}
-              className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-              style={{ minHeight: '38px', fontSize: '0.825rem' }}
+              className="disposal-export-btn btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
             >
               <Download size={15} />
               <span>{isExporting ? 'Exporting...' : 'Export'}</span>
             </button>
 
             {isExportOpen && (
-              <div
-                className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                style={{ width: '185px', borderColor: '#e2e8f0' }}
-              >
+              <div className="disposal-export-menu position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
                 <button
                   type="button"
                   onClick={handleExportCSV}

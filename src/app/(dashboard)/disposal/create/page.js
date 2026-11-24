@@ -146,9 +146,9 @@ export default async function CreateDisposalPage() {
         <ToastQueryListener />
       </Suspense>
 
-      <div className="mb-4">
-        <h1 className="h4 fw-bold text-dark mb-1">Decommission & Log Asset Disposal</h1>
-        <p className="text-muted small mb-0">
+      <div className="disposal-page-header">
+        <h1 className="disposal-page-title fw-bold text-dark mb-1">Decommission & Log Asset Disposal</h1>
+         <p className="disposal-page-subtitle text-muted mb-0">
           Select the retired asset, specify the disposal method, and record disposal details.
         </p>
       </div>

@@ -56,7 +56,7 @@ export default function SummaryCards({ stats, prevStats = {} }) {
   ]
 
   return (
-    <section className="row g-3" aria-label="Asset summary">
+    <section className="row g-2 g-sm-3 summary-cards-grid" aria-label="Asset summary">
       {items.map((item) => {
         const subtextData =
           typeof item.subtext === 'object'
@@ -65,28 +65,14 @@ export default function SummaryCards({ stats, prevStats = {} }) {
         const IconComponent = item.Icon
 
         return (
-          <div key={item.title} className="col-12 col-sm-6 col-xl-3">
-            <div className="bg-white shadow-sm border-0 rounded-4 p-3 px-4 h-100">
-              <div
-                className="d-flex align-items-center gap-2 text-uppercase fw-semibold text-muted m-0"
-                style={{ fontSize: '0.78rem' }}
-              >
-                <div className="">
-                  <IconComponent size={16} strokeWidth={2} className="flex-shrink-0" />
-                </div>
-                <span>{item.title}</span>
+          <div key={item.title} className="col-6 col-xl-3">
+            <div className="summary-card">
+              <div className="summary-card-label">
+                <IconComponent size={15} strokeWidth={2} className="flex-shrink-0" />
+                <span className="text-truncate">{item.title}</span>
               </div>
-              <div
-                className="fw-bold text-dark m-0"
-                style={{
-                  fontSize: '1.85rem',
-                  letterSpacing: '-0.03em',
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {item.value}
-              </div>
-              <div className={`small ${subtextData.color}`} style={{ fontSize: '0.8125rem' }}>
+              <div className="summary-card-value">{item.value}</div>
+              <div className={`summary-card-subtext ${subtextData.color}`}>
                 {subtextData.text}
               </div>
             </div>

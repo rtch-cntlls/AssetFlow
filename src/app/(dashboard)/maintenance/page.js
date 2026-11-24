@@ -17,17 +17,21 @@ export default async function MaintenancePage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-4">
-        <h1 className="h4 fw-bold text-dark mb-1">Equipment Maintenance & Repairs</h1>
-        <p className="text-muted small mb-0">
+      <div className="maintenance-page-header">
+        <h1 className="maintenance-page-title fw-bold text-dark mb-1">
+          Equipment Maintenance &amp; Repairs
+        </h1>
+        <p className="maintenance-page-subtitle text-muted mb-0">
           Track hardware servicing, repair expenses, and restoration statuses across all campus facilities.
         </p>
       </div>
 
-      <MaintenanceNav
-        activeCount={stats.activeCount}
-        historyCount={stats.historyCount}
-      />
+      <div className="maintenance-nav-scroll">
+        <MaintenanceNav
+          activeCount={stats.activeCount}
+          historyCount={stats.historyCount}
+        />
+      </div>
 
       <MaintenanceFilters searchParams={resolvedSearchParams} />
 

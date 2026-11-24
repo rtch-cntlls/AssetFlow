@@ -111,13 +111,13 @@ export default async function IssuanceDetailPage({ params }) {
     ? 'Back to Assigned Assets'
     : 'Back to Active Issuances'
 
-  const statusBadgeStyle = isReturned
-    ? { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' }
+  const statusPillToneClass = isReturned
+    ? 'issuance-detail-pill--returned'
     : scheduleInsight.tone === 'danger'
-    ? { bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' }
+    ? 'issuance-detail-pill--overdue'
     : isAssigned
-    ? { bg: '#f1f5f9', color: '#0f172a', border: '#cbd5e1' }
-    : { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' }
+    ? 'issuance-detail-pill--assigned'
+    : 'issuance-detail-pill--borrowed'
 
   const conditionChanged =
     issuance.condition_on_return &&
@@ -137,21 +137,11 @@ export default async function IssuanceDetailPage({ params }) {
 
         <div className="pb-4 border-bottom">
           <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span
-              className="py-1 rounded-pill fw-semibold"
-              style={{
-                fontSize: '0.72rem',
-                backgroundColor: statusBadgeStyle.bg,
-                color: statusBadgeStyle.color,
-                border: `1px solid ${statusBadgeStyle.border}`,
-                paddingLeft: '0.65rem',
-                paddingRight: '0.65rem',
-              }}
-            >
+            <span className={`py-1 rounded-pill fw-semibold issuance-detail-pill ${statusPillToneClass}`}>
               {scheduleInsight.tone === 'danger' && !isReturned ? 'Overdue' : issuance.status || 'Issued'}
             </span>
 
-            <span className="badge bg-light text-dark border fw-medium" style={{ fontSize: '0.72rem' }}>
+            <span className="badge bg-light text-dark border fw-medium issuance-detail-badge">
               {isAssigned ? 'Permanent Assignment' : 'Temporary Borrow'}
             </span>
 
@@ -160,7 +150,7 @@ export default async function IssuanceDetailPage({ params }) {
             </span>
           </div>
 
-          <h1 className="h3 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.025em' }}>
+          <h1 className="h3 fw-bold text-dark mb-1 issuance-detail-title">
             {issuance.inventory?.name || 'Issued Property Record'}
           </h1>
           <p className="text-muted small mb-0">
@@ -171,16 +161,13 @@ export default async function IssuanceDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="row g-4 pb-4 mb-5 border-bottom">
-        <div className="col-12 col-sm-6 col-xl-3">
-          <span
-            className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-          >
-            Schedule & Custody
+      <div className="row g-3 g-md-4 pb-4 mb-4 mb-md-5 border-bottom">
+        <div className="col-6 col-xl-3">
+          <span className="text-muted fw-semibold d-block mb-1 issuance-detail-kicker">
+            Schedule &amp; Custody
           </span>
           <div
-            className={`fw-bold fs-5 ${
+            className={`fw-bold issuance-detail-kpi-value ${
               scheduleInsight.tone === 'danger'
                 ? 'text-danger'
                 : scheduleInsight.tone === 'success'
@@ -190,32 +177,26 @@ export default async function IssuanceDetailPage({ params }) {
           >
             {scheduleInsight.label}
           </div>
-          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+          <div className="text-muted issuance-detail-kpi-subtext">
             {scheduleInsight.sublabel}
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-3">
-          <span
-            className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-          >
+        <div className="col-6 col-xl-3">
+          <span className="text-muted fw-semibold d-block mb-1 issuance-detail-kicker">
             Custody Value Exposure
           </span>
-          <div className="fw-bold fs-5 text-dark">{formatCurrency(totalExposure)}</div>
-          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+          <div className="fw-bold issuance-detail-kpi-value text-dark">{formatCurrency(totalExposure)}</div>
+          <div className="text-muted issuance-detail-kpi-subtext">
             {qtyIssued} {unitLabel} × {formatCurrency(unitPrice)} / unit
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-3">
-          <span
-            className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-          >
+        <div className="col-6 col-xl-3">
+          <span className="text-muted fw-semibold d-block mb-1 issuance-detail-kicker">
             Condition Audit
           </span>
-          <div className="fw-bold fs-5 text-dark d-flex align-items-center gap-2">
+          <div className="fw-bold issuance-detail-kpi-value text-dark d-flex flex-wrap align-items-center gap-1 gap-sm-2">
             <span>{issuance.condition_on_issue || 'Good'}</span>
             {issuance.condition_on_return && (
               <>
@@ -226,7 +207,7 @@ export default async function IssuanceDetailPage({ params }) {
               </>
             )}
           </div>
-          <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+          <div className="text-muted issuance-detail-kpi-subtext">
             {issuance.condition_on_return
               ? conditionChanged
                 ? 'Condition changed upon return'
@@ -235,48 +216,42 @@ export default async function IssuanceDetailPage({ params }) {
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-3">
-          <span
-            className="text-muted fw-semibold d-block mb-1"
-            style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-          >
+        <div className="col-6 col-xl-3">
+          <span className="text-muted fw-semibold d-block mb-1 issuance-detail-kicker">
             Accountable Custodian
           </span>
-          <div className="fw-bold fs-5 text-dark text-truncate" title={issuance.borrower_name}>
+          <div className="fw-bold issuance-detail-kpi-value text-dark text-truncate" title={issuance.borrower_name}>
             {issuance.borrower_name}
           </div>
-          <div className="text-muted text-truncate" style={{ fontSize: '0.75rem' }}>
+          <div className="text-muted text-truncate issuance-detail-kpi-subtext">
             {issuance.department || 'No department specified'}
           </div>
         </div>
       </div>
 
-      <div className="row g-5">
+      <div className="row g-4 g-lg-5">
         <div className="col-12 col-lg-7">
           <div className="mb-4 pb-4 border-bottom">
-            <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="d-flex justify-content-between align-items-baseline gap-2 mb-3">
               <div>
-                <h2 className="h6 fw-bold text-dark mb-0">Custody Lifecycle & Audit Trail</h2>
+                <h2 className="h6 fw-bold text-dark mb-0">Custody Lifecycle &amp; Audit Trail</h2>
                 <p className="text-muted small mb-0">
                   Key milestones from check-out authorization to return verification.
                 </p>
               </div>
-              <span className="text-muted small">
+              <span className="text-muted small text-nowrap">
                 {elapsedDays} {elapsedDays === 1 ? 'day' : 'days'} elapsed
               </span>
             </div>
 
-            <div className="position-relative ps-4 mt-3" style={{ borderLeft: '2px solid #e2e8f0', marginLeft: '0.5rem' }}>
+            <div className="position-relative ps-4 mt-3 issuance-detail-timeline">
               <div className="pb-4 position-relative">
-                <span
-                  className="position-absolute rounded-circle bg-dark"
-                  style={{ width: '10px', height: '10px', left: '-1.82rem', top: '0.35rem' }}
-                />
+                <span className="position-absolute rounded-circle bg-dark issuance-detail-dot" />
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
                   <span className="fw-semibold text-dark small">
                     {isAssigned ? 'Property Permanently Assigned' : 'Equipment Checked Out'}
                   </span>
-                  <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                  <span className="text-muted issuance-detail-timestamp">
                     {formatDate(issuance.issue_date, true)}
                   </span>
                 </div>
@@ -294,14 +269,13 @@ export default async function IssuanceDetailPage({ params }) {
               {!isAssigned && (
                 <div className="pb-4 position-relative">
                   <span
-                    className={`position-absolute rounded-circle ${
+                    className={`position-absolute rounded-circle issuance-detail-dot ${
                       scheduleInsight.tone === 'danger' && !isReturned ? 'bg-danger' : 'bg-secondary'
                     }`}
-                    style={{ width: '10px', height: '10px', left: '-1.82rem', top: '0.35rem' }}
                   />
                   <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
                     <span className="fw-semibold text-dark small">Scheduled Return Deadline</span>
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                    <span className="text-muted issuance-detail-timestamp">
                       {issuance.due_date ? formatDate(issuance.due_date) : 'No fixed due date'}
                     </span>
                   </div>
@@ -315,10 +289,9 @@ export default async function IssuanceDetailPage({ params }) {
 
               <div className="position-relative">
                 <span
-                  className={`position-absolute rounded-circle ${
+                  className={`position-absolute rounded-circle issuance-detail-dot ${
                     isReturned ? 'bg-success' : isAssigned ? 'bg-dark' : 'bg-primary'
                   }`}
-                  style={{ width: '10px', height: '10px', left: '-1.82rem', top: '0.35rem' }}
                 />
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
                   <span className="fw-semibold text-dark small">
@@ -328,7 +301,7 @@ export default async function IssuanceDetailPage({ params }) {
                       ? 'Active Departmental Custody'
                       : 'Currently Out on Loan'}
                   </span>
-                  <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                  <span className="text-muted issuance-detail-timestamp">
                     {isReturned
                       ? formatDate(issuance.return_date, true)
                       : `Updated ${formatDate(issuance.updated_at || issuance.created_at)}`}
@@ -346,22 +319,22 @@ export default async function IssuanceDetailPage({ params }) {
           </div>
 
           <div>
-            <h2 className="h6 fw-bold text-dark mb-3">Transaction Particulars & Remarks</h2>
+            <h2 className="h6 fw-bold text-dark mb-3">Transaction Particulars &amp; Remarks</h2>
 
             <div className="row g-3 small mb-4">
               <div className="col-6 col-sm-4">
                 <span className="text-muted d-block mb-1">Recipient</span>
-                <span className="fw-semibold text-dark">{issuance.borrower_name}</span>
+                <span className="fw-semibold text-dark text-break">{issuance.borrower_name}</span>
               </div>
 
               <div className="col-6 col-sm-4">
                 <span className="text-muted d-block mb-1">Department / Room</span>
-                <span className="fw-semibold text-dark">{issuance.department || 'Unassigned'}</span>
+                <span className="fw-semibold text-dark text-break">{issuance.department || 'Unassigned'}</span>
               </div>
 
               <div className="col-6 col-sm-4">
                 <span className="text-muted d-block mb-1">Authorized By</span>
-                <span className="fw-semibold text-dark">
+                <span className="fw-semibold text-dark text-break">
                   {issuance.issuer?.full_name || issuance.issuer?.email || 'System Staff'}
                 </span>
               </div>
@@ -389,13 +362,10 @@ export default async function IssuanceDetailPage({ params }) {
             </div>
 
             <div className="pt-3 border-top">
-              <span
-                className="d-block text-muted fw-semibold mb-1"
-                style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
+              <span className="d-block text-muted fw-semibold mb-1 issuance-detail-kicker">
                 Issuance Remarks / Purpose
               </span>
-              <p className="text-dark small mb-0" style={{ lineHeight: '1.6' }}>
+              <p className="text-dark small mb-0 issuance-detail-remarks">
                 {issuance.remarks || 'No additional remarks or purpose notes were recorded for this issuance.'}
               </p>
             </div>
@@ -405,10 +375,7 @@ export default async function IssuanceDetailPage({ params }) {
         <div className="col-12 col-lg-5">
           <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
             <div>
-              <span
-                className="text-muted fw-semibold d-block mb-1"
-                style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
+              <span className="text-muted fw-semibold d-block mb-1 issuance-detail-kicker">
                 Linked Inventory Asset
               </span>
               <h2 className="h6 fw-bold text-dark mb-0">
@@ -419,7 +386,7 @@ export default async function IssuanceDetailPage({ params }) {
             {issuance.inventory && (
               <Link
                 href={`/inventory/${issuance.inventory.id}`}
-                className="text-decoration-none fw-semibold small d-inline-flex align-items-center gap-1 text-dark"
+                className="text-decoration-none fw-semibold small d-inline-flex align-items-center gap-1 text-dark text-nowrap"
               >
                 <span>Open Asset</span>
                 <ArrowUpRight size={13} />
@@ -430,79 +397,76 @@ export default async function IssuanceDetailPage({ params }) {
           {issuance.inventory ? (
             <>
               <div className="d-flex flex-wrap gap-2 mb-4">
-                <span className="badge bg-light text-dark border">
+                <span className="badge bg-light text-dark border issuance-detail-badge">
                   {issuance.inventory.asset_tag}
                 </span>
-                <span className="badge bg-light text-secondary border">
+                <span className="badge bg-light text-secondary border issuance-detail-badge">
                   {issuance.inventory.category}
                 </span>
-                <span className="badge bg-light text-secondary border">
+                <span className="badge bg-light text-secondary border issuance-detail-badge">
                   Registry Status: {issuance.inventory.status}
                 </span>
               </div>
 
               <div className="d-flex flex-column gap-2 small">
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Quantity in This Transaction</span>
-                  <span className="fw-bold text-dark">
+                  <span className="fw-bold text-dark text-end">
                     {qtyIssued} {unitLabel}
                   </span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Remaining Stock in Registry</span>
-                  <span className="fw-semibold text-dark">
+                  <span className="fw-semibold text-dark text-end">
                     {issuance.inventory.quantity} {unitLabel} available
                   </span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Home Storage / Room</span>
-                  <span className="fw-semibold text-dark">
+                  <span className="fw-semibold text-dark text-end">
                     {issuance.inventory.room_location || 'Unassigned'}
                   </span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Serial Number</span>
-                  <span className="fw-medium text-dark">
+                  <span className="fw-medium text-dark text-end text-break">
                     {issuance.inventory.serial_number || 'N/A'}
                   </span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Current Asset Condition</span>
-                  <span className="fw-semibold text-dark">
+                  <span className="fw-semibold text-dark text-end">
                     {issuance.inventory.condition_status || 'Good'}
                   </span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Unit Cost</span>
-                  <span className="fw-semibold text-dark">{formatCurrency(unitPrice)}</span>
+                  <span className="fw-semibold text-dark text-end">{formatCurrency(unitPrice)}</span>
                 </div>
 
-                <div className="d-flex justify-content-between py-2 border-bottom">
+                <div className="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
                   <span className="text-muted">Total Issued Asset Value</span>
-                  <span className="fw-bold text-dark">{formatCurrency(totalExposure)}</span>
+                  <span className="fw-bold text-dark text-end">{formatCurrency(totalExposure)}</span>
                 </div>
               </div>
 
               {issuance.inventory.description && (
                 <div className="mt-3 pt-2">
-                  <span
-                    className="d-block text-muted fw-semibold mb-1"
-                    style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                  >
+                  <span className="d-block text-muted fw-semibold mb-1 issuance-detail-kicker">
                     Asset Specifications
                   </span>
-                  <p className="text-muted small mb-0" style={{ lineHeight: '1.55' }}>
+                  <p className="text-muted small mb-0 issuance-detail-specs">
                     {issuance.inventory.description}
                   </p>
                 </div>
               )}
 
-              <div className="mt-3 pt-3 border-top small text-muted" style={{ lineHeight: '1.45' }}>
+              <div className="mt-3 pt-3 border-top small text-muted issuance-detail-reconcile">
                 {isReturned ? (
                   <>
                     Stock reconciliation complete. <strong className="text-dark">{issuance.inventory.quantity} {unitLabel}</strong> currently on hand in <strong className="text-dark">{issuance.inventory.room_location}</strong>.

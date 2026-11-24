@@ -14,14 +14,18 @@ export default async function InventoryPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-4">
-        <h1 className="h4 fw-bold text-dark mb-1">Inventory & Asset Registry</h1>
-        <p className="text-muted small mb-0">
+      <div className="inventory-page-header">
+        <h1 className="inventory-page-title fw-bold text-dark mb-1">
+          Inventory &amp; Asset Registry
+        </h1>
+        <p className="inventory-page-subtitle text-muted mb-0">
           Manage equipment categories, check stock levels, and monitor property status across campus facilities.
         </p>
       </div>
 
-      <InventoryNav />
+      <div className="inventory-nav-scroll">
+        <InventoryNav />
+      </div>
 
       <InventoryFilters searchParams={resolvedSearchParams} />
 

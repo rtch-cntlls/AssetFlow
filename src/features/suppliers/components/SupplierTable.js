@@ -87,6 +87,60 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
     return currentOrder === 'asc' ? <ArrowUp size={13} className="text-dark ms-1" /> : <ArrowDown size={13} className="text-dark ms-1" />
   }
 
+  const renderRowActions = (item, isDropdownOpen) => (
+    <div className="d-flex align-items-center justify-content-end gap-2">
+      <Link
+        href={`/suppliers/${item.id}`}
+        className="btn btn-sm btn-primary border-0 px-3 py-1 rounded-3 d-inline-flex align-items-center gap-1"
+      >
+        View Log <i className="bi bi-arrow-right"></i>
+      </Link>
+
+      <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
+        <button
+          type="button"
+          onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
+          aria-label={`Actions for ${item.name}`}
+          className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
+        >
+          <MoreVertical size={18} />
+        </button>
+
+        {isDropdownOpen && (
+          <div className="supplier-action-menu position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
+            <button
+              type="button"
+              onClick={() => {
+                setOpenDropdownId(null)
+                setEditingSupplier(item)
+              }}
+              className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+            >
+              <Edit3 size={14} className="text-muted" /> Edit Supplier
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setOpenDropdownId(null)
+                setConfirmModal({
+                  isOpen: true,
+                  id: item.id,
+                  currentStatus: item.is_active,
+                  name: item.name,
+                })
+              }}
+              className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+            >
+              <Power size={14} className={item.is_active ? 'text-danger' : 'text-success'} />
+              <span>{item.is_active ? 'Deactivate' : 'Activate'}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+
   return (
     <>
       <CustomConfirmModal
@@ -106,9 +160,9 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
       />
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
-        <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
-            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.82rem' }}>
+        <div className="d-none d-md-block table-responsive overflow-visible">
+          <table className="table supplier-table align-middle mb-0">
+            <thead className="table-light supplier-table-head text-uppercase text-muted border-0">
               <tr className="border-0">
                 <th className="py-3 px-4 border-0">
                   <Link href={buildSortUrl('name')} className="text-secondary text-decoration-none d-inline-flex align-items-center">
@@ -155,66 +209,13 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
                       <td className={`py-2 text-dark fw-semibold small ${cellBorderClass}`}>{formatDate(item.created_at)}</td>
                       <td className={`py-2 ${cellBorderClass}`}>
                         <span
-                          className={`badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-${item.is_active ? 'dark' : 'dark'} border-0 px-3`}
-                          style={{ fontSize: '0.8rem' }}
+                          className={`supplier-status-badge badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-dark border-0 px-3`}
                         >
                           {item.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
                       <td className={`py-2 px-4 text-end position-relative ${cellBorderClass}`}>
-                        <div className="d-flex align-items-center justify-content-end gap-2">
-                          <Link
-                            href={`/suppliers/${item.id}`}
-                            className="btn btn-sm btn-primary border-0 px-3 py-1 rounded-3 d-inline-flex align-items-center gap-1"
-                          >
-                            View Log <i className="bi bi-arrow-right"></i>
-                          </Link>
-
-                          <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
-                            <button
-                              type="button"
-                              onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
-                            >
-                              <MoreVertical size={18} />
-                            </button>
-
-                            {isDropdownOpen && (
-                              <div
-                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                                style={{ width: '160px', top: '100%' }}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null)
-                                    setEditingSupplier(item)
-                                  }}
-                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
-                                >
-                                  <Edit3 size={14} className="text-muted" /> Edit Supplier
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null)
-                                    setConfirmModal({
-                                      isOpen: true,
-                                      id: item.id,
-                                      currentStatus: item.is_active,
-                                      name: item.name,
-                                    })
-                                  }}
-                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
-                                >
-                                  <Power size={14} className={item.is_active ? 'text-danger' : 'text-success'} />
-                                  <span>{item.is_active ? 'Deactivate' : 'Activate'}</span>
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        {renderRowActions(item, isDropdownOpen)}
                       </td>
                     </tr>
                   )
@@ -233,6 +234,61 @@ export default function SupplierTable({ items, totalPages, currentPage, searchPa
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="d-md-none">
+          {items && items.length > 0 ? (
+            <div className="d-flex flex-column gap-2">
+              {items.map((item) => {
+                const isDropdownOpen = openDropdownId === item.id
+                return (
+                  <div key={item.id} className="supplier-mobile-card">
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div className="min-w-0">
+                        <div className="fw-semibold text-dark text-truncate">{item.name}</div>
+                        <div className="text-secondary small text-break">
+                          {item.address || 'No address provided'}
+                        </div>
+                      </div>
+                      <span
+                        className={`supplier-status-badge badge bg-${item.is_active ? 'primary' : 'danger'}-subtle text-dark border-0 px-2 flex-shrink-0`}
+                      >
+                        {item.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+
+                    <div className="row g-2 supplier-mobile-meta text-secondary mb-3">
+                      <div className="col-6">
+                        <span className="text-muted">Contact:</span>{' '}
+                        <strong className="text-dark">{item.contact_person || 'N/A'}</strong>
+                      </div>
+                      <div className="col-6 text-end">
+                        <span className="text-muted">Logged:</span>{' '}
+                        <span className="text-dark fw-medium">{formatDate(item.created_at)}</span>
+                      </div>
+                      <div className="col-12 text-break">
+                        <span className="text-muted">Email:</span>{' '}
+                        <span className="text-dark fw-medium">{item.email || 'N/A'}</span>
+                      </div>
+                      <div className="col-12">
+                        <span className="text-muted">Phone:</span>{' '}
+                        <span className="text-dark fw-medium">{item.phone || 'N/A'}</span>
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-end align-items-center pt-2 border-top border-light-subtle">
+                      {renderRowActions(item, isDropdownOpen)}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-5 text-muted">
+              <img src="./images/empty.svg" alt="empty" width={130} />
+              <p className="mt-3 small mb-0">No suppliers found matching your criteria.</p>
+            </div>
+          )}
         </div>
 
         {totalPages > 1 && (

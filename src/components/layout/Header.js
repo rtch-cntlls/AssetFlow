@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { LogOut, Settings, ChevronDown } from 'lucide-react'
 import Breadcrumb from './Breadcrumb'
 
-export default function Header({ toggleSidebar }) {
+export default function Header({ toggleSidebar, mobileOpen = false }) {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
 
@@ -104,6 +104,7 @@ export default function Header({ toggleSidebar }) {
         <button
           type="button"
           onClick={toggleSidebar}
+          aria-expanded={mobileOpen}
           className="header-icon-btn btn d-flex align-items-center justify-content-center p-0 rounded-2"
           title="Toggle sidebar"
           aria-label="Toggle sidebar"
@@ -116,14 +117,14 @@ export default function Header({ toggleSidebar }) {
 
       <div className="d-flex align-items-center gap-2">
         <div
-          className="text-dark small fw-semibold"
+          className="d-none d-sm-inline text-dark small fw-semibold"
           style={{ fontSize: '0.88rem', fontVariantNumeric: 'tabular-nums' }}
           title="Current Date"
         >
           <span>{formattedDate}</span>
         </div>
 
-        <div className="vr header-vr mx-1" />
+        <div className="vr header-vr d-none d-sm-block mx-1" />
 
         <div className="position-relative" ref={dropdownRef}>
           <button

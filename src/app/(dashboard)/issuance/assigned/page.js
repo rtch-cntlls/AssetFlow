@@ -14,9 +14,9 @@ export default async function AssignedAssetsPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-4">
-        <h1 className="h4 fw-bold text-dark mb-1">Permanent Departmental Assignments</h1>
-        <p className="text-muted small mb-0">
+      <div className="issuance-page-header">
+        <h1 className="issuance-page-title fw-bold text-dark mb-1">Permanent Assignments</h1>
+        <p className="issuance-page-subtitle text-muted mb-0">
           Track school equipment and property permanently allocated to faculty members, staff, and classrooms.
         </p>
       </div>

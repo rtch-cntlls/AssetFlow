@@ -52,22 +52,16 @@ export default async function DashboardPage() {
 
   return (
     <div className="container-fluid px-0">
-      <div className="bg-primary rounded-4 shadow-sm p-4 mb-4">
+      <div className="dashboard-hero">
         <div className="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 pb-3 border-bottom border-secondary-subtle">
           <div>
-            <div
-              className="text-uppercase fw-semibold text-white mb-1"
-              style={{ fontSize: '0.72rem', letterSpacing: '0.08em' }}
-            >
+            <div className="dashboard-hero-kicker">
               AssetFlow · Campus Property &amp; Inventory Overview
             </div>
-            <h1
-              className="page-title fw-bold text-white mb-1"
-              style={{ letterSpacing: '-0.025em' }}
-            >
+            <h1 className="page-title fw-bold dashboard-hero-title">
               {greeting}, {displayName}
             </h1>
-            <p className="page-subtitle text-white mb-0" style={{ fontSize: '0.9rem' }}>
+            <p className="page-subtitle dashboard-hero-subtitle">
               Real-time overview of registered campus assets, active issuances, repair queues, and disposals.
             </p>
           </div>

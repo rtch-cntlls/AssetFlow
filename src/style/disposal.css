@@ -1,0 +1,165 @@
+.disposal-page-header {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .disposal-page-header {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.disposal-page-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .disposal-page-title {
+    font-size: 1.5rem;
+  }
+}
+
+.disposal-page-subtitle {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .disposal-page-subtitle {
+    font-size: 0.875rem;
+  }
+}
+
+.disposal-nav-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.disposal-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.disposal-search-wrap {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .disposal-search-wrap {
+    width: 500px;
+    max-width: 100%;
+  }
+}
+
+.disposal-search-pill {
+  height: 42px;
+}
+
+.disposal-search-input {
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.disposal-export-btn {
+  min-height: 38px;
+  font-size: 0.825rem;
+}
+
+.disposal-export-menu {
+  width: 185px;
+  border-color: #e2e8f0;
+}
+
+.disposal-table {
+  border-collapse: collapse;
+}
+
+.disposal-table-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.disposal-mobile-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #ffffff;
+}
+
+.disposal-mobile-meta {
+  font-size: 0.8rem;
+}
+
+.disposal-detail-title {
+  letter-spacing: -0.025em;
+}
+
+.disposal-detail-qty-kicker {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.disposal-detail-kpi-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 768px) {
+  .disposal-detail-kpi-label {
+    font-size: 0.88rem;
+  }
+}
+
+.disposal-detail-kpi-value {
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .disposal-detail-kpi-value {
+    font-size: 1.125rem;
+  }
+}
+
+.disposal-detail-section-label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 768px) {
+  .disposal-detail-section-label {
+    font-size: 0.88rem;
+  }
+}
+
+.disposal-detail-reason {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.disposal-detail-date-label {
+  font-size: 0.84rem;
+}
+
+@media (min-width: 768px) {
+  .disposal-detail-date-label {
+    font-size: 0.88rem;
+  }
+}
+
+.disposal-detail-impact {
+  line-height: 1.6;
+}
+
+.disposal-detail-dl {
+  row-gap: 0.65rem;
+}
+
+@media (min-width: 992px) {
+  .disposal-detail-sidebar {
+    border-left: 1px solid var(--bs-border-color, #dee2e6);
+    padding-left: 1.5rem;
+  }
+}

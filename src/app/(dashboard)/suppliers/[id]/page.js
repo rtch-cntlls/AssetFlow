@@ -95,7 +95,7 @@ export default async function SupplierDetailPage({ params, searchParams }) {
         </div>
 
         <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
               <span className="text-muted small">
                 Registered {formatDate(supplier.created_at)}
@@ -103,12 +103,12 @@ export default async function SupplierDetailPage({ params, searchParams }) {
 
               {fundSources.length > 0 && (
                 <span className="text-muted small">
-                  • Funds: <strong className="text-dark">{fundSources.join(', ')}</strong>
+                  - Funds: <strong className="text-dark">{fundSources.join(', ')}</strong>
                 </span>
               )}
             </div>
 
-            <h1 className="h4 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.025em' }}>
+            <h1 className="h4 fw-bold text-dark mb-1 supplier-detail-title">
               {supplier.name}
             </h1>
             <p className="text-muted small mb-0">
@@ -117,55 +117,49 @@ export default async function SupplierDetailPage({ params, searchParams }) {
             </p>
           </div>
 
-          <div className="d-flex flex-wrap align-items-center gap-4 pt-2 pt-lg-0">
+          <div className="d-flex flex-wrap align-items-center gap-3 gap-sm-4 pt-2 pt-lg-0">
             <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}
-              >
+              <span className="text-muted d-block fw-semibold supplier-detail-kpi-label">
                 Total Procurement
               </span>
-              <span className="fw-bold fs-5 text-dark">{formatCurrency(totalProcurementSpend)}</span>
+              <span className="fw-bold text-dark supplier-detail-kpi-value">
+                {formatCurrency(totalProcurementSpend)}
+              </span>
             </div>
 
-            <div className="vr opacity-25 d-none d-sm-block" style={{ height: '34px' }} />
+            <div className="vr opacity-25 d-none d-sm-block supplier-detail-divider-vr" />
 
             <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}
-              >
+              <span className="text-muted d-block fw-semibold supplier-detail-kpi-label">
                 Purchase Orders
               </span>
-              <span className="fw-bold fs-5 text-dark">{procurementLogs.length}</span>
+              <span className="fw-bold text-dark supplier-detail-kpi-value">
+                {procurementLogs.length}
+              </span>
             </div>
 
-            <div className="vr opacity-25 d-none d-sm-block" style={{ height: '34px' }} />
+            <div className="vr opacity-25 d-none d-sm-block supplier-detail-divider-vr" />
 
             <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}
-              >
+              <span className="text-muted d-block fw-semibold supplier-detail-kpi-label">
                 Current Stock Value
               </span>
-              <span className="fw-bold fs-5 text-dark">{formatCurrency(totalInventoryValuation)}</span>
+              <span className="fw-bold text-dark supplier-detail-kpi-value">
+                {formatCurrency(totalInventoryValuation)}
+              </span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="row g-5">
+      <div className="row g-4 g-xl-5">
         <div className="col-12 col-xl-4">
           <div className="pb-4 mb-4 border-bottom">
-            <span
-              className="text-dark fw-bold d-block mb-3"
-              style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-            >
-              Vendor Contact & Profile
+            <span className="text-dark fw-bold d-block mb-3 supplier-detail-section-heading">
+              Vendor Contact &amp; Profile
             </span>
 
-            <dl className="row mb-0 small" style={{ rowGap: '0.7rem' }}>
+            <dl className="row mb-0 small supplier-detail-dl">
               <dt className="col-5 text-muted fw-normal">Representative</dt>
               <dd className="col-7 text-dark fw-semibold text-end mb-0">
                 {supplier.contact_person || 'N/A'}
@@ -200,26 +194,20 @@ export default async function SupplierDetailPage({ params, searchParams }) {
             </dl>
 
             <div className="mt-3 pt-3 border-top">
-              <span
-                className="text-dark fw-semibold d-block mb-1"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase' }}
-              >
+              <span className="text-dark fw-semibold d-block mb-1 supplier-detail-subkicker">
                 Business Address
               </span>
-              <p className="text-dark small mb-0" style={{ lineHeight: '1.55' }}>
+              <p className="text-dark small mb-0 text-break supplier-detail-address">
                 {supplier.address || 'No physical address recorded.'}
               </p>
             </div>
           </div>
 
           <div>
-            <span
-              className="text-dark fw-semibold d-block mb-2"
-              style={{ fontSize: '0.8rem', textTransform: 'uppercase' }}
-            >
+            <span className="text-dark fw-semibold d-block mb-2 supplier-detail-notes-label">
               Admin Sourcing Notes
             </span>
-            <p className="text-dark small mb-0" style={{ lineHeight: '1.6' }}>
+            <p className="text-dark small mb-0 supplier-detail-notes-copy">
               {procurementLogs.length > 0 ? (
                 <>
                   <strong className="text-dark">{supplier.name}</strong> has fulfilled{' '}
@@ -246,18 +234,15 @@ export default async function SupplierDetailPage({ params, searchParams }) {
         </div>
 
         <div className="col-12 col-xl-8">
-          <div className="pb-4 mb-5">
-            <div className="d-flex justify-content-between align-items-baseline mb-3">
+          <div className="pb-4 mb-4 mb-xl-5">
+            <div className="d-flex justify-content-between align-items-baseline gap-2 mb-3">
               <div>
-                <span
-                  className="text-muted fw-semibold d-block"
-                  style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-                >
-                  Financial & PO Ledger
+                <span className="text-muted fw-semibold d-block supplier-detail-ledger-kicker">
+                  Financial &amp; PO Ledger
                 </span>
                 <h2 className="h6 fw-bold text-dark mb-0 mt-1">Procurement History</h2>
               </div>
-              <span className="text-muted small">
+              <span className="text-muted small text-nowrap">
                 {procurementLogs.length} {procurementLogs.length === 1 ? 'record' : 'records'}
               </span>
             </div>
@@ -267,7 +252,7 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                 <div className="table-responsive">
                   <table className="table align-middle mb-0 small">
                     <thead className="table-light text-uppercase text-muted border-0">
-                      <tr className="text-muted border-bottom" style={{ fontSize: '0.8rem', textTransform: 'uppercase' }}>
+                      <tr className="text-muted border-bottom supplier-detail-table-head">
                         <th className="py-2 ps-3 fw-semibold">Reference No.</th>
                         <th className="py-2 fw-semibold">Procurement Date</th>
                         <th className="py-2 pe-3 text-end fw-semibold">Total Cost</th>
@@ -276,13 +261,13 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                     <tbody>
                       {paginatedProcurementLogs.map((log) => (
                         <tr key={log.id} className="border-bottom">
-                          <td className="py-2 ps-3 fw-semibold text-dark">
+                          <td className="py-2 ps-3 fw-semibold text-dark text-nowrap">
                             {log.reference_number || `PO-${log.id}`}
                           </td>
-                          <td className="py-2 text-dark fw-semibold">
+                          <td className="py-2 text-dark fw-semibold text-nowrap">
                             {formatDate(log.procurement_date || log.created_at)}
                           </td>
-                          <td className="py-2 pe-3 text-end fw-semibold text-dark">
+                          <td className="py-2 pe-3 text-end fw-semibold text-dark text-nowrap">
                             {formatCurrency(log.total_cost)}
                           </td>
                         </tr>
@@ -292,7 +277,7 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                 </div>
 
                 {poTotalPages > 1 && (
-                  <div className="d-flex justify-content-between align-items-center pt-3 small">
+                  <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 pt-3 small">
                     <span className="text-muted">
                       Showing {poStart + 1}–{Math.min(poStart + PAGE_SIZE, procurementLogs.length)} of{' '}
                       {procurementLogs.length} (Page {poPage} of {poTotalPages})
@@ -301,16 +286,12 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                       {poPage > 1 ? (
                         <Link
                           href={buildPageHref(poPage - 1, invPage)}
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5"
-                          style={{ fontSize: '0.75rem' }}
+                          className="btn btn-outline-secondary btn-sm supplier-detail-page-btn"
                         >
                           Previous
                         </Link>
                       ) : (
-                        <span
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5 disabled"
-                          style={{ fontSize: '0.75rem' }}
-                        >
+                        <span className="btn btn-outline-secondary btn-sm disabled supplier-detail-page-btn">
                           Previous
                         </span>
                       )}
@@ -318,16 +299,12 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                       {poPage < poTotalPages ? (
                         <Link
                           href={buildPageHref(poPage + 1, invPage)}
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5"
-                          style={{ fontSize: '0.75rem' }}
+                          className="btn btn-outline-secondary btn-sm supplier-detail-page-btn"
                         >
                           Next
                         </Link>
                       ) : (
-                        <span
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5 disabled"
-                          style={{ fontSize: '0.75rem' }}
-                        >
+                        <span className="btn btn-outline-secondary btn-sm disabled supplier-detail-page-btn">
                           Next
                         </span>
                       )}
@@ -343,17 +320,14 @@ export default async function SupplierDetailPage({ params, searchParams }) {
           </div>
 
           <div>
-            <div className="d-flex justify-content-between align-items-baseline mb-3">
+            <div className="d-flex justify-content-between align-items-baseline gap-2 mb-3">
               <div>
-                <span
-                  className="text-muted fw-semibold d-block"
-                  style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-                >
-                  Catalog & Stock Traceability
+                <span className="text-muted fw-semibold d-block supplier-detail-ledger-kicker">
+                  Catalog &amp; Stock Traceability
                 </span>
                 <h2 className="h6 fw-bold text-dark mb-0 mt-0">Linked Inventory</h2>
               </div>
-              <span className="text-muted small">
+              <span className="text-muted small text-nowrap">
                 {inventoryItems.length} {inventoryItems.length === 1 ? 'item' : 'items'}
               </span>
             </div>
@@ -363,8 +337,8 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                 <div className="table-responsive">
                   <table className="table align-middle mb-0 small">
                     <thead className="table-light text-uppercase text-muted border-0">
-                      <tr className="text-dark border-bottom" style={{ fontSize: '0.8rem', textTransform: 'uppercase' }}>
-                        <th className="py-2 ps-3 fw-semibold">Asset & Tag</th>
+                      <tr className="text-dark border-bottom supplier-detail-table-head">
+                        <th className="py-2 ps-3 fw-semibold">Asset &amp; Tag</th>
                         <th className="py-2 fw-semibold">Location</th>
                         <th className="py-2 text-end fw-semibold">Stock</th>
                         <th className="py-2 fw-semibold">Condition / Status</th>
@@ -378,18 +352,18 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                           <tr key={item.id} className="border-bottom">
                             <td className="py-2 ps-3">
                               <div className="fw-semibold text-dark">{item.name}</div>
-                              <div className="text-muted" style={{ fontSize: '0.8rem' }}>
+                              <div className="text-muted supplier-detail-item-meta">
                                 {item.asset_tag || 'No Tag'}
                                 {item.category ? ` • ${item.category}` : ''}
                               </div>
                             </td>
-                            <td className="py-2 text-dark fw-semibold">
+                            <td className="py-2 text-dark fw-semibold text-nowrap">
                               {item.room_location || 'Unassigned'}
                             </td>
-                            <td className="py-2 text-end fw-semibold text-dark">
+                            <td className="py-2 text-end fw-semibold text-dark text-nowrap">
                               {item.quantity ?? 0} {unit}
                             </td>
-                            <td className="py-2">
+                            <td className="py-2 text-nowrap">
                               <span className="fw-semibold text-dark">
                                 {item.status || 'Available'}
                               </span>
@@ -397,7 +371,7 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                                 <span className="text-muted"> • {item.condition_status}</span>
                               )}
                             </td>
-                            <td className="py-2 pe-3 text-end">
+                            <td className="py-2 pe-3 text-end text-nowrap">
                               <Link
                                 href={`/inventory/${item.id}`}
                                 className="fw-semibold text-dark text-decoration-underline"
@@ -413,7 +387,7 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                 </div>
 
                 {invTotalPages > 1 && (
-                  <div className="d-flex justify-content-between align-items-center pt-3 small">
+                  <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 pt-3 small">
                     <span className="text-muted">
                       Showing {invStart + 1}–{Math.min(invStart + PAGE_SIZE, inventoryItems.length)} of{' '}
                       {inventoryItems.length} (Page {invPage} of {invTotalPages})
@@ -422,16 +396,12 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                       {invPage > 1 ? (
                         <Link
                           href={buildPageHref(poPage, invPage - 1)}
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5"
-                          style={{ fontSize: '0.75rem' }}
+                          className="btn btn-outline-secondary btn-sm supplier-detail-page-btn"
                         >
                           Previous
                         </Link>
                       ) : (
-                        <span
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5 disabled"
-                          style={{ fontSize: '0.75rem' }}
-                        >
+                        <span className="btn btn-outline-secondary btn-sm disabled supplier-detail-page-btn">
                           Previous
                         </span>
                       )}
@@ -439,16 +409,12 @@ export default async function SupplierDetailPage({ params, searchParams }) {
                       {invPage < invTotalPages ? (
                         <Link
                           href={buildPageHref(poPage, invPage + 1)}
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5"
-                          style={{ fontSize: '0.75rem' }}
+                          className="btn btn-outline-secondary btn-sm supplier-detail-page-btn"
                         >
                           Next
                         </Link>
                       ) : (
-                        <span
-                          className="btn btn-outline-secondary btn-sm py-1 px-2.5 disabled"
-                          style={{ fontSize: '0.75rem' }}
-                        >
+                        <span className="btn btn-outline-secondary btn-sm disabled supplier-detail-page-btn">
                           Next
                         </span>
                       )}

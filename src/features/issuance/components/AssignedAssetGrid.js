@@ -21,14 +21,6 @@ export default function AssignedAssetGrid({
     }
   }
 
-  const formatCurrency = (val) =>
-    new Intl.NumberFormat('en-PH', {
-      style: 'currency',
-      currency: 'PHP',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(val || 0))
-
   const getCategoryIcon = (category) => {
     switch (category) {
       case 'IT Equipment':
@@ -56,10 +48,7 @@ export default function AssignedAssetGrid({
 
   if (!items || items.length === 0) {
     return (
-      <div
-        className="border rounded-4 bg-white py-5 px-4 text-center text-muted"
-        style={{ borderColor: '#e2e8f0' }}
-      >
+      <div className="assigned-empty-state border rounded-4 bg-white py-5 px-4 text-center text-muted">
         <p className="fw-semibold text-dark small mb-1">No permanent asset assignments found</p>
         <p className="mb-0 small">
           Try adjusting your search or filter criteria to locate assigned school property.
@@ -70,7 +59,7 @@ export default function AssignedAssetGrid({
 
   return (
     <div>
-      <div className="row g-3">
+      <div className="row g-2 g-md-3">
         {items.map((item) => {
           const qty = Number(item.quantity_issued || 1)
           const unitLabel = item.inventory?.unit || 'pcs'
@@ -78,51 +67,31 @@ export default function AssignedAssetGrid({
 
           return (
             <div className="col-12 col-md-6 col-xl-4" key={item.id}>
-              <div
-                className="bg-white rounded-4 shadow-sm p-4 h-100 d-flex flex-column justify-content-between"
-                style={{ border: '1px solid #e2e8f0c5' }}
-              >
+              <div className="assigned-asset-card">
                 <div>
                   <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                     <div className="d-flex align-items-center gap-2 min-w-0">
-                      <div
-                        className="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                        style={{
-                          width: '36px',
-                          height: '36px',
-                          backgroundColor: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                        }}
-                      >
+                      <div className="assigned-category-icon d-flex align-items-center justify-content-center rounded-3 flex-shrink-0">
                         {getCategoryIcon(item.inventory?.category)}
                       </div>
                       <div className="min-w-0">
                         <span className="font-monospace small fw-semibold text-dark d-block text-truncate">
                           {item.inventory?.asset_tag || 'No Tag'}
                         </span>
-                        <span className="text-muted text-truncate d-block" style={{ fontSize: '0.72rem' }}>
+                        <span className="assigned-category-label text-muted text-truncate d-block">
                           {item.inventory?.category || 'Uncategorized'}
                         </span>
                       </div>
                     </div>
 
-                    <span
-                      className="rounded-pill fw-semibold flex-shrink-0"
-                      style={{
-                        fontSize: '0.68rem',
-                        backgroundColor: '#f1f5f9',
-                        color: '#0f172a',
-                        border: '1px solid #cbd5e1',
-                        padding: '0.25rem 0.6rem',
-                      }}
-                    >
+                    <span className="assigned-status-pill rounded-pill fw-semibold flex-shrink-0">
                       {item.status || 'Assigned'}
                     </span>
                   </div>
 
                   <div className="mb-3">
                     <div
-                      className="fw-bold text-dark fs-6 text-truncate"
+                      className="assigned-custodian-name fw-bold text-dark text-truncate"
                       title={item.borrower_name}
                     >
                       {item.borrower_name}
@@ -135,14 +104,8 @@ export default function AssignedAssetGrid({
                     </div>
                   </div>
 
-                  <div
-                    className="p-3 rounded-3 mb-3"
-                    style={{ backgroundColor: '#f8fafc', border: '1px solid #f1f5f9' }}
-                  >
-                    <div
-                      className="text-muted fw-semibold mb-1"
-                      style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                    >
+                  <div className="assigned-equipment-box rounded-3 mb-3">
+                    <div className="assigned-equipment-kicker text-muted fw-semibold mb-1">
                       Assigned Equipment
                     </div>
                     <div
@@ -151,11 +114,11 @@ export default function AssignedAssetGrid({
                     >
                       {item.inventory?.name || 'Unknown Asset'}
                     </div>
-                    <div className="d-flex justify-content-between align-items-center mt-2 small">
-                      <span className="text-dark fw-semibold">
+                    <div className="d-flex justify-content-between align-items-center gap-2 mt-2 small">
+                      <span className="text-dark fw-semibold text-nowrap">
                         {qty} {unitLabel}
                       </span>
-                      <span className="text-muted">
+                      <span className="text-muted text-truncate">
                         Condition: <strong className="text-dark">{conditionLabel}</strong>
                       </span>
                     </div>
@@ -165,7 +128,7 @@ export default function AssignedAssetGrid({
                 <div>
                   <div className="d-flex justify-content-between align-items-center small pt-2 mb-3 border-top">
                     <div>
-                      <span className="text-muted d-block" style={{ fontSize: '0.7rem' }}>
+                      <span className="assigned-date-label text-muted d-block">
                         Assigned Date
                       </span>
                       <span className="fw-semibold text-dark">{formatDate(item.issue_date)}</span>
@@ -174,8 +137,7 @@ export default function AssignedAssetGrid({
 
                   <Link
                     href={`/issuance/${item.id}`}
-                    className="btn btn-outline-secondary btn-sm w-100 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-1 text-dark bg-white"
-                    style={{ borderColor: '#cbd5e1' }}
+                    className="assigned-details-btn btn btn-outline-secondary btn-sm w-100 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-1 text-dark bg-white"
                   >
                     <span>View Details</span>
                     <ArrowRight size={14} />

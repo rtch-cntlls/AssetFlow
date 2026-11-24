@@ -1,0 +1,66 @@
+.security-logs-kicker {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.security-logs-filter-btn {
+  font-size: 0.74rem;
+}
+
+.security-logs-table-head {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.security-logs-row--failed {
+  background-color: #fffafa;
+}
+
+.security-logs-client-label {
+  font-size: 0.73rem;
+}
+
+.security-logs-ip {
+  font-size: 0.76rem;
+}
+
+.security-logs-badge {
+  font-size: 0.72rem;
+  padding: 0.16rem 0.6rem;
+  background-color: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.security-logs-badge--failed {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.security-logs-badge--verified {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.security-logs-page-btn {
+  font-size: 0.75rem;
+}
+
+.security-logs-mobile-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  background-color: #ffffff;
+}
+
+.security-logs-mobile-card--failed {
+  background-color: #fffafa;
+  border-color: #fecaca;
+}
+
+.security-logs-mobile-meta {
+  font-size: 0.78rem;
+}

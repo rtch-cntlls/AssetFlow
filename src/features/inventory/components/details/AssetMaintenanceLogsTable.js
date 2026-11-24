@@ -43,7 +43,7 @@ export default function AssetMaintenanceLogsTable({ logs = [], unitLabel = 'pcs'
     <div>
       <div className="d-flex justify-content-between align-items-baseline mb-2">
         <h2 className="h6 fw-bold text-dark text-uppercase mb-0">
-          Maintenance & Repair History
+          Maintenance &amp; Repair History
         </h2>
         <span className="text-muted small">
           {list.length} {list.length === 1 ? 'log' : 'logs'}
@@ -55,14 +55,11 @@ export default function AssetMaintenanceLogsTable({ logs = [], unitLabel = 'pcs'
 
       {list.length > 0 ? (
         <>
-          <div className="table-responsive">
+          <div className="d-none d-md-block table-responsive">
             <table className="table align-middle mb-0 small">
-              <thead
-                className="table-light text-uppercase text-muted border-0"
-                style={{ fontSize: '0.82rem' }}
-              >
+              <thead className="table-light text-uppercase text-muted border-0 asset-log-thead">
                 <tr>
-                  <th className="py-2 px-2 border-0">Issue & Units</th>
+                  <th className="py-2 px-2 border-0">Issue &amp; Units</th>
                   <th className="py-2 border-0">Stage</th>
                   <th className="py-2 text-end px-2 border-0">Cost</th>
                 </tr>
@@ -86,18 +83,36 @@ export default function AssetMaintenanceLogsTable({ logs = [], unitLabel = 'pcs'
             </table>
           </div>
 
+          <div className="d-md-none d-flex flex-column gap-2">
+            {paginatedRows.map((m) => (
+              <div key={m.id} className="asset-log-mobile-card">
+                <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <div className="fw-semibold text-dark small">{m.issue_description}</div>
+                  <span className="fw-semibold text-dark small text-nowrap">
+                    {formatCurrency(m.repair_cost)}
+                  </span>
+                </div>
+                <div className="d-flex justify-content-between align-items-center text-muted asset-log-mobile-meta pt-2 border-top border-light-subtle">
+                  <span>
+                    {m.quantity_under_repair || 1} {unitLabel} · {formatDate(m.created_at)}
+                  </span>
+                  <span className="fw-medium text-dark">{m.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
           {totalPages > 1 && (
             <div className="d-flex justify-content-between align-items-center pt-3 small">
               <span className="text-muted">
                 Page {page} of {totalPages}
               </span>
-              <div className="d-flex gap-1.5">
+              <div className="d-flex gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="btn btn-outline-secondary btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-1"
-                  style={{ fontSize: '0.74rem' }}
+                  className="btn btn-outline-secondary btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-1 asset-log-pager-btn"
                 >
                   <ChevronLeft size={13} />
                   <span>Prev</span>
@@ -106,8 +121,7 @@ export default function AssetMaintenanceLogsTable({ logs = [], unitLabel = 'pcs'
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="btn btn-outline-secondary btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-1"
-                  style={{ fontSize: '0.74rem' }}
+                  className="btn btn-outline-secondary btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-1 asset-log-pager-btn"
                 >
                   <span>Next</span>
                   <ChevronRight size={13} />

@@ -11,14 +11,18 @@ export default async function DisposalPage({ searchParams }) {
 
   return (
     <div className="container-fluid px-0">
-      <div className="mb-4">
-        <h1 className="h4 fw-bold text-dark mb-1">Asset Disposal & Retirement</h1>
-        <p className="text-muted small mb-0">
+      <div className="disposal-page-header">
+        <h1 className="disposal-page-title fw-bold text-dark mb-1">
+          Asset Disposal &amp; Retirement
+        </h1>
+        <p className="disposal-page-subtitle text-muted mb-0">
           Maintain an audit-ready ledger of decommissioned, scrapped, donated, or auctioned school property.
         </p>
       </div>
 
-      <DisposalNav />
+      <div className="disposal-nav-scroll">
+        <DisposalNav />
+      </div>
 
       <DisposalFilters searchParams={resolvedSearchParams} />
 

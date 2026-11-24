@@ -149,7 +149,7 @@ export default function IssuanceForm({ action, inventoryItems }) {
               />
             </div>
 
-            <div className="col-6">
+            <div className="col-12 col-md-6">
               <label className="form-label small fw-semibold text-dark mb-1">
                 Department / Room <span className="text-danger">*</span>
               </label>
@@ -167,7 +167,7 @@ export default function IssuanceForm({ action, inventoryItems }) {
               <ConditionSelector selectedCondition={conditionStatus} onSelect={setConditionStatus} />
             </div>
 
-            <div className="col-6">
+            <div className="col-12 col-md-6">
               <div className="d-flex justify-content-between align-items-center mb-1">
                 <label className="form-label small fw-semibold text-dark mb-0">
                   Issue Date <span className="text-danger">*</span>
@@ -180,7 +180,7 @@ export default function IssuanceForm({ action, inventoryItems }) {
             </div>
 
             {issuanceType === 'Borrowed' && (
-              <div className="col-6">
+              <div className="col-12 col-md-6">
                 <div className="d-flex justify-content-between align-items-center mb-1">
                   <label className="form-label small fw-semibold text-dark mb-0">
                     Return Due Date <span className="text-danger">*</span>

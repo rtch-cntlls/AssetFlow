@@ -22,7 +22,7 @@ export default function InventoryFilters({ searchParams }) {
   const [selectedCategory, setSelectedCategory] = useState(searchParams?.category || '')
   const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
-  
+
   const [isExportOpen, setIsExportOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const exportDropdownRef = useRef(null)
@@ -145,11 +145,6 @@ export default function InventoryFilters({ searchParams }) {
       const formatCurrency = (val) =>
         new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 2 }).format(val || 0)
 
-      const totalValuation = items.reduce(
-        (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
-        0
-      )
-
       const printWindow = window.open('', '_blank')
       if (!printWindow) return
 
@@ -194,8 +189,6 @@ export default function InventoryFilters({ searchParams }) {
               .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 16px; margin-bottom: 20px; }
               .title { font-size: 20px; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.02em; }
               .meta { color: #64748b; font-size: 11px; margin: 0; }
-              .summary { text-align: right; }
-              .summary-val { font-size: 16px; font-weight: 700; }
               table { width: 100%; border-collapse: collapse; margin-top: 12px; }
               th { text-align: left; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; color: #475569; border-bottom: 1px solid #cbd5e1; padding: 8px 6px; background: #f8fafc; }
               td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
@@ -243,15 +236,9 @@ export default function InventoryFilters({ searchParams }) {
 
   return (
     <div className="mb-4">
-      <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div style={{ width: '600px', maxWidth: '100%' }}>
-          <div
-            className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-            style={{
-              height: '42px',
-              borderColor: '#cbd5e1',
-            }}
-          >
+      <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+        <div className="inventory-search-wrap">
+          <div className="inventory-search-pill d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm">
             <span className="text-muted d-flex align-items-center me-2">
               <Search size={16} />
             </span>
@@ -260,13 +247,12 @@ export default function InventoryFilters({ searchParams }) {
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search by asset name, tag, or serial..."
-              className="w-100 bg-transparent border-0 shadow-none text-dark"
-              style={{ fontSize: '0.875rem', outline: 'none' }}
+              className="inventory-search-input w-100 bg-transparent border-0 shadow-none text-dark"
             />
           </div>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap justify-content-between justify-content-md-end">
           <FilterSelect
             value={selectedCategory}
             onChange={handleCategoryChange}
@@ -286,18 +272,14 @@ export default function InventoryFilters({ searchParams }) {
               type="button"
               disabled={isExporting}
               onClick={() => setIsExportOpen(!isExportOpen)}
-              className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-              style={{ minHeight: '38px', fontSize: '0.825rem' }}
+              className="inventory-export-btn btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
             >
               <Download size={15} />
               <span>{isExporting ? 'Exporting...' : 'Export'}</span>
             </button>
 
             {isExportOpen && (
-              <div
-                className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                style={{ width: '185px', borderColor: '#e2e8f0' }}
-              >
+              <div className="inventory-export-menu position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
                 <button
                   type="button"
                   onClick={handleExportCSV}

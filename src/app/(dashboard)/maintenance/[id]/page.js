@@ -61,19 +61,26 @@ export default async function MaintenanceDetailPage({ params }) {
     Math.floor((endObj.getTime() - startObj.getTime()) / (1000 * 60 * 60 * 24))
   )
 
-  const statusTone = isRepaired
-    ? { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0', bar: '#059669' }
+  const stageBarColor = isRepaired
+    ? '#059669'
     : isCondemned
-    ? { bg: '#fef2f2', fg: '#b91c1c', border: '#fecaca', bar: '#dc2626' }
+    ? '#dc2626'
     : isInProgress
-    ? { bg: '#fffbeb', fg: '#b45309', border: '#fde68a', bar: '#d97706' }
-    : { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', bar: '#2563eb' }
+    ? '#d97706'
+    : '#2563eb'
 
   const stageStep = isResolved ? 3 : isInProgress ? 2 : 1
 
+  const getStageClass = (stepNumber) =>
+    `pt-2 maintenance-detail-stage-bar ${
+      stageStep >= stepNumber ? 'maintenance-detail-stage-bar--active' : ''
+    }`
+
+  const stageStyle = { '--maintenance-stage-color': stageBarColor }
+
   return (
     <div className="container-fluid px-0 pb-5">
-      <div className="mb-4">
+      <div className="mb-3 mb-md-4">
         <div className="d-flex align-items-center gap-2">
           <Link
             href="/maintenance"
@@ -87,7 +94,7 @@ export default async function MaintenanceDetailPage({ params }) {
 
       <div className="mb-4">
         <div className="d-flex flex-column flex-xl-row justify-content-between align-items-xl-end gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="h3 fw-bold text-dark mb-1">
               {record.inventory?.name || 'Maintenance Service Record'}
             </h1>
@@ -100,49 +107,52 @@ export default async function MaintenanceDetailPage({ params }) {
             </p>
           </div>
 
-          <div className="d-flex align-items-stretch border-top border-xl-top-0 pt-3 pt-xl-2 gap-4">
-            <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
+          <div className="d-flex flex-wrap align-items-stretch border-top pt-3 gap-3 gap-sm-4">
+            <div className="min-w-0">
+              <span className="text-muted d-block fw-semibold maintenance-detail-kicker">
                 Repair Cost
               </span>
-              <span className="fw-bold fs-4 text-dark">{formatCurrency(repairCost)}</span>
+              <span className="fw-bold text-dark maintenance-detail-kpi-value">
+                {formatCurrency(repairCost)}
+              </span>
             </div>
+
             <div className="vr opacity-25" />
+
             <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
+              <span className="text-muted d-block fw-semibold maintenance-detail-kicker">
                 Units Serviced
               </span>
-              <span className="fw-bold fs-4 text-dark">
-                {qtyUnderRepair} <span className="fs-6 fw-semibold text-muted">{unitLabel}</span>
+              <span className="fw-bold text-dark maintenance-detail-kpi-value">
+                {qtyUnderRepair}{' '}
+                <span className="fw-semibold text-muted maintenance-detail-kpi-unit">
+                  {unitLabel}
+                </span>
               </span>
             </div>
+
             <div className="vr opacity-25" />
+
             <div>
-              <span
-                className="text-muted d-block fw-semibold"
-                style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
+              <span className="text-muted d-block fw-semibold maintenance-detail-kicker">
                 Elapsed
               </span>
-              <span className="fw-bold fs-4 text-dark">
-                {turnaroundDays} <span className="fs-6 fw-semibold text-muted">{turnaroundDays === 1 ? 'day' : 'days'}</span>
+              <span className="fw-bold text-dark maintenance-detail-kpi-value">
+                {turnaroundDays}{' '}
+                <span className="fw-semibold text-muted maintenance-detail-kpi-unit">
+                  {turnaroundDays === 1 ? 'day' : 'days'}
+                </span>
               </span>
             </div>
           </div>
         </div>
 
-        <div className="row g-4 mt-4">
+        <div className="row g-3 g-sm-4 mt-3 mt-sm-4">
           <div className="col-12 col-sm-4">
-            <div className="pt-2" style={{ borderTop: `3px solid ${stageStep >= 1 ? statusTone.bar : '#e2e8f0'}` }}>
-              <div className="d-flex justify-content-between align-items-center">
-                <span className="fw-semibold text-dark">01. Intake & Fault</span>
-                <span className="text-muted small">
+            <div className={getStageClass(1)} style={stageStyle}>
+              <div className="d-flex justify-content-between align-items-center gap-2">
+                <span className="fw-semibold text-dark small">01. Intake &amp; Fault</span>
+                <span className="text-muted small text-nowrap">
                   {formatDate(record.reported_date || record.created_at)}
                 </span>
               </div>
@@ -153,10 +163,10 @@ export default async function MaintenanceDetailPage({ params }) {
           </div>
 
           <div className="col-12 col-sm-4">
-            <div className="pt-2" style={{ borderTop: `3px solid ${stageStep >= 2 ? statusTone.bar : '#e2e8f0'}` }}>
-              <div className="d-flex justify-content-between align-items-center">
-                <span className="fw-semibold text-dark">02. Repair Execution</span>
-                <span className="text-muted small">
+            <div className={getStageClass(2)} style={stageStyle}>
+              <div className="d-flex justify-content-between align-items-center gap-2">
+                <span className="fw-semibold text-dark small">02. Repair Execution</span>
+                <span className="text-muted small text-nowrap">
                   {isInProgress || isResolved ? 'Active / Done' : 'Queued'}
                 </span>
               </div>
@@ -167,12 +177,12 @@ export default async function MaintenanceDetailPage({ params }) {
           </div>
 
           <div className="col-12 col-sm-4">
-            <div className="pt-2" style={{ borderTop: `3px solid ${stageStep >= 3 ? statusTone.bar : '#e2e8f0'}` }}>
-              <div className="d-flex justify-content-between align-items-center">
-                <span className="fw-semibold text-dark">
+            <div className={getStageClass(3)} style={stageStyle}>
+              <div className="d-flex justify-content-between align-items-center gap-2">
+                <span className="fw-semibold text-dark small">
                   03. {isCondemned ? 'Condemned' : 'Resolution'}
                 </span>
-                <span className="text-muted small">
+                <span className="text-muted small text-nowrap">
                   {isResolved ? formatDate(record.resolved_date) : 'Open'}
                 </span>
               </div>
@@ -188,54 +198,42 @@ export default async function MaintenanceDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="row g-4 pt-5">
+      <div className="row g-4 pt-4 pt-md-5">
         <div className="col-12 col-lg-8">
           <div className="pb-4 mb-4 border-bottom">
-            <span
-              className="text-dark fw-semibold d-block mb-2"
-              style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-            >
-              Reported Fault & Issue Description
+            <span className="text-dark fw-semibold d-block mb-2 maintenance-detail-section-label">
+              Reported Fault &amp; Issue Description
             </span>
-            <p className="text-dark mb-0" style={{ fontSize: '0.95rem', lineHeight: '1.65' }}>
+            <p className="text-dark mb-0 maintenance-detail-issue-body">
               {record.issue_description || 'No issue description was recorded.'}
             </p>
           </div>
 
           <div className="row g-4 pb-4 mb-4 border-bottom">
             <div className="col-12 col-md-6">
-              <span
-                className="text-dark fw-semibold d-block mb-2"
-                style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-              >
+              <span className="text-dark fw-semibold d-block mb-2 maintenance-detail-section-label">
                 Repair Action Taken
               </span>
-              <p className="text-dark small mb-0" style={{ lineHeight: '1.65' }}>
+              <p className="text-dark small mb-0 maintenance-detail-copy">
                 {record.repair_action || 'No repair actions have been logged yet.'}
               </p>
             </div>
 
             <div className="col-12 col-md-6">
-              <span
-                className="text-dark fw-semibold d-block mb-2"
-                style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-              >
-                Remarks & Notes
+              <span className="text-dark fw-semibold d-block mb-2 maintenance-detail-section-label">
+                Remarks &amp; Notes
               </span>
-              <p className="text-dark small mb-0" style={{ lineHeight: '1.65' }}>
+              <p className="text-dark small mb-0 maintenance-detail-copy">
                 {record.remarks || 'No additional remarks recorded.'}
               </p>
             </div>
           </div>
 
           <div>
-            <span
-              className="text-dark fw-semibold d-block mb-2"
-              style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-            >
-              Cost & Turnaround Assessment
+            <span className="text-dark fw-semibold d-block mb-2 maintenance-detail-section-label">
+              Cost &amp; Turnaround Assessment
             </span>
-            <p className="text-dark mb-0" style={{ lineHeight: '1.6' }}>
+            <p className="text-dark small mb-0 maintenance-detail-assessment">
               {assetExposure > 0 ? (
                 <>
                   Total repair expenditure of <strong className="text-dark">{formatCurrency(repairCost)}</strong> represents{' '}
@@ -260,25 +258,23 @@ export default async function MaintenanceDetailPage({ params }) {
         </div>
 
         <div className="col-12 col-lg-4">
-          <div className="ps-lg-4 border-lg-start">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <div>
-                <span
-                  className="text-dark fw-semibold"
-                  style={{ fontSize: '0.88rem', textTransform: 'uppercase' }}
-                >
+          <div className="maintenance-detail-sidebar">
+            <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div className="min-w-0">
+                <span className="text-dark fw-semibold d-block maintenance-detail-section-label">
                   Linked Inventory Asset
-                  
                 </span>
-                  <h2 className="h6 fw-bold text-dark mb-0 mt-1">{record.inventory.name}</h2>
-                  <div className="text-muted small ">
-                    {record.inventory.asset_tag || 'No Tag'}
-                  </div>
+                <h2 className="h6 fw-bold text-dark mb-0 mt-1 text-truncate">
+                  {record.inventory?.name || 'Asset Record Unavailable'}
+                </h2>
+                <div className="text-muted small">
+                  {record.inventory?.asset_tag || 'No Tag'}
+                </div>
               </div>
               {record.inventory && (
                 <Link
                   href={`/inventory/${record.inventory.id}`}
-                  className="small fw-semibold text-dark text-decoration-underline"
+                  className="small fw-semibold text-dark text-decoration-underline text-nowrap"
                 >
                   View Asset
                 </Link>
@@ -287,15 +283,14 @@ export default async function MaintenanceDetailPage({ params }) {
 
             {record.inventory ? (
               <>
-
-                <dl className="row mb-0 small" style={{ rowGap: '0.65rem' }}>
+                <dl className="row mb-0 small maintenance-detail-dl">
                   <dt className="col-5 text-muted fw-normal">Category</dt>
                   <dd className="col-7 text-dark fw-semibold text-end mb-0">
                     {record.inventory.category || 'Uncategorized'}
                   </dd>
 
                   <dt className="col-5 text-muted fw-normal">Serial No.</dt>
-                  <dd className="col-7 text-dark fw-medium text-end mb-0">
+                  <dd className="col-7 text-dark fw-medium text-end mb-0 text-break">
                     {record.inventory.serial_number || 'N/A'}
                   </dd>
 
@@ -332,13 +327,10 @@ export default async function MaintenanceDetailPage({ params }) {
 
                 {record.inventory.description && (
                   <div className="mt-3 pt-3 border-top">
-                    <span
-                      className="text-muted fw-semibold d-block mb-1"
-                      style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                    >
+                    <span className="text-muted fw-semibold d-block mb-1 maintenance-detail-kicker">
                       Specifications
                     </span>
-                    <p className="text-muted small mb-0" style={{ lineHeight: '1.55' }}>
+                    <p className="text-muted small mb-0 maintenance-detail-specs">
                       {record.inventory.description}
                     </p>
                   </div>

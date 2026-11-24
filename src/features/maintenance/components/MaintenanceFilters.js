@@ -18,7 +18,7 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
 
   const [searchQuery, setSearchQuery] = useState(searchParams?.search || '')
   const [selectedDate, setSelectedDate] = useState(searchParams?.date || '')
-  const [selectedStatus, setSelectedStatus] = useState(searchParams?.status || '')
+  const [selectedStatus] = useState(searchParams?.status || '')
 
   const [isExportOpen, setIsExportOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
@@ -233,12 +233,9 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
 
   return (
     <div className="mb-4">
-      <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div style={{ width: '500px', maxWidth: '100%' }}>
-          <div
-            className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-            style={{ height: '42px', borderColor: '#cbd5e1' }}
-          >
+      <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+        <div className="maintenance-search-wrap">
+          <div className="maintenance-search-pill d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm">
             <span className="text-muted d-flex align-items-center me-2">
               <Search size={16} />
             </span>
@@ -247,13 +244,12 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search by issue description..."
-              className="w-100 bg-transparent border-0 shadow-none text-dark"
-              style={{ fontSize: '0.875rem', outline: 'none' }}
+              className="maintenance-search-input w-100 bg-transparent border-0 shadow-none text-dark"
             />
           </div>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap justify-content-between justify-content-md-end">
           <DateFilterPicker
             value={selectedDate}
             onChange={handleDateChange}
@@ -264,18 +260,14 @@ export default function MaintenanceFilters({ searchParams, scope = 'active' }) {
               type="button"
               disabled={isExporting}
               onClick={() => setIsExportOpen(!isExportOpen)}
-              className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-              style={{ minHeight: '38px', fontSize: '0.825rem' }}
+              className="maintenance-export-btn btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
             >
               <Download size={15} />
               <span>{isExporting ? 'Exporting...' : 'Export'}</span>
             </button>
 
             {isExportOpen && (
-              <div
-                className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                style={{ width: '185px', borderColor: '#e2e8f0' }}
-              >
+              <div className="maintenance-export-menu position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
                 <button
                   type="button"
                   onClick={handleExportCSV}

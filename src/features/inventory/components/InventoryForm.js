@@ -142,7 +142,7 @@ export default function InventoryForm({ action, suppliers = [], procurementLogs 
               </select>
             </div>
 
-            <div className="col-6">
+            <div className="col-12 col-md-6">
               <div className="d-flex justify-content-between align-items-center mb-1">
                 <label className="form-label small fw-semibold text-dark mb-0">Purchase Date</label>
                 <span className="text-dark small fw-medium">{formatDisplayDate(purchaseDate)}</span>
@@ -152,7 +152,7 @@ export default function InventoryForm({ action, suppliers = [], procurementLogs 
               </div>
             </div>
 
-            <div className="col-6 mt-3">
+            <div className="col-12 col-md-6 mt-3">
               <label className="form-label small fw-semibold text-dark mb-1">
                 Condition Status <span className="text-danger">*</span>
               </label>

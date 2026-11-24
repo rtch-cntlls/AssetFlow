@@ -192,15 +192,9 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
   }
 
   return (
-    <div className="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4">
-      <div style={{ width: '500px', maxWidth: '100%' }}>
-        <div
-          className="d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm"
-          style={{
-            height: '42px',
-            borderColor: '#cbd5e1',
-          }}
-        >
+    <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 mb-4">
+      <div className="supplier-search-wrap">
+        <div className="supplier-search-pill d-flex align-items-center bg-light px-3 rounded-pill border-0 shadow-sm">
           <span className="text-muted d-flex align-items-center me-2">
             <Search size={16} />
           </span>
@@ -209,30 +203,25 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search by supplier name, contact person, or email..."
-            className="w-100 bg-transparent border-0 shadow-none text-dark"
-            style={{ fontSize: '0.875rem', outline: 'none' }}
+            className="supplier-search-input w-100 bg-transparent border-0 shadow-none text-dark"
           />
         </div>
       </div>
 
-      <div className="d-flex align-items-center gap-2">
+      <div className="d-flex align-items-center justify-content-end gap-2 flex-wrap">
         <div ref={dropdownRef} className="position-relative">
           <button
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             disabled={isExporting}
-            className="btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
-            style={{ minHeight: '38px', fontSize: '0.825rem' }}
+            className="supplier-action-btn btn btn-dark btn-sm rounded-3 px-3 d-flex align-items-center gap-2 fw-medium"
           >
             <Download size={15} />
             <span>{isExporting ? 'Exporting...' : 'Export'}</span>
           </button>
 
           {isDropdownOpen && (
-            <div
-              className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-              style={{ width: '185px', borderColor: '#e2e8f0' }}
-            >
+            <div className="supplier-export-menu position-absolute end-0 mt-2 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
               <button
                 type="button"
                 onClick={handleExportCSV}
@@ -255,8 +244,7 @@ export default function SupplierSearch({ initialSearch, searchParams }) {
 
         <Link
           href="/suppliers/create"
-          className="btn btn-primary btn-sm border-0 fw-semibold px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 text-decoration-none"
-          style={{ fontSize: '0.825rem', minHeight: '38px' }}
+          className="supplier-action-btn btn btn-primary btn-sm border-0 fw-semibold px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 text-decoration-none"
         >
           <Plus size={15} strokeWidth={2.2} />
           <span>Add Supplier</span>

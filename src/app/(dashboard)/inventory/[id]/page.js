@@ -72,7 +72,7 @@ export default async function AssetDetailPage({ params }) {
 
   return (
     <div className="container-fluid px-0 pb-5">
-      <div className="d-flex justify-content-between align-items-start mb-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <Link
           href="/inventory"
           className="text-decoration-none text-muted small d-inline-flex align-items-center gap-1"
@@ -83,10 +83,7 @@ export default async function AssetDetailPage({ params }) {
         <AssetDetailActions asset={asset} suppliers={suppliers} />
       </div>
 
-      <div
-        className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4 pb-4 mb-5"
-        style={{ borderBottom: '1px solid #e2e8f0' }}
-      >
+      <div className="asset-detail-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 gap-lg-4 pb-4 mb-4 mb-md-5">
         <div>
           <div className="d-flex flex-wrap align-items-center gap-2 mb-2 small text-muted">
             <span className="fw-semibold text-dark bg-light px-2 py-1 rounded">
@@ -101,7 +98,7 @@ export default async function AssetDetailPage({ params }) {
               </>
             )}
           </div>
-          <h1 className="h2 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.03em' }}>
+          <h1 className="h2 fw-bold text-dark mb-1 asset-detail-title">
             {asset.name}
           </h1>
           <p className="text-muted small mb-0">
@@ -109,32 +106,23 @@ export default async function AssetDetailPage({ params }) {
           </p>
         </div>
 
-        <div className="d-flex flex-wrap align-items-center gap-4">
+        <div className="d-flex flex-wrap align-items-center gap-3 gap-sm-4">
           <div>
-            <span
-              className="d-block text-muted fw-semibold"
-              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-            >
+            <span className="d-block text-muted fw-semibold asset-detail-meta-label">
               Availability Status
             </span>
             <span className="fw-bold text-dark small">{asset.status || 'Unknown'}</span>
           </div>
 
-          <div className="border-start ps-4">
-            <span
-              className="d-block text-muted fw-semibold"
-              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-            >
+          <div className="border-start ps-3 ps-sm-4">
+            <span className="d-block text-muted fw-semibold asset-detail-meta-label">
               Physical Condition
             </span>
             <span className="fw-bold text-dark small">{asset.condition_status || 'Standard'}</span>
           </div>
 
-          <div className="border-start ps-4">
-            <span
-              className="d-block text-muted fw-semibold"
-              style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}
-            >
+          <div className="border-start ps-3 ps-sm-4">
+            <span className="d-block text-muted fw-semibold asset-detail-meta-label">
               Current Stock
             </span>
             <span className="fw-bold text-dark small">
@@ -144,11 +132,11 @@ export default async function AssetDetailPage({ params }) {
         </div>
       </div>
 
-      <div className="mb-5">
+      <div className="mb-4 mb-md-5">
         <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-baseline gap-1 mb-3">
           <div>
             <h2 className="h6 fw-bold text-dark text-uppercase mb-1">
-              Stock Valuation & Procurement Details
+              Stock Valuation &amp; Procurement Details
             </h2>
             <p className="text-muted small mb-0">
               Financial standing, received vs. current stock, assigned campus room, funding source, and latest batch records.
@@ -160,50 +148,47 @@ export default async function AssetDetailPage({ params }) {
           </span>
         </div>
 
-        <div
-          className="row g-0"
-          style={{ borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}
-        >
-          <div className="col-6 col-md-4 col-lg-3 py-3 pe-3 border-end border-bottom">
+        <div className="row g-0 asset-detail-grid">
+          <div className="col-6 col-md-4 col-lg-3 py-3 pe-md-3 border-end border-bottom">
             <span className="d-block text-muted small mb-1">On-Hand Stock Valuation</span>
             <span className="fw-bold text-dark fs-6">{formatCurrency(totalValuation, 2)}</span>
-            <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+            <span className="d-block text-muted asset-detail-cell-note">
               Based on {quantity} {unitLabel} on hand
             </span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 px-3 border-end border-bottom">
-            <span className="d-block text-muted small mb-1">Quantity & Received Qty</span>
+          <div className="col-6 col-md-4 col-lg-3 py-3 px-md-3 border-end border-bottom">
+            <span className="d-block text-muted small mb-1">Quantity &amp; Received Qty</span>
             <span className="fw-semibold text-dark">
               {quantity} {unitLabel} available
             </span>
-            <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+            <span className="d-block text-muted asset-detail-cell-note">
               Received: {receivedQuantity} {unitLabel} @ {formatCurrency(unitPrice, 2)}
             </span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 px-3 border-end border-bottom">
+          <div className="col-6 col-md-4 col-lg-3 py-3 px-md-3 border-end border-bottom">
             <span className="d-block text-muted small mb-1">Campus Location</span>
             <span className="fw-semibold text-dark">{asset.room_location || 'Unassigned room'}</span>
-            <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+            <span className="d-block text-muted asset-detail-cell-note">
               Primary storage or deployment area
             </span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 ps-3 border-bottom">
+          <div className="col-6 col-md-4 col-lg-3 py-3 ps-md-3 border-bottom">
             <span className="d-block text-muted small mb-1">Latest Fund Source</span>
             <span className="fw-semibold text-dark">{activeFundSource}</span>
-            <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+            <span className="d-block text-muted asset-detail-cell-note">
               Budget allocation source
             </span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 pe-3 border-end">
+          <div className="col-6 col-md-4 col-lg-3 py-3 pe-md-3 border-end">
             <span className="d-block text-muted small mb-1">Serial Number</span>
-            <span className="fw-semibold text-dark small">{asset.serial_number || 'N/A'}</span>
+            <span className="fw-semibold text-dark small text-break">{asset.serial_number || 'N/A'}</span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 px-3 border-end">
+          <div className="col-6 col-md-4 col-lg-3 py-3 px-md-3 border-end">
             <span className="d-block text-muted small mb-1">Latest Supplier / Vendor</span>
             {activeSupplier ? (
               <Link
@@ -218,28 +203,25 @@ export default async function AssetDetailPage({ params }) {
             )}
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 px-3 border-end">
+          <div className="col-6 col-md-4 col-lg-3 py-3 px-md-3 border-end">
             <span className="d-block text-muted small mb-1">Latest PO Reference</span>
-            <span className="fw-semibold text-dark small">{activePoReference}</span>
+            <span className="fw-semibold text-dark small text-break">{activePoReference}</span>
           </div>
 
-          <div className="col-6 col-md-4 col-lg-3 py-3 ps-3">
-            <span className="d-block text-muted small mb-1">Purchase & Log Date</span>
+          <div className="col-6 col-md-4 col-lg-3 py-3 ps-md-3">
+            <span className="d-block text-muted small mb-1">Purchase &amp; Log Date</span>
             <span className="fw-semibold text-dark">{formatDate(activePurchaseDate)}</span>
-            <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
+            <span className="d-block text-muted asset-detail-cell-note">
               Logged: {formatDate(asset.created_at, true)}
             </span>
           </div>
         </div>
 
         <div className="mt-4 pt-1">
-          <span
-            className="d-block text-muted fw-semibold mb-1"
-            style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-          >
-            Item Notes & Specifications
+          <span className="d-block text-muted fw-semibold mb-1 asset-detail-notes-label">
+            Item Notes &amp; Specifications
           </span>
-          <p className="text-dark mb-0" style={{ lineHeight: '1.65' }}>
+          <p className="text-dark mb-0 asset-detail-notes-body">
             {asset.description ||
               'No additional specifications or remarks have been recorded for this asset yet.'}
           </p>
@@ -248,7 +230,7 @@ export default async function AssetDetailPage({ params }) {
 
       <AssetStockLogsTable logs={stockLogs} asset={asset} unitLabel={unitLabel} />
 
-      <div className="row g-5">
+      <div className="row g-4 g-lg-5">
         <div className="col-12 col-lg-6">
           <AssetIssuanceLogsTable issuances={issuances} unitLabel={unitLabel} />
         </div>

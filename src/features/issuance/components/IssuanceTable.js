@@ -74,6 +74,46 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
     }
   }
 
+  const renderActiveRowMenu = (item, isDropdownOpen) => (
+    <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
+      <button
+        type="button"
+        onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
+        className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
+      >
+        <MoreVertical size={18} />
+      </button>
+
+      {isDropdownOpen && (
+        <div className="issuance-action-menu position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start">
+          <button
+            type="button"
+            onClick={() => {
+              setOpenDropdownId(null)
+              setEditModalItem(item)
+            }}
+            className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
+          >
+            <Edit3 size={14} className="text-muted" /> Edit Issuance
+          </button>
+
+          {item.status !== 'Returned' && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpenDropdownId(null)
+                setReturnModalItem(item)
+              }}
+              className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-success fw-medium w-100 bg-transparent border-0 text-start"
+            >
+              <CheckCircle2 size={14} /> Mark as Returned
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <>
       {returnModalItem && (
@@ -93,9 +133,9 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
       )}
 
       <div className="card border-0 rounded-3 overflow-visible bg-white">
-        <div className="table-responsive overflow-visible">
-          <table className="table align-middle mb-0" style={{ borderCollapse: 'collapse' }}>
-            <thead className="table-light text-uppercase text-muted border-0" style={{ fontSize: '0.72rem', letterSpacing: '0.05em' }}>
+        <div className="d-none d-md-block table-responsive overflow-visible">
+          <table className="table issuance-table align-middle mb-0">
+            <thead className="table-light issuance-table-head text-uppercase text-muted border-0">
               {isHistory ? (
                 <tr className="border-0">
                   <th className="py-3 px-4 border-0">
@@ -227,47 +267,7 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
                           <Link href={`/issuance/${item.id}`} className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1">
                             View Details <i className="bi bi-arrow-right"></i>
                           </Link>
-
-                          <div ref={isDropdownOpen ? dropdownRef : null} className="position-relative">
-                            <button
-                              type="button"
-                              onClick={() => setOpenDropdownId(isDropdownOpen ? null : item.id)}
-                              className="btn outline-none border-0 px-2 py-2 rounded-3 d-inline-flex align-items-center justify-content-center text-secondary"
-                            >
-                              <MoreVertical size={18} />
-                            </button>
-
-                            {isDropdownOpen && (
-                              <div
-                                className="position-absolute end-0 mt-1 bg-white border rounded-3 shadow-sm py-1 z-3 text-start"
-                                style={{ width: '160px', top: '100%' }}
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null)
-                                    setEditModalItem(item)
-                                  }}
-                                  className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-dark w-100 bg-transparent border-0 text-start"
-                                >
-                                  <Edit3 size={14} className="text-muted" /> Edit Issuance
-                                </button>
-
-                                {item.status !== 'Returned' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenDropdownId(null)
-                                      setReturnModalItem(item)
-                                    }}
-                                    className="dropdown-item px-3 py-2 small d-flex align-items-center gap-2 text-success fw-medium w-100 bg-transparent border-0 text-start"
-                                  >
-                                    <CheckCircle2 size={14} /> Mark as Returned
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
+                          {renderActiveRowMenu(item, isDropdownOpen)}
                         </div>
                       </td>
                     </tr>
@@ -287,6 +287,78 @@ export default function IssuanceTable({ items, totalPages, currentPage, searchPa
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="d-md-none">
+          {items && items.length > 0 ? (
+            <div className="d-flex flex-column gap-2">
+              {items.map((item) => {
+                const isDropdownOpen = openDropdownId === item.id
+                return (
+                  <div key={item.id} className="issuance-mobile-card">
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div>
+                        <div className="fw-semibold text-dark">{item.inventory?.name || 'Unknown Asset'}</div>
+                        <div className="text-muted small">
+                          {item.inventory?.asset_tag || 'No Tag'} · Qty: {item.quantity_issued} {item.inventory?.unit || 'pcs'}
+                        </div>
+                      </div>
+                      <span className="badge bg-light text-dark border-0 small">
+                        {isHistory
+                          ? `${item.condition_on_issue || 'N/A'} / ${item.condition_on_return || 'N/A'}`
+                          : item.condition_on_issue || 'Good'}
+                      </span>
+                    </div>
+
+                    <div className="row g-2 issuance-mobile-meta text-secondary mb-3">
+                      <div className="col-6">
+                        <span className="text-muted">Recipient:</span>{' '}
+                        <strong className="text-dark">{item.borrower_name}</strong>
+                      </div>
+                      <div className="col-6 text-end">
+                        <span className="text-muted">Dept:</span>{' '}
+                        <strong className="text-dark">{item.department || 'N/A'}</strong>
+                      </div>
+                      <div className="col-6">
+                        <span className="text-muted">Issued:</span>{' '}
+                        <span className="text-dark fw-medium">{formatDateTime(item.issue_date)}</span>
+                      </div>
+                      <div className="col-6 text-end">
+                        {isHistory ? (
+                          <>
+                            <span className="text-muted">Returned:</span>{' '}
+                            <span className="text-dark fw-medium">{formatDateTime(item.return_date)}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-muted">Due:</span>{' '}
+                            <span className="text-dark fw-medium">
+                              {item.issuance_type === 'Assigned' ? 'Permanent' : formatDateTime(item.due_date)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="d-flex justify-content-end align-items-center gap-2 pt-2 border-top border-light-subtle">
+                      <Link
+                        href={`/issuance/${item.id}`}
+                        className="btn btn-sm btn-primary border-0 px-3 rounded-3 d-inline-flex align-items-center gap-1"
+                      >
+                        View Details <i className="bi bi-arrow-right"></i>
+                      </Link>
+                      {!isHistory && renderActiveRowMenu(item, isDropdownOpen)}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-5 text-muted">
+              <img src="./images/empty.svg" alt="empty" width={130} />
+              <p className="mt-3 small mb-0">No issuance or assignment records found matching your criteria.</p>
+            </div>
+          )}
         </div>
 
         {totalPages > 1 && (

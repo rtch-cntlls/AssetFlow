@@ -1,0 +1,282 @@
+.issuance-page-header {
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .issuance-page-header {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.issuance-page-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .issuance-page-title {
+    font-size: 1.5rem;
+  }
+}
+
+.issuance-page-subtitle {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .issuance-page-subtitle {
+    font-size: 0.875rem;
+  }
+}
+
+.issuance-nav-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.issuance-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.issuance-table {
+  border-collapse: collapse;
+}
+
+.issuance-table-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.issuance-action-menu {
+  width: 160px;
+  top: 100%;
+}
+
+.issuance-mobile-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #ffffff;
+}
+
+.issuance-mobile-meta {
+  font-size: 0.8rem;
+}
+
+.issuance-nav-bar {
+  height: 42px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.issuance-nav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.issuance-nav-link {
+  margin-bottom: -1px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.issuance-nav-badge {
+  font-size: 10px;
+}
+
+.issuance-search-wrap {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .issuance-search-wrap {
+    width: 520px;
+    max-width: 100%;
+  }
+}
+
+.issuance-search-pill {
+  height: 42px;
+}
+
+.issuance-search-input {
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.issuance-export-btn {
+  min-height: 38px;
+  font-size: 0.825rem;
+}
+
+.issuance-export-menu {
+  width: 185px;
+  border-color: #e2e8f0;
+}
+
+.issuance-detail-title {
+  letter-spacing: -0.025em;
+}
+
+.issuance-detail-pill {
+  font-size: 0.72rem;
+  padding-left: 0.65rem;
+  padding-right: 0.65rem;
+}
+
+.issuance-detail-pill--returned {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.issuance-detail-pill--overdue {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.issuance-detail-pill--assigned {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.issuance-detail-pill--borrowed {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.issuance-detail-badge {
+  font-size: 0.72rem;
+}
+
+.issuance-detail-kicker {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.issuance-detail-kpi-value {
+  font-size: 1.05rem;
+}
+
+@media (min-width: 768px) {
+  .issuance-detail-kpi-value {
+    font-size: 1.25rem;
+  }
+}
+
+.issuance-detail-kpi-subtext {
+  font-size: 0.75rem;
+}
+
+.issuance-detail-timeline {
+  border-left: 2px solid #e2e8f0;
+  margin-left: 0.5rem;
+}
+
+.issuance-detail-dot {
+  width: 10px;
+  height: 10px;
+  left: -1.82rem;
+  top: 0.35rem;
+}
+
+.issuance-detail-timestamp {
+  font-size: 0.75rem;
+}
+
+.issuance-detail-remarks {
+  line-height: 1.6;
+}
+
+.issuance-detail-specs {
+  line-height: 1.55;
+}
+
+.issuance-detail-reconcile {
+  line-height: 1.45;
+}
+
+.assigned-empty-state {
+  border-color: #e2e8f0;
+}
+
+.assigned-asset-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0c5;
+  padding: 1.125rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+@media (min-width: 768px) {
+  .assigned-asset-card {
+    padding: 1.5rem;
+  }
+}
+
+.assigned-category-icon {
+  width: 34px;
+  height: 34px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+@media (min-width: 768px) {
+  .assigned-category-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.assigned-category-label {
+  font-size: 0.72rem;
+}
+
+.assigned-status-pill {
+  font-size: 0.68rem;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 0.25rem 0.6rem;
+}
+
+.assigned-custodian-name {
+  font-size: 0.95rem;
+}
+
+@media (min-width: 768px) {
+  .assigned-custodian-name {
+    font-size: 1rem;
+  }
+}
+
+.assigned-equipment-box {
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  padding: 0.75rem;
+}
+
+.assigned-equipment-kicker {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.assigned-date-label {
+  font-size: 0.7rem;
+}
+
+.assigned-details-btn {
+  border-color: #cbd5e1;
+}
