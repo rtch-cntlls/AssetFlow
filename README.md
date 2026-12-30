@@ -21,7 +21,6 @@ The application was built using Next.js, Bootstrap 5, and Supabase (PostgreSQL),
 | JavaScript | Programming Language |
 | Bootstrap 5 | Frontend Framework |
 | PostgreSQL (Supabase) | Database Management |
-| Vercel Analytics | Usage & Performance Analytics |
 
 ## Features
 
@@ -30,20 +29,26 @@ The application was built using Next.js, Bootstrap 5, and Supabase (PostgreSQL),
 - Supplier and vendor directory management
 - Maintenance and repair history tracking
 - Asset disposal documentation
-- Security and audit logging
-- Usage analytics via Vercel Analytics
 
 ## Screenshots
 
-| View | Preview |
-| :--- | :--- |
-| Login | ![Login](readme/public/login.png) |
-| Dashboard | ![Dashboard](readme/public/dashboard.png) |
-| Inventory | ![Inventory](readme/public/inventory.png) |
-| Asset Details | ![Asset Details](readme/public/asset-details.png) |
-| Register Inventory | ![Register Inventory](readme/public/register-inv.png) |
-| Issuance | ![Issuance](readme/public/issuance.png) |
-| Suppliers | ![Suppliers](readme/public/supplier.png) |
+| Login | Dashboard |
+| :---: | :---: |
+| <img src="public/readme/login.png" alt="Login" width="400" /> | <img src="public/readme/dashboard.png" alt="Dashboard" width="400" /> |
+
+| Inventory | Asset Details |
+| :---: | :---: |
+| <img src="public/readme/inventory.png" alt="Inventory" width="400" /> | <img src="public/readme/asset-details.png" alt="Asset Details" width="400" /> |
+
+| Register Inventory | Issuance |
+| :---: | :---: |
+| <img src="public/readme/register-inv.png" alt="Register Inventory" width="400" /> | <img src="public/readme/issuance.png" alt="Issuance" width="400" /> |
+
+| Suppliers | |
+| :---: | :---: |
+| <img src="public/readme/supplier.png" alt="Suppliers" width="400" /> | |
+
+
 
 ## Getting Started
 
@@ -60,4 +65,4 @@ Follow these steps to run the project locally.
 1. Clone the repository
 
 ```bash
-git clone [https://github.com/rtch-cntlls/](https://github.com/rtch-cntlls/)<repo-name>.git
+git clone https://github.com/rtch-cntlls/AssetFlow.git
