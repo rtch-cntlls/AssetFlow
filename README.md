@@ -8,7 +8,7 @@ AssetFlow is a web application for managing school property and equipment. It he
 |---|---|
 | Project Category | Full-Stack Web Application |
 | Application | School Inventory Management System |
-| Developed | November 2026 |
+| Developed | August - November 2026 |
 | Platform | Web Application |
 
 ## Features
